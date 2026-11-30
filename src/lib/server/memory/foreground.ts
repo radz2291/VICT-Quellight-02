@@ -6,11 +6,19 @@ import type { MemoryJob } from './jobs.js';
 import { loadEffectiveMemorySettings, type MemorySettingsSqlClient } from './settings.js';
 
 export const MEMORY_YIELD = 'MEMORY_YIELDED_TO_CHAT';
-export const MEMORY_WORK_LEASE_MS = 4000;
+// The native adapter renews every third of the lease. Its remaining 12 seconds
+// must outlast one 5-second database transaction and a 6-second pool checkout.
+export const MEMORY_WORK_LEASE_MS = 18_000;
 const CLAIM_POLL_MS = 110;
 const LOST = 'MEMORY_JOB_CLAIM_LOST';
 const POLICY_CHANGED = 'MEMORY_POLICY_OR_SOURCE_CHANGED';
-type Interruption = typeof MEMORY_YIELD | typeof LOST | typeof POLICY_CHANGED | 'MEMORY_HOST_WINDOW_ENDED';
+const WATCH_UNCONFIRMED = 'MEMORY_WATCH_UNCONFIRMED';
+const NATIVE_RENEWAL_UNCONFIRMED = 'MEMORY_NATIVE_RENEWAL_UNCONFIRMED';
+type Interruption = typeof MEMORY_YIELD | typeof LOST | typeof POLICY_CHANGED | typeof WATCH_UNCONFIRMED |
+  typeof NATIVE_RENEWAL_UNCONFIRMED | 'MEMORY_HOST_WINDOW_ENDED';
+export type MemoryAttemptDiagnostic = (boundary: 'claim-watch' | 'product-renewal' | 'native-thread-renewal' |
+  'native-resource-renewal' | 'native-fence' | 'native-provider' | 'native-observe' | 'native-reflect' | 'native-reconcile' | 'cleanup',
+  state: 'retry' | 'recovered' | 'failed' | 'completed', error?: unknown) => void;
 
 async function activeClaim(client: MemorySettingsSqlClient, job: MemoryJob, lock = false) {
   return (await client.query(`SELECT j.failure_code,c.room_id FROM quellight_product_v1.memory_jobs j
@@ -30,13 +38,17 @@ export async function requestMemoryYield(client: MemorySettingsSqlClient, actorI
 }
 
 /** Dialog may end a background delivery attempt. The native operation and durable job retain their identities. */
-export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lease: HostedLease, deadline: Date) {
+export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lease: HostedLease, deadline: Date,
+  diagnostic?: MemoryAttemptDiagnostic) {
   const stop = new AbortController();
   const interrupted = new AbortController();
   let interruption: Interruption | undefined;
-  function interrupt(code: Interruption): never {
+  function cancel(code: Interruption) {
     interruption ??= code;
     interrupted.abort(new Error(interruption));
+  }
+  function interrupt(code: Interruption): never {
+    cancel(code);
     throw interrupted.signal.reason;
   }
   function checkTime() {
@@ -50,17 +62,27 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
   }
 
   async function renewFence(current: HostedLease, leaseMs: number) {
+    const boundary = current.scopeId === lease.scopeId ? 'product-renewal' :
+      current.scopeId.startsWith('mastra-resource:') ? 'native-resource-renewal' : 'native-thread-renewal';
     checkTime();
     interrupted.signal.throwIfAborted();
-    try { return await stores.coordination.renew(current, leaseMs); }
-    catch (error) {
-      if (!error || typeof error !== 'object' ||
-        Object.getOwnPropertyDescriptor(error, 'code')?.value !== 'HOSTED_DATABASE_UNAVAILABLE') throw error;
-      // Renewal has no model or publication effect. Retry the same holder and
-      // generation once. PostgreSQL still rejects a stale or expired lease.
-      checkTime();
-      interrupted.signal.throwIfAborted();
-      return await stores.coordination.renew(current, leaseMs);
+    try {
+      try { return await stores.coordination.renew(current, leaseMs); }
+      catch (error) {
+        if (!error || typeof error !== 'object' ||
+          Object.getOwnPropertyDescriptor(error, 'code')?.value !== 'HOSTED_DATABASE_UNAVAILABLE') throw error;
+        // Repeat only the same holder and generation. PostgreSQL checks expiry.
+        diagnostic?.(boundary, 'retry', error);
+        checkTime();
+        interrupted.signal.throwIfAborted();
+        const result = await stores.coordination.renew(current, leaseMs);
+        diagnostic?.(boundary, 'recovered');
+        return result;
+      }
+    } catch (error) {
+      diagnostic?.(boundary, 'failed', error);
+      if (boundary !== 'product-renewal' && !stop.signal.aborted) cancel(NATIVE_RENEWAL_UNCONFIRMED);
+      throw error;
     }
   }
 
@@ -69,7 +91,20 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
     try {
       while (!stop.signal.aborted && !interrupted.signal.aborted) {
         checkTime();
-        await checkClaim(stores.coordination.pool);
+        try { await checkClaim(stores.coordination.pool); }
+        catch (error) {
+          if (stop.signal.aborted || interrupted.signal.aborted) throw error;
+          // The observe-only probe may lose a socket. Repeat the same scoped
+          // read once. A confirmed yield or lost claim still aborts immediately.
+          diagnostic?.('claim-watch', 'retry', error);
+          checkTime();
+          try { await checkClaim(stores.coordination.pool); }
+          catch (retryError) {
+            diagnostic?.('claim-watch', 'failed', retryError);
+            throw retryError;
+          }
+          diagnostic?.('claim-watch', 'recovered');
+        }
         if (Date.now() >= renewAt) {
           await renewFence(lease, MEMORY_WORK_LEASE_MS);
           renewAt = Date.now() + Math.floor(MEMORY_WORK_LEASE_MS / 3);
@@ -77,7 +112,9 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
         await delay(CLAIM_POLL_MS, undefined, { signal: stop.signal, ref: false });
       }
     } catch {
-      if (!stop.signal.aborted && !interrupted.signal.aborted) interrupted.abort(new Error('MEMORY_WATCH_UNCONFIRMED'));
+      if (!stop.signal.aborted && !interrupted.signal.aborted) {
+        cancel(WATCH_UNCONFIRMED);
+      }
     }
   })();
 
@@ -100,6 +137,9 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
           const result = await work(client);
           await target.assertInTransaction(client, lease);
           return result;
+        }).catch(error => {
+          diagnostic?.('native-fence', 'failed', error);
+          throw error;
         });
       const value = Reflect.get(target, key, target);
       return typeof value === 'function' ? value.bind(target) : value;
@@ -112,7 +152,8 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
 }
 
 /** Forward normal model limits and capabilities. Yield discards a late result even if a provider ignores cancellation. */
-export function memoryModelForSignal(factory: MastraProductAgentConfig['modelFactory'], priority: AbortSignal): MastraProductAgentConfig['modelFactory'] {
+export function memoryModelForSignal(factory: MastraProductAgentConfig['modelFactory'], priority: AbortSignal,
+  providerCompleted?: () => void): MastraProductAgentConfig['modelFactory'] {
   function untilInterrupted<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
     return new Promise((resolve, reject) => {
       const abort = () => reject(signal.reason);
@@ -143,14 +184,21 @@ export function memoryModelForSignal(factory: MastraProductAgentConfig['modelFac
             if (signal.aborted && result?.stream instanceof ReadableStream) return result.stream.cancel(signal.reason);
           }).catch(() => undefined);
           const result = await untilInterrupted(pending, signal);
-          if (!(result?.stream instanceof ReadableStream)) return result;
+          if (!(result?.stream instanceof ReadableStream)) {
+            if (key === 'doGenerate') providerCompleted?.();
+            return result;
+          }
           const reader = (result.stream as ReadableStream<unknown>).getReader();
           return { ...result, stream: new ReadableStream({
             async pull(controller) {
               try {
                 const row = await untilInterrupted(reader.read(), signal);
                 if (row.done) controller.close();
-                else controller.enqueue(row.value);
+                else {
+                  if (row.value && typeof row.value === 'object' && 'type' in row.value && row.value.type === 'finish')
+                    providerCompleted?.();
+                  controller.enqueue(row.value);
+                }
               } catch (error) {
                 controller.error(error);
                 void reader.cancel(error).catch(() => undefined);

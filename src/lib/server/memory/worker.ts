@@ -7,7 +7,7 @@ import { loadEffectiveMemorySettings, type MemorySettingsSqlClient } from './set
 import { openQuellightMemory } from './native.js';
 import type { MemoryJobOutcome } from './dispatcher.js';
 import { processRoomLearning } from '../room-learning/worker.js';
-import { MEMORY_WORK_LEASE_MS, MEMORY_YIELD, memoryModelForSignal, watchMemoryAttempt } from './foreground.js';
+import { MEMORY_WORK_LEASE_MS, MEMORY_YIELD, memoryModelForSignal, watchMemoryAttempt, type MemoryAttemptDiagnostic } from './foreground.js';
 
 export interface MemoryJobProcessorOptions {
   /** Resolve the explicitly selected provider only when new inference is necessary. */
@@ -23,6 +23,12 @@ const blockedCodes = new Set(['VICT_ACTOR_UNAUTHENTICATED', 'VICT_ACTOR_SCOPE_DE
   'VICT_MASTRA_POSTGRES_CONFIG_INVALID', 'VICT_MASTRA_POSTGRES_SCHEMA_MISMATCH',
   'MEMORY_SETTINGS_INVALID', 'MEMORY_CONFIGURATION_INVALID', 'MEMORY_PROMPT_INVALID',
   'MEMORY_NATIVE_CONFIGURATION_INVALID']);
+// Fixed operational codes only. Provider content, SQL, errors and connection
+// details must stay out of the host diagnostic stream.
+const diagnosticCodes = new Set(['HOSTED_DATABASE_UNAVAILABLE', 'HOSTED_FENCED', 'HOSTED_CLOSED',
+  'VICT_MASTRA_POSTGRES_UNAVAILABLE', 'VICT_AGENT_THREAD_FENCED', 'VICT_AGENT_THREAD_BUSY',
+  'VICT_MEMORY_OUTCOME_UNKNOWN', 'VICT_MEMORY_RETRYABLE', '25P03', '25P04', '57P01', '57014', 'ECONNRESET',
+  ...supersededCodes, ...blockedCodes]);
 function errorCode(error: unknown): string | undefined {
   if (!error || typeof error !== 'object') return undefined;
   const value = Object.getOwnPropertyDescriptor(error, 'code')?.value;
@@ -45,6 +51,16 @@ export function createMemoryJobProcessor(options: MemoryJobProcessorOptions) {
     let conversationLease: HostedLease | undefined;
     let watch: ReturnType<typeof watchMemoryAttempt> | undefined;
     const operationId = `memory-job:${job.id}`;
+    let nativeBoundary: Parameters<MemoryAttemptDiagnostic>[0] | undefined;
+    const diagnostic: MemoryAttemptDiagnostic = (boundary, state, error) => {
+      try {
+        const code = errorCode(error);
+        console.info(JSON.stringify({ schema: 'quellight.memory-attempt@1', operationId,
+          attempt: job.attempts, timestamp: Date.now(), boundary, state,
+          ...(error === undefined ? {} : { code: code && diagnosticCodes.has(code) ? code : 'UNCONFIRMED' }) }));
+      }
+      catch { /* A diagnostic sink cannot settle an attempt. */ }
+    };
     const request = { conversationId: job.conversation_id, operationId, authorityRevision: job.authority_revision };
     const expired = () => Date.now() >= deadline.getTime();
     const retry = (code = 'MEMORY_WORK_UNCONFIRMED'): MemoryJobOutcome => ({ state: 'retryable', code });
@@ -102,7 +118,7 @@ export function createMemoryJobProcessor(options: MemoryJobProcessorOptions) {
         actorId: job.actor_id, ownerId: randomUUID(), leaseMs });
       if (claim.status !== 'acquired') return retry('MEMORY_CONVERSATION_BUSY');
       conversationLease = claim.lease;
-      watch = watchMemoryAttempt(stores, job, conversationLease, deadline);
+      watch = watchMemoryAttempt(stores, job, conversationLease, deadline, diagnostic);
       memory = await openQuellightMemory({ stores, coordination: watch.coordination, ownerActorId: job.actor_id,
         conversationId: job.conversation_id, effective: job.configuration, leaseMs });
       watch.signal.throwIfAborted();
@@ -123,8 +139,14 @@ export function createMemoryJobProcessor(options: MemoryJobProcessorOptions) {
       if (existing) {
         // This creates a real new reconcile receipt. It never fabricates completion
         // of the original attempt or invokes a model merely to discover its outcome.
+        nativeBoundary = 'native-reconcile';
         const result = await memory.service.reconcile(request);
-        if (result.disposition === 'completed') { await learnRoom(); return { state: 'completed' }; }
+        nativeBoundary = undefined;
+        if (result.disposition === 'completed') {
+          diagnostic('native-reconcile', 'completed');
+          await learnRoom();
+          return { state: 'completed' };
+        }
         if (result.disposition === 'superseded') return await supersedeAndEnqueue('MEMORY_SOURCE_SUPERSEDED');
       }
 
@@ -143,15 +165,19 @@ export function createMemoryJobProcessor(options: MemoryJobProcessorOptions) {
       await memory.hosted.close(); memory = undefined;
       memory = await openQuellightMemory({ stores, coordination: watch.coordination, ownerActorId: job.actor_id,
         conversationId: job.conversation_id, effective: job.configuration,
-        modelFactory: memoryModelForSignal(modelFactory, watch.signal), leaseMs });
+        modelFactory: memoryModelForSignal(modelFactory, watch.signal, () => diagnostic('native-provider', 'completed')), leaseMs });
       watch.signal.throwIfAborted();
       // No artificial model duration/step budget. Native observation handles its own
       // threshold-driven reflection; manual reflection is used only for an explicit job.
+      nativeBoundary = job.kind === 'reflect' ? 'native-reflect' : 'native-observe';
       if (job.kind === 'reflect') await memory.service.reflect(request);
       else await memory.service.observe(request);
+      diagnostic(nativeBoundary, 'completed');
+      nativeBoundary = undefined;
       await learnRoom();
       return { state: 'completed' };
     } catch (error) {
+      if (nativeBoundary) diagnostic(nativeBoundary, 'failed', error);
       const interruption = watch?.interruption();
       if (interruption && interruption !== 'MEMORY_POLICY_OR_SOURCE_CHANGED') return retry(interruption);
       const code = interruption ?? errorCode(error);
@@ -164,6 +190,7 @@ export function createMemoryJobProcessor(options: MemoryJobProcessorOptions) {
       return retry();
     } finally {
       try { await memory?.hosted.close(); }
+      catch (error) { diagnostic('cleanup', 'failed', error); throw error; }
       finally {
         try { await watch?.close(); }
         finally { if (conversationLease) await stores.coordination.release(conversationLease); }
