@@ -13,12 +13,14 @@ import { memorySources, policyIdentity } from '../memory/inspection.js';
 import type { openQuellightMemory } from '../memory/native.js';
 import { loadEffectiveMemorySettings, type FencedMemorySettingsClient } from '../memory/settings.js';
 import { promptCatalog, renderPrompt } from '../prompts/catalog.js';
-import { dimensions, fieldText, roomLearningJobs, roomMarker, roomRevision, writeRoomRevision } from './store.js';
+import { dimensions, fieldBytes, fieldText, roomLearningJobs, roomMarker, roomRevision, writeRoomRevision } from './store.js';
 
-const learningPolicy = 'quellight.room-learning@1';
+const learningPolicy = 'quellight.room-learning@2';
 const instructions = renderPrompt(promptCatalog.roomLearning, {}).text;
+const sentences = new Intl.Segmenter(undefined, { granularity: 'sentence' });
 
-interface Evidence { id: string; conversationId: string; text: string; at: string }
+interface Evidence { id: string; conversationId: string; text: string; originalText: string; at: string }
+type PurposeChange = 'establish' | 'redirect';
 type Source = RoomLearningField['sources'][number] & { at?: string };
 type StoredField = Omit<RoomLearningField, 'sources'> & { sources: Source[] };
 type OpenMemory = Awaited<ReturnType<typeof openQuellightMemory>>;
@@ -40,7 +42,7 @@ const retryAttempt = new Set(['DESK_METHOD_GENERATION_INTERRUPTED', 'DESK_METHOD
 const done = new Set<State>(['published', 'no-change', 'superseded']);
 const invalidOutput = () => new ProductError('ROOM_GUIDANCE_SYNTHESIS_INVALID', 503);
 
-function parseCandidate(output: string, evidence: readonly Evidence[]) {
+function parseCandidate(output: string, evidence: readonly Evidence[], purposeChange: PurposeChange) {
   let parsed: unknown;
   const text = output.trim();
   const codeFence = new RegExp('^' + String.fromCharCode(96).repeat(3) + '(?:json)?\\s+([\\s\\S]*?)\\s+' + String.fromCharCode(96).repeat(3) + '$', 'i');
@@ -50,8 +52,10 @@ function parseCandidate(output: string, evidence: readonly Evidence[]) {
   const used = new Set<string>();
   const findings: StoredField[] = [];
   for (const row of parsed) {
-    if (!row || typeof row !== 'object' || Array.isArray(row) ||
-      Object.keys(row).sort().join(',') !== 'certainty,dimension,quote,sourceId,text') throw invalidOutput();
+    if (!row || typeof row !== 'object' || Array.isArray(row)) throw invalidOutput();
+    const expectedKeys = row.dimension === 'understanding' && Object.hasOwn(row, 'purposeChange')
+      ? 'certainty,dimension,purposeChange,quote,sourceId,text' : 'certainty,dimension,quote,sourceId,text';
+    if (Object.keys(row).sort().join(',') !== expectedKeys) throw invalidOutput();
     if (!dimensions.includes(row.dimension) || used.has(row.dimension) ||
       !['stated', 'tentative'].includes(row.certainty)) throw invalidOutput();
     const source = evidence.find(original => original.id === row.sourceId);
@@ -59,8 +63,17 @@ function parseCandidate(output: string, evidence: readonly Evidence[]) {
       Buffer.byteLength(row.quote) > 650 || !source.text.includes(row.quote)) throw invalidOutput();
     used.add(row.dimension);
     const direct = fieldText(row.text);
-    const claim = direct && row.quote.normalize('NFC').includes(direct) ? direct : fieldText(row.quote);
-    // A valid original can supply the entire field when a proposed short excerpt cannot.
+    const quote = fieldText(row.quote);
+    let claim = direct && row.quote.normalize('NFC').includes(direct) ? direct : quote;
+    if (row.dimension === 'understanding') {
+      // Cite the complete statement, including limits such as one task only.
+      // The learner interprets scope and, for long proof, selects a bounded literal claim.
+      const wholeQuoteFits = Buffer.byteLength(row.quote.normalize('NFC')) <= fieldBytes;
+      if (row.purposeChange !== purposeChange || row.certainty !== 'stated' || !direct ||
+        (wholeQuoteFits ? direct !== quote : !row.quote.normalize('NFC').includes(direct)) ||
+        ![...sentences.segment(source.originalText)].some(({ segment }) => segment.trim() === row.quote)) continue;
+      claim = direct;
+    }
     if (!claim) continue;
     findings.push({ dimension: row.dimension, certainty: row.certainty, text: claim, origin: 'learned',
       sources: [{ id: source.id, conversationId: source.conversationId, quote: row.quote, at: source.at }] });
@@ -118,7 +131,8 @@ async function verifiedEvidence(stores: PostgresStoreSet, memory: OpenMemory, jo
   const originals = listed.filter(message => permittedIds.has(message.id) && message.threadId === threadId && message.resourceId === resourceId);
   const sources: Evidence[] = memorySources(originals, job.conversation_id, authority)
     .filter(message => message.role === 'user' && !message.excluded && message.at !== null && eligibleText.has(message.text.trim()))
-    .map(message => ({ id: message.id, conversationId: job.conversation_id, text: message.text.slice(0, 2000), at: message.at! }))
+    .map(message => ({ id: message.id, conversationId: job.conversation_id, text: message.text.slice(0, 2000),
+      originalText: message.text, at: message.at! }))
     .sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)).slice(-12);
   return sources.length ? { sources, nativeSource: mutation.sourceRevision, identity: policyIdentity(authority) } : null;
 }
@@ -219,7 +233,8 @@ export async function processRoomLearning(args: {
         [job.id, job.actor_id, roomId, pins.marker.room_guidance_revision, job.authority_revision,
           job.source_revision, job.configuration_revision, pins.digest, randomUUID(), 'pending']);
     }
-    return { input: pins.input, digest: pins.digest, journal: await readJournal(db, job) };
+    const purposeChange: PurposeChange = pins.prior.some(field => field.dimension === 'understanding') ? 'redirect' : 'establish';
+    return { input: pins.input, digest: pins.digest, purposeChange, journal: await readJournal(db, job) };
   });
   if (!prepared?.journal) return;
 
@@ -246,7 +261,7 @@ export async function processRoomLearning(args: {
     if (ref.status !== 'completed' || ref.jobId !== job.id || ref.attemptId !== journal.attempt_id)
       throw new ProductError('ROOM_GUIDANCE_UNAVAILABLE', 503);
     let candidate: StoredField[];
-    try { candidate = parseCandidate(generated.text, evidence?.sources ?? []); }
+    try { candidate = parseCandidate(generated.text, evidence?.sources ?? [], prepared.purposeChange); }
     catch (error) {
       await stage('reject', async db => {
         const pins = await checkPins(db);
