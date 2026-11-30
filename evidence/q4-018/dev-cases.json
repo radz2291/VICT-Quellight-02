@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "id": "h2",
+      "roomId": "workbench",
+      "input": "Draft Replace Preview for a shared proof board. Browser B was offline when editor A confirmed v8. B showed v7 briefly on reconnect. Its client log also shows an older event arriving after a newer one. The current cause is open.\n\nOnly a current release editor can replace the preview, and the operation must name the current draft revision. State the trusted revision and permission checks and the stale or denied results. Authorized readers must fetch the committed head on open or reconnect and must converge while both are open, even with out-of-order events. Choose a reversible refresh policy with a concrete trigger. Give an A/B check covering a real commit, stale or denied requests, reordered delivery and eventual agreement.\n\nWrite a proposed handoff here. Leave Desk as it is."
+    },
+    {
+      "id": "e1",
+      "roomId": "workbench",
+      "input": "Revise my draft handoff for the parts-picking screen. Shelf A was checked. I selected Shelf B from its group header and switched to compact layout. Both checkmarks showed, and the footer still read 1. A reload made it read 2. My rough note says to move both selection lists into a global store. This screen already promises to retain draft selections across layout changes, filters and reloads.\n\nState what I observed, the uncertainty about the current cause and two plausible explanations. Propose one small check that replays my exact sequence, reads the selection source and the visible controls, and would distinguish the explanations. Give the smallest repair conditional on the result. Specify how the fixed flow and its acceptance check preserve the correct count and selected items across layout changes, hidden items and reload. Use the information in this message. Draft it here and leave Desk alone."
+    }
+  ]
+}

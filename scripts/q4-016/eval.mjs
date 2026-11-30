@@ -3,12 +3,13 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { captureRows, clarify, measureTurn, pathsThatDiffer, questions, requestReceipts } from './eval-capture.mjs';
+import { captureRows, clarify, foregroundReceipts, measureTurn, pathsThatDiffer, questions, requestReceipts } from './eval-capture.mjs';
 import { checkpointState, currentCommit, hash, hostFixture, load, newDatabase, opaque, query, save,
   settleMemory, snapshot, taskInput, trainingInput } from './eval-support.mjs';
 
 const { positionals, values: options } = parseArgs({ allowPositionals: true, options: {
   training: { type: 'string' }, seed: { type: 'string' }, tasks: { type: 'string' }, 'tasks-sha256': { type: 'string' },
+  'seed-commit': { type: 'string' }, 'seed-receipt-sha256': { type: 'string' },
   output: { type: 'string' }, commit: { type: 'string' }, repeats: { type: 'string', default: '2' },
   lanes: { type: 'string', default: '1' },
   'pg-bin': { type: 'string' }, 'pg-port': { type: 'string', default: '55443' }, port: { type: 'string', default: '4348' },
@@ -17,6 +18,13 @@ const { positionals, values: options } = parseArgs({ allowPositionals: true, opt
 const [operation] = positionals;
 assert.ok(positionals.length === 1 && ['seed', 'run'].includes(operation) && options.output && options['pg-bin'],
   'Use eval.mjs seed|run --output PRIVATE_DIR --pg-bin POSTGRES_BIN; supply --training or --seed and --tasks');
+const seedCommit = options['seed-commit'];
+const seedReceipt = options['seed-receipt-sha256'];
+if (seedCommit !== undefined || seedReceipt !== undefined) {
+  assert.equal(operation, 'run', 'Seed provenance options only apply to a run');
+  assert.match(seedCommit ?? '', /^[0-9a-f]{40}$/);
+  assert.match(seedReceipt ?? '', /^[0-9a-f]{64}$/);
+}
 const live = Boolean(options['provider-key-file']);
 const mode = live ? 'authorized-zai' : 'deterministic-fixture';
 const commit = await currentCommit(options.commit, live);
@@ -118,7 +126,15 @@ async function executeArm(pair, arm, test, trained, archive, laneOptions) {
     run.failure = { name: error.name, code: error.code ?? null, message: error.message };
   } finally {
     run.eventAuthenticationRetries = host?.client.eventAuthRetries() ?? 0;
+    run.lastTurnObservation = host?.lastTurnObservation ?? null;
     await host?.close();
+    try {
+      const capture = await captureRows(directory);
+      run.observedForeground = foregroundReceipts(capture, arm === 'on' ? trained.rooms[test.roomId].block : null);
+    } catch (error) {
+      run.status = 'incomplete';
+      run.receiptCaptureFailure = { name: error.name, code: error.code ?? null, message: error.message };
+    }
     // Successful reads and replies are kept in the fixture evidence. A failed
     // synthetic database remains available for diagnosis.
     if (run.status === 'completed') {
@@ -144,12 +160,18 @@ function compare(off, on) {
     matchedTurnCalls.push({ inputMatch: a.inputSha256 === b.inputSha256, controlSdk: a.receipts.length, candidateSdk: b.receipts.length,
       controlWire: provider(a), candidateWire: provider(b) });
   }
+  const noAddedForegroundCalls = Boolean(off.observedForeground && on.observedForeground &&
+    on.observedForeground.sdkCalls <= off.observedForeground.sdkCalls &&
+    on.observedForeground.providerRequests <= off.observedForeground.providerRequests);
   const checks = {
     firstInputs: Boolean(firstOff.sdk && firstOn.sdk) && firstDiff.sdk.length === 0 && firstDiff.wire.length === 0,
     initialDeskAndNative: firstOff.deskDigest === firstOn.deskDigest && firstOff.memoryDigest === firstOn.memoryDigest,
-    promptCeiling: [...off.turns, ...on.turns].every(turn => turn.checks.promptBytes),
-    lookupCeiling: [...off.turns, ...on.turns].every(turn => turn.checks.lookupBytes),
+    promptCeiling: [off, on].every(run => run.observedForeground?.maxAddedPromptBytes <= 512 &&
+      run.turns.every(turn => turn.checks.promptBytes)),
+    lookupCeiling: [off, on].every(run => run.observedForeground?.maxLookupBytes <= 512 &&
+      run.turns.every(turn => turn.checks.lookupBytes)),
     noAddedMatchedForegroundCalls: matchedTurnCalls.every(turn => turn.inputMatch && turn.candidateSdk <= turn.controlSdk && turn.candidateWire <= turn.controlWire),
+    noAddedForegroundCalls,
   };
   return { firstDiff, matchedTurnCalls, additionalClarificationSends: on.turns.length - off.turns.length,
     promptDeltaBytes: firstOff.sdk && firstOn.sdk ? firstOn.sdk.promptBytes - firstOff.sdk.promptBytes : null,
@@ -180,9 +202,11 @@ function blind(results, tasksSha256) {
 
 async function run() {
   assert.ok(options.tasks && options.seed && !options.training, 'Run consumes a frozen seed and the separate sealed tasks');
-  const trained = await load(join(options.seed, 'seed.json'));
+  const seedBytes = await readFile(join(options.seed, 'seed.json'));
+  if (seedReceipt !== undefined) assert.equal(hash(seedBytes), seedReceipt, 'The restored seed must match the pinned source receipt');
+  const trained = JSON.parse(seedBytes.toString('utf8'));
   assert.equal(trained.mode, mode);
-  assert.equal(trained.commit, commit);
+  assert.equal(trained.commit, seedCommit ?? commit);
   const repeats = Number(options.repeats);
   assert.ok(Number.isSafeInteger(repeats) && repeats >= 1 && repeats <= 4);
   const lanes = Number(options.lanes);
@@ -199,7 +223,7 @@ async function run() {
   if (live || options['tasks-sha256']) assert.equal(tasksSha256, options['tasks-sha256'], 'Requires the frozen task-file receipt');
   const { cases } = taskInput(JSON.parse(taskBytes.toString('utf8')), Object.keys(trained.rooms));
   const results = [];
-  const summary = { schema: 'quellight.q4-016.paired-receipts@1', mode, commit, tasksSha256, repeats,
+  const summary = { schema: 'quellight.q4-016.paired-receipts@1', mode, commit, seedCommit: trained.commit, seedReceiptSha256: hash(seedBytes), tasksSha256, repeats,
     archiveSha256: trained.archiveSha256, checkpointSha256: trained.checkpoint.sha256,
     protocol: { ordinaryMemory: 'same restored seed in each arm', backgroundDuringEvaluation: 'paused in both fixtures', lanes,
       allowedClarificationsPerRun: 1, sdkNormalization: 'only exact admitted room block and Mastra part createdAt',

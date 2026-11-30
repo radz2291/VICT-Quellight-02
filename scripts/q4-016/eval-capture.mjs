@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createIndexedPostgresStores } from '@victframework/store-postgres';
 import { fixtureDsn, settings } from '../q4-014/database.mjs';
 import { fixtureOwner } from '../q4-014/synth-auth.mjs';
@@ -75,6 +76,15 @@ export function requestReceipts(window) {
   return receipts;
 }
 
+export function foregroundReceipts(capture, roomBlock) {
+  const receipts = requestReceipts(capture.model);
+  assert.ok(receipts.every(call => call.role === 'conversation'), 'Both evaluation schedulers must be paused');
+  const inputs = capture.model.filter(row => row.kind === 'sdk-input' && row.role === 'conversation');
+  return { sdkCalls: receipts.length, providerRequests: receipts.flatMap(call => call.requests).length, receipts,
+    scopedReads: capture.selector.length, maxLookupBytes: Math.max(0, ...capture.selector.map(read => read.bytes)),
+    maxAddedPromptBytes: Math.max(0, ...inputs.map(row => normalizeSdk(row.inputs, roomBlock).addedPromptBytes)) };
+}
+
 async function send(host, conversationId, input, idempotencyKey) {
   const started = Date.now();
   const response = await host.client.request('/api/conversations/' + conversationId + '/turns', { method: 'POST',
@@ -83,14 +93,30 @@ async function send(host, conversationId, input, idempotencyKey) {
   const turnId = response.body.turnId;
   assert.ok(turnId);
   let cursor = 0, firstTextMs = null;
-  const observed = await until(async () => {
-    const { body } = await host.client.request('/api/turns/' + turnId + '/events?after=' + cursor);
-    cursor = body.nextCursor ?? cursor;
-    if (firstTextMs === null && body.events?.some(event => event.kind === 'text.delta' && event.delta)) firstTextMs = Date.now() - started;
-    return body.turn?.projectionSettled && body;
-  }, { timeout: 320_000, interval: 175, label: 'HTTP turn settlement' });
+  const transientObservationReads = [];
+  let observed;
+  try {
+    observed = await until(async () => {
+      const { status, body } = await host.client.request('/api/turns/' + turnId + '/events?after=' + cursor,
+        { accept: [200, 503] });
+      if (status === 503) {
+        if (body.code !== 'CONVERSATION_UNAVAILABLE') throw new Error('Unexpected turn observation response: 503');
+        transientObservationReads.push({ cursor, status, code: body.code, elapsedMs: Date.now() - started });
+        // Retry only this read, with the original turn id and cursor.
+        await delay(750);
+        return false;
+      }
+      cursor = body.nextCursor ?? cursor;
+      if (firstTextMs === null && body.events?.some(event => event.kind === 'text.delta' && event.delta)) firstTextMs = Date.now() - started;
+      return body.turn?.projectionSettled && body;
+    }, { timeout: 320_000, interval: 175, label: 'HTTP turn settlement' });
+  } catch (error) {
+    // An admitted turn of unknown outcome is not a failed application turn.
+    return { status: 'unobserved', errorCode: null, reply: null, turnId, admissionMs, firstTextMs, settledMs: null,
+      cursor, transientObservationReads, observationError: { name: error.name, code: error.code ?? null, message: error.message } };
+  }
   return { status: observed.turn.status, errorCode: observed.turn.errorCode ?? null, reply: observed.assistantMessage?.text ?? null,
-    turnId, admissionMs, firstTextMs, settledMs: Date.now() - started };
+    turnId, admissionMs, firstTextMs, settledMs: Date.now() - started, cursor, transientObservationReads };
 }
 
 async function effects(host, turnId) {
@@ -106,6 +132,9 @@ async function effects(host, turnId) {
 export async function measureTurn(host, room, input, key, arm) {
   const before = await captureRows(host.directory);
   const turn = await send(host, room.freshConversationId, input, key);
+  // Retain the authenticated observation even if later fixture inspection fails.
+  host.lastTurnObservation = { turnId: turn.turnId, status: turn.status, cursor: turn.cursor, errorCode: turn.errorCode,
+    transientObservationReads: turn.transientObservationReads, observationError: turn.observationError ?? null };
   const after = await captureRows(host.directory);
   const model = after.model.slice(before.model.length);
   const reads = after.selector.slice(before.selector.length);
