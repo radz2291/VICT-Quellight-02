@@ -94,7 +94,7 @@ export async function hostFixture(directory, database, guidance, options) {
   try {
     const client = await until(async () => {
       if (startError || server.exitCode !== null || server.signalCode !== null) throw new Error('The isolated fixture exited before opening its session');
-      try { return await fixtureClient(sessionFile); }
+      try { return await fixtureClient(sessionFile, { retryEventAuth: true }); }
       catch (error) { if (error.code === 'ENOENT') return false; throw error; }
     }, { timeout: 90_000, interval: 300, label: 'synthetic fixture session' });
     assert.equal(client.config.database, database);

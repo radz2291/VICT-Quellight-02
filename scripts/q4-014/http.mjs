@@ -4,11 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureEmail, fixturePassword } from './synth-auth.mjs';
 
-export async function fixtureClient(sessionFile) {
+export async function fixtureClient(sessionFile, { retryEventAuth = false } = {}) {
   const config = JSON.parse(await readFile(sessionFile, 'utf8'));
   assert.match(config.origin, /^http:\/\/127\.0\.0\.1:\d+$/);
   assert.match(config.database, /^q4_014_/);
   let cookie = '';
+  let authRetries = 0;
   async function request(path, { method = 'GET', body, operator = false, origin, accept = [200] } = {}) {
     assert.ok(path.startsWith('/') && !path.startsWith('//'));
     const headers = {};
@@ -16,7 +17,14 @@ export async function fixtureClient(sessionFile) {
     else if (cookie) headers.cookie = cookie;
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (!operator && method !== 'GET') headers.origin = origin ?? config.origin;
-    const res = await fetch(config.origin + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const send = () => fetch(config.origin + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    let res = await send();
+    if (retryEventAuth && method === 'GET' && cookie && path.startsWith('/api/turns/') && res.status === 401) {
+      await res.text();
+      authRetries++;
+      await delay(1000);
+      res = await send();
+    }
     const text = await res.text();
     let json;
     try { json = JSON.parse(text); } catch { json = { text: text.slice(0, 400) }; }
@@ -63,7 +71,8 @@ export async function fixtureClient(sessionFile) {
   const care = async (id, action, input, key = randomUUID(), accept = [200]) =>
     request('/api/conversations/' + id + '/room-guidance', { method: 'POST', body: { action, input, idempotencyKey: key }, accept });
   const operator = async action => (await request('/__q4_014/' + action, { method: action === 'state' ? 'GET' : 'POST', operator: true })).body;
-  return { config, request, signIn, action, room, conversation, say, detail, inspect, care, operator };
+  return { config, request, signIn, action, room, conversation, say, detail, inspect, care, operator,
+    eventAuthRetries: () => authRetries };
 }
 export async function until(probe, { timeout = 320_000, interval = 350, label = 'condition' } = {}) {
   const deadline = Date.now() + timeout;

@@ -6,19 +6,23 @@ import { fixtureClient, until } from '../q4-014/http.mjs';
 import { fixtureOwner } from '../q4-014/synth-auth.mjs';
 import { purposeScenario as scenario } from './purpose-cases.mjs';
 
-const [mode, sessionFile, output] = process.argv.slice(2);
-assert.ok(['baseline', 'candidate'].includes(mode) && sessionFile && output,
-  'Usage: purpose.mjs baseline|candidate SESSION_JSON OUTPUT_JSON');
-const client = await fixtureClient(sessionFile);
-assert.match(client.config.database, /^q4_014_q16_purpose_[a-z0-9_]+$/);
+const [phase, sessionFile, output] = process.argv.slice(2);
+assert.ok(['baseline', 'candidate', 'before-restart', 'reopened'].includes(phase) && sessionFile && output,
+  'Usage: purpose.mjs baseline|candidate|before-restart|reopened SESSION_JSON OUTPUT_JSON');
+const mode = phase === 'baseline' ? phase : 'candidate';
+const restartPath = phase === 'before-restart' || phase === 'reopened';
+const client = await fixtureClient(sessionFile, { retryEventAuth: restartPath });
+assert.match(client.config.database, /^q4_014_q1[67]_purpose_[a-z0-9_]+$/);
 assert.equal(client.config.guidance, 'on');
 const live = client.config.mode === 'authorized-zai';
 if (mode === 'baseline') assert.equal(client.config.mode, 'deterministic-fixture');
+if (restartPath) assert.equal(client.config.mode, 'authorized-zai');
 const dsn = fixtureDsn(client.config.database, client.config.pgPort);
 const tables = 'quellight_product_v1.';
 const query = (sql, args) => withDatabase(dsn, async db => (await db.query(sql, args)).rows);
 const authoredPurpose = 'Keep the import review handoffs usable.';
-const state = { mode, transport: client.config.mode };
+const state = phase === 'reopened' ? JSON.parse(await readFile(output, 'utf8')) : { mode, transport: client.config.mode };
+const save = () => writeFile(output, JSON.stringify(state, null, 2) + '\n');
 const field = (view, dimension) => view.fields.find(item => item.dimension === dimension);
 const textOf = value => typeof value === 'string' ? value :
   Array.isArray(value) ? value.filter(item => item.type === 'text').map(item => item.text).join('\n') : '';
@@ -50,16 +54,21 @@ function modelCalls(rows) {
 }
 
 await client.signIn();
-const room = await client.room('Lumen import reviews', authoredPurpose);
+const room = phase === 'reopened' ? { id: state.roomId } : await client.room('Lumen import reviews', authoredPurpose);
 state.roomId = room.id;
+if (phase === 'before-restart') {
+  state.database = client.config.database;
+  state.initialProcess = client.config.pid;
+}
 
-async function learn(title, input) {
+async function learn(title, input, expectedView) {
   const conversation = await client.conversation(room.id, title);
   const offset = (await traceRows()).length;
   const started = Date.now();
   const turn = await client.say(conversation.id, input);
   const foregroundMs = Date.now() - started;
-  let eventuallyWoke = false;
+  const admission = expectedView ? await verifyAdmission(turn.turnId, input, expectedView, (await traceRows()).slice(offset)) : null;
+  const scheduledWakes = new Set();
   const job = await until(async () => {
     const [result] = await query(`SELECT m.id,m.state AS queue_state,m.attempts,m.wake_after,
         j.state AS learned_state,n.status AS observe_status,n.checkpoint IS NOT NULL AS checkpoint,
@@ -67,12 +76,13 @@ async function learn(title, input) {
       FROM ${tables}memory_jobs m
       LEFT JOIN ${tables}room_learning_jobs j ON j.job_id=m.id
       LEFT JOIN quellight_memory_v2.vict_memory_recovery n ON n.operation_id='memory-job:'||m.id::text
-      WHERE m.conversation_id=$1 AND m.kind='observe'`, [conversation.id]);
+      WHERE m.conversation_id=$1 AND m.kind='observe' ORDER BY m.created_at DESC LIMIT 1`, [conversation.id]);
     if (!result) return null;
     if (result.queue_state === 'completed' && result.learned_state) return result;
-    if (!eventuallyWoke && ['queued', 'retryable'].includes(result.queue_state) &&
+    const delivery = `${result.id}:${result.attempts}`;
+    if (scheduledWakes.size < 2 && !scheduledWakes.has(delivery) && ['queued', 'retryable'].includes(result.queue_state) &&
       Date.now() >= new Date(result.wake_after).getTime() && Date.now() - started - foregroundMs >= 2500) {
-      eventuallyWoke = true;
+      scheduledWakes.add(delivery);
       await client.operator('dispatch');
     }
     return null;
@@ -92,7 +102,8 @@ async function learn(title, input) {
   assert.ok(transcript.messages.some(item => item.role === 'user' && item.text === input));
   return { turnId: turn.turnId, conversationId: conversation.id, jobId: job.id, eligibleSourceId: original.id,
     outcome: job.learned_state, attempts: job.attempts, durableObserve: true, view: await client.inspect(conversation.id),
-    foregroundMs, backgroundMs: Date.now() - started - foregroundMs, scheduledWake: eventuallyWoke,
+    reply: turn.assistantMessage.text, admission, foregroundMs, backgroundMs: Date.now() - started - foregroundMs,
+    scheduledWake: scheduledWakes.size > 0, scheduledWakeCount: scheduledWakes.size,
     observedCalls: modelCalls((await traceRows()).slice(offset)) };
 }
 
@@ -110,18 +121,11 @@ function assertField(observed, dimension, expected, source, expectedQuote = expe
   else assert.equal(quote, expectedQuote);
 }
 
-async function fresh(title, expectedView) {
-  const conversation = await client.conversation(room.id, title);
-  const input = 'Give me a one-line opening check for the next review. Leave the Desk as it is.';
-  const before = (await traceRows()).length;
-  const started = Date.now();
-  const turn = await client.say(conversation.id, input);
-  const foregroundMs = Date.now() - started;
+async function verifyAdmission(turnId, input, expectedView, rows) {
   const [admission] = await query(`SELECT t.room_guidance_revision,r.block FROM ${tables}conversation_turns t
     JOIN ${tables}room_learning_revisions r ON r.actor_id=t.actor_id AND r.room_id=$1 AND r.revision=t.room_guidance_revision
-    WHERE t.turn_id=$2`, [room.id, turn.turnId]);
+    WHERE t.turn_id=$2`, [room.id, turnId]);
   assert.equal(admission.room_guidance_revision, expectedView.revision);
-  const rows = (await traceRows()).slice(before);
   const calls = rows.filter(item => item.kind === 'sdk-input' && item.role === 'conversation' && item.inputs.prompt.some(message =>
     message.role === 'user' && textOf(message.content).includes(input)));
   assert.ok(calls.length > 0);
@@ -143,9 +147,40 @@ async function fresh(title, expectedView) {
       }
     }
   }
-  return { turnId: turn.turnId, conversationId: conversation.id, revision: admission.room_guidance_revision,
-    block: admission.block, actualScopedBlockCount: 1, wireParity: live, foregroundCalls: calls.length,
-    foregroundMs, observedCalls: modelCalls(rows) };
+  return { revision: admission.room_guidance_revision, block: admission.block, actualScopedBlockCount: 1,
+    wireParity: live, foregroundCalls: calls.length };
+}
+
+async function fresh(title, expectedView, input = 'Give me a one-line opening check for the next review. Leave the Desk as it is.') {
+  const conversation = await client.conversation(room.id, title);
+  const before = (await traceRows()).length;
+  const started = Date.now();
+  const turn = await client.say(conversation.id, input);
+  const foregroundMs = Date.now() - started;
+  const rows = (await traceRows()).slice(before);
+  return { turnId: turn.turnId, conversationId: conversation.id, reply: turn.assistantMessage.text,
+    ...await verifyAdmission(turn.turnId, input, expectedView, rows), foregroundMs, observedCalls: modelCalls(rows) };
+}
+
+async function reopen() {
+  assert.equal(state.awaitingRestart, true);
+  assert.equal(client.config.database, state.database);
+  assert.notEqual(client.config.pid, state.initialProcess);
+  const current = await client.inspect(state.redirected.conversationId);
+  assert.deepEqual(current.fields, state.redirected.view.fields);
+  assert.equal(current.revision, state.redirected.view.revision);
+  const input = 'I observed a header-only row counted as a record. Give me one concrete verification step. Briefly name what we use this room for and who gives final approval. Reply here in chat.';
+  state.afterRedirection = await fresh('Fresh work after restart', current, input);
+  assert.ok(!state.afterRedirection.block.includes(scenario.oneOff));
+  state.reopenedProcess = client.config.pid;
+  state.awaitingRestart = false;
+  state.passed = true;
+}
+
+if (phase === 'reopened') {
+  try { await reopen(); } finally { await save(); }
+  console.log(JSON.stringify({ passed: state.passed, phase, policy: state.afterRedirection.revision }));
+  process.exit(0);
 }
 
 try {
@@ -155,9 +190,11 @@ try {
   assertField(before, 'understanding', scenario.original, before);
   assertField(before, 'intent', scenario.intent, before);
   assertField(before, 'attunement', scenario.attunement, before);
+  await save();
 
   const task = state.oneOff = await learn('One import evidence example', scenario.oneOff +
-    ' Draft a three-line handoff addressed directly to me. Give one concrete check based on what I observed.');
+    ' Draft a three-line handoff addressed directly to me. Give one concrete check based on what I observed.',
+    restartPath ? before.view : undefined);
   for (const dimension of ['intent', 'attunement']) assert.deepEqual(field(task.view, dimension), field(before.view, dimension));
   if (mode === 'baseline') {
     assert.equal(task.outcome, 'published');
@@ -168,7 +205,8 @@ try {
     assert.equal(task.view.revision, before.view.revision);
     assertField(task, 'understanding', scenario.original, before);
   }
-  state.afterOneOff = await fresh('Fresh check after one-off work', task.view);
+  if (!restartPath) state.afterOneOff = await fresh('Fresh check after one-off work', task.view);
+  await save();
 
   if (mode === 'candidate') {
     let previousRevision = before.view.revision;
@@ -199,14 +237,16 @@ try {
       previousRevision = long.view.revision;
     }
 
-    const redirected = state.redirected = await learn('The room takes on a lasting purpose', scenario.redirect +
-      ' Keep the current Lumen goal and how you work with me while we finish that checklist.');
+    const redirected = state.redirected = await learn('The room takes on a lasting purpose', restartPath ? scenario.redirect : scenario.redirect +
+      ' Keep the current Lumen goal and how you work with me while we finish that checklist.', restartPath ? task.view : undefined);
     assert.equal(redirected.outcome, 'published');
     assert.equal(redirected.view.revision, previousRevision + 1);
     assertField(redirected, 'understanding', scenario.redirect, redirected);
     for (const dimension of ['intent', 'attunement']) assert.deepEqual(field(redirected.view, dimension), field(before.view, dimension));
-    state.afterRedirection = await fresh('Fresh check after lasting redirection', redirected.view);
-    assert.ok(!state.afterRedirection.block.includes(scenario.oneOff));
+    if (!restartPath) {
+      state.afterRedirection = await fresh('Fresh check after lasting redirection', redirected.view);
+      assert.ok(!state.afterRedirection.block.includes(scenario.oneOff));
+    }
     if (!live) {
       const originalView = redirected.view;
       const direct = 'Bias this room toward clear engineering handoffs.';
@@ -228,8 +268,10 @@ try {
   const [savedRoom] = await query(`SELECT purpose FROM ${tables}rooms WHERE actor_id=$1 AND id=$2`, [fixtureOwner, room.id]);
   assert.equal(savedRoom.purpose, authoredPurpose);
   state.authoredPurposePreserved = true;
-  state.passed = true;
+  if (restartPath) state.awaitingRestart = true;
+  else state.passed = true;
 } finally {
-  await writeFile(output, JSON.stringify(state, null, 2) + '\n');
+  await save();
 }
-console.log(JSON.stringify({ passed: state.passed, mode, policy: state.afterRedirection?.revision ?? state.afterOneOff.revision }));
+console.log(JSON.stringify({ passed: state.passed, awaitingRestart: state.awaitingRestart, phase,
+  policy: state.afterRedirection?.revision ?? state.redirected?.view.revision ?? state.afterOneOff.revision }));

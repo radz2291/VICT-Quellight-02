@@ -10,6 +10,7 @@ import { checkpointState, currentCommit, hash, hostFixture, load, newDatabase, o
 const { positionals, values: options } = parseArgs({ allowPositionals: true, options: {
   training: { type: 'string' }, seed: { type: 'string' }, tasks: { type: 'string' }, 'tasks-sha256': { type: 'string' },
   output: { type: 'string' }, commit: { type: 'string' }, repeats: { type: 'string', default: '2' },
+  lanes: { type: 'string', default: '1' },
   'pg-bin': { type: 'string' }, 'pg-port': { type: 'string', default: '55443' }, port: { type: 'string', default: '4348' },
   'auth-port': { type: 'string', default: '4349' }, 'provider-key-file': { type: 'string' },
 } });
@@ -82,14 +83,14 @@ async function seed() {
     trainingTurns: summary.training.length }));
 }
 
-async function executeArm(pair, arm, test, trained, archive) {
+async function executeArm(pair, arm, test, trained, archive, laneOptions) {
   const database = newDatabase();
   const directory = join(output, `${pair.id}-${arm}`);
   const run = { arm, directory, status: 'incomplete', turns: [], normalized: [] };
   let host;
   try {
-    await snapshot('restore', database, options, archive);
-    host = await hostFixture(directory, database, arm, options);
+    await snapshot('restore', database, laneOptions, archive);
+    host = await hostFixture(directory, database, arm, laneOptions);
     const room = trained.rooms[test.roomId];
     run.checkpoint = await checkpointState(host);
     assert.deepEqual(run.checkpoint, trained.checkpoint, 'Both restored arms must begin with the exact ordinary product and native state');
@@ -116,11 +117,12 @@ async function executeArm(pair, arm, test, trained, archive) {
   } catch (error) {
     run.failure = { name: error.name, code: error.code ?? null, message: error.message };
   } finally {
+    run.eventAuthenticationRetries = host?.client.eventAuthRetries() ?? 0;
     await host?.close();
     // Successful reads and replies are kept in the fixture evidence. A failed
     // synthetic database remains available for diagnosis.
     if (run.status === 'completed') {
-      try { await snapshot('drop', database, options, archive); }
+      try { await snapshot('drop', database, laneOptions, archive); }
       catch { run.retainedSyntheticDatabase = database; }
     } else run.retainedSyntheticDatabase = database;
   }
@@ -183,6 +185,13 @@ async function run() {
   assert.equal(trained.commit, commit);
   const repeats = Number(options.repeats);
   assert.ok(Number.isSafeInteger(repeats) && repeats >= 1 && repeats <= 4);
+  const lanes = Number(options.lanes);
+  assert.ok([1, 2].includes(lanes), 'Use one or two independent fixture lanes');
+  const laneOptions = Array.from({ length: lanes }, (_, lane) => ({ ...options,
+    port: String(Number(options.port) + 2 * lane), 'auth-port': String(Number(options['auth-port']) + 2 * lane) }));
+  const ports = laneOptions.flatMap(option => [Number(option.port), Number(option['auth-port'])]);
+  assert.ok(ports.every(port => Number.isSafeInteger(port) && port > 1023 && port <= 65535));
+  assert.equal(new Set(ports).size, ports.length);
   const archive = join(options.seed, 'checkpoint.pgdump');
   assert.equal(hash(await readFile(archive)), trained.archiveSha256);
   const taskBytes = await readFile(options.tasks);
@@ -192,19 +201,26 @@ async function run() {
   const results = [];
   const summary = { schema: 'quellight.q4-016.paired-receipts@1', mode, commit, tasksSha256, repeats,
     archiveSha256: trained.archiveSha256, checkpointSha256: trained.checkpoint.sha256,
-    protocol: { ordinaryMemory: 'same restored seed in each arm', backgroundDuringEvaluation: 'paused in both fixtures',
+    protocol: { ordinaryMemory: 'same restored seed in each arm', backgroundDuringEvaluation: 'paused in both fixtures', lanes,
       allowedClarificationsPerRun: 1, sdkNormalization: 'only exact admitted room block and Mastra part createdAt',
       wireNormalization: 'only exact admitted room block', timing: 'owner-authenticated API first observed delta and settlement' }, pairs: results };
-  for (let repeat = 1; repeat <= repeats; repeat++) for (const [index, test] of cases.entries()) {
+  const schedule = Array.from({ length: repeats }, (_, index) => index + 1)
+    .flatMap(repeat => cases.map((test, index) => ({ repeat, test, index })));
+  async function comparePair({ repeat, test, index }, lane) {
     const pair = { id: opaque(), caseId: test.id, repeat, keys: [randomUUID(), randomUUID()],
       order: (index + repeat) % 2 ? ['off', 'on'] : ['on', 'off'] };
-    results.push(pair);
-    for (const arm of pair.order) pair[arm] = await executeArm(pair, arm, test, trained, archive);
+    for (const arm of pair.order) pair[arm] = await executeArm(pair, arm, test, trained, archive, laneOptions[lane]);
     pair.comparison = compare(pair.off, pair.on);
     for (const arm of pair.order) { delete pair[arm].normalized; delete pair[arm].directory; }
     delete pair.keys;
+    return pair;
+  }
+  for (let start = 0; start < schedule.length; start += lanes) {
+    const completed = await Promise.all(schedule.slice(start, start + lanes).map(comparePair));
+    results.push(...completed);
     await save(join(output, 'paired-private.json'), summary);
-    console.log(JSON.stringify({ caseId: test.id, repeat, comparable: pair.comparison?.comparable ?? false }));
+    for (const pair of completed) console.log(JSON.stringify({ caseId: pair.caseId, repeat: pair.repeat,
+      comparable: pair.comparison?.comparable ?? false }));
   }
   const { packet, mapping, seed: randomizationSeed } = blind(results, tasksSha256);
   const packetFile = join(output, 'blind-packet.json');

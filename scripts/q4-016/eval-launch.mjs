@@ -8,6 +8,8 @@ import { join } from 'node:path';
 // selector. The probe has no authority to construct, change or publish guidance.
 const [directory, database] = process.argv.splice(2, 2);
 assert.ok(directory && /^q4_014_q16_eval_[a-z0-9_]+$/.test(database));
+const port = process.argv[process.argv.indexOf('--port') + 1];
+assert.match(port ?? '', /^\d{4,5}$/);
 const live = process.argv.some(argument => argument === '--provider-key-file' || argument.startsWith('--provider-key-file='));
 const read = 'quellight.q4-016.selector-read';
 const plugin = 'quellight.q4-016.selector-probe';
@@ -46,8 +48,11 @@ const hooks = registerHooks({
     if (url !== fixture) return loaded;
     const code = Buffer.from(loaded.source).toString('utf8');
     const seam = 'plugins: [fixture]';
+    const cache = "cacheDir: join(app, '.local', 'q4-014', 'vite')";
     assert.equal(code.split(seam).length, 2);
-    return { ...loaded, source: code.replace(seam, `plugins: [fixture, globalThis[Symbol.for('${plugin}')]]`) };
+    assert.equal(code.split(cache).length, 2);
+    return { ...loaded, source: code.replace(seam, `plugins: [fixture, globalThis[Symbol.for('${plugin}')]]`)
+      .replace(cache, `cacheDir: join(app, '.local', 'q4-016', 'vite-${port}')`) };
   },
 });
 try { await import(fixture); }

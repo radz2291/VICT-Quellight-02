@@ -22,6 +22,8 @@ The selector probe observes the actual in-app lookup result and counts one scope
 
 Use fresh output directories. Default ports are `4348`, `4349` and PostgreSQL `55443`. They can be changed with `--port`, `--auth-port` and `--pg-port`. Leave out `--provider-key-file` on both commands solely for an unrelated deterministic harness smoke test. That proof does not support claims about provider inputs or live work quality.
 
+`--lanes 2` runs two independent pairs in parallel. Each pair runs its counterbalanced arms sequentially on the same lane. The second lane adds two to each of the app and authentication ports. Both lanes restore the same checkpoint and use separate fixture databases and Vite caches. Report local timing as observed under that load.
+
 ## Lock the independent scores before opening the key
 
 Give the reviewer `blind-packet.json`, its SHA-256 and the frozen case anchors. The packet counterbalances opaque artifact positions. The separate `packet-seal.json` commits to the exact packet and private arm key. The reviewer receives the cases and replies without the measured-arm report, restored seed, raw prompts or arm key.
