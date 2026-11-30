@@ -1,19 +1,52 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { isDurableStreamKind, type AgentStreamLedgerStore } from '@victframework/runtime';
+import { isDurableStreamKind, type AgentStreamLedgerStore, type AgentTurnStore } from '@victframework/runtime';
 
+const transientCodes = new Set([
+  'HOSTED_DATABASE_UNAVAILABLE', '25P03', '25P04', '55P03', '57P01', '57P03', '08006',
+  'ECONNRESET', 'ETIMEDOUT', 'EPIPE',
+]);
 function databaseUnavailable(error: unknown) {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'HOSTED_DATABASE_UNAVAILABLE';
+  return typeof error === 'object' && error !== null && 'code' in error &&
+    typeof error.code === 'string' && transientCodes.has(error.code);
 }
 
-/** Reads and sequence-guarded projection writes are safe to repeat. */
-export async function retryTurnDatabase<T>(operation: () => Promise<T>): Promise<T> {
+/** Use only for reads and writes with an idempotent command or durable guard. */
+export async function retryTurnDatabase<T>(operation: () => Promise<T>, onRetry?: () => void): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try { return await operation(); }
     catch (error) {
       if (!databaseUnavailable(error) || attempt >= 2) throw error;
+      onRetry?.();
       await delay(250 * (attempt + 1));
     }
   }
+}
+
+/** Keep the executor's exact terminal command separate from the control service's failure fallback. */
+export function recoverTurnStore(turns: AgentTurnStore,
+  diagnostic?: (boundary: 'indexed-correlation' | 'indexed-settlement', state: 'retry' | 'confirmed') => void): AgentTurnStore {
+  return {
+    ...turns,
+    recordTurnCorrelation: (...args) => retryTurnDatabase(() => turns.recordTurnCorrelation(...args),
+      () => diagnostic?.('indexed-correlation', 'retry')),
+    async completeTurn(command) {
+      for (let attempt = 0; ; attempt++) {
+        try { return await turns.completeTurn(command); }
+        catch (error) {
+          if (!databaseUnavailable(error)) throw error;
+          const saved = await retryTurnDatabase(() => turns.getTurn(command.turnId));
+          if (saved?.turnId === command.turnId && saved.status === command.status &&
+            saved.terminalAt === command.at && saved.errorCode === command.errorCode) {
+            diagnostic?.('indexed-settlement', 'confirmed');
+            return saved;
+          }
+          if (!saved || saved.terminalAt !== undefined || attempt >= 2) throw error;
+          diagnostic?.('indexed-settlement', 'retry');
+          await delay(250 * (attempt + 1));
+        }
+      }
+    },
+  };
 }
 
 /** One serializing hub owns this stream under the admitted conversation lease. */

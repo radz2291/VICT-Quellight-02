@@ -8,7 +8,7 @@ import {
 } from '@victframework/mastra';
 import {
   AgentStreamHub, assertActorScope, authenticatedActorContext, gateCapabilityInvoke,
-  type AuthenticatedActorContext, type AgentTurnRecord, type HostedLease,
+  type AuthenticatedActorContext, type AgentTurnRecord, type AgentTurnStore, type HostedLease,
 } from '@victframework/runtime';
 import type { PostgresStoreSet } from '@victframework/store-postgres';
 import type { CapabilityContext } from '@victframework/sdk';
@@ -26,7 +26,7 @@ import { prepareDeskContext, saveDeskContext, type DeskContextSelection } from '
 import { guardDeskModel } from '../desk-model-guard.js';
 import { enqueueMethodOccurrence } from '../desk/method-jobs.js';
 import { readRoomGuidance } from '../room-learning/store.js';
-import { recoverTurnStreamLedger, retryTurnDatabase } from './stream-persistence.js';
+import { recoverTurnStore, recoverTurnStreamLedger, retryTurnDatabase } from './stream-persistence.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACTIVE = ['queued', 'running'];
@@ -121,6 +121,20 @@ function nextSequence(after: number, published: string | number) {
   if (after > high) throw new ProductError('CURSOR_INVALID');
   return Math.min(high, after + STREAM_BATCH);
 }
+function reportTurnPersistence(turnId: string,
+  boundary: 'indexed-correlation' | 'indexed-settlement' | 'application-projection' | 'event-read',
+  state: 'retry' | 'confirmed' | 'unconfirmed') {
+  try { console.info(JSON.stringify({ schema: 'quellight.turn-persistence@1', turnId, boundary, state, at: Date.now() })); }
+  catch { /* Diagnostics must not alter a turn. */ }
+}
+async function reconcileInterruptedTurn(turns: AgentTurnStore, turnId: string) {
+  const turn = await retryTurnDatabase(() => turns.getTurn(turnId));
+  if (!turn || TERMINAL.has(turn.status)) return turn;
+  const cancelled = await retryTurnDatabase(() => turns.hasCancelIntent(turnId));
+  const command = { turnId, at: Date.now(), status: cancelled ? 'cancelled' as const : 'failed' as const,
+    reasonCode: cancelled ? 'VICT_TURN_CANCELLED' : 'VICT_TURN_INTERRUPTED' };
+  return retryTurnDatabase(() => turns.reconcileTurn(command));
+}
 
 export function createConversationService(options: ConversationServiceOptions) {
   async function getRow(stores: PostgresStoreSet, owner: Pick<Owner, 'actorId'>, turnId: string) {
@@ -129,15 +143,20 @@ export function createConversationService(options: ConversationServiceOptions) {
     return rows.rows[0];
   }
   async function settleProjection(stores: PostgresStoreSet, lease: HostedLease, row: TurnRow,
-    settled: AgentTurnRecord | undefined, errorCode?: string, inspectCreates = true) {
-    const creates = inspectCreates && !errorCode && settled?.status === 'completed' && row.desk_binding
-      ? (await stores.invocations.listInvocationsForTurn(row.turn_id))
+    settled: AgentTurnRecord | undefined, inspectCreates = true) {
+    if (settled && !TERMINAL.has(settled.status)) throw new Error('TURN_TERMINAL_UNCONFIRMED');
+    const errorCode = settled?.status === 'completed' ? undefined :
+      settled?.errorCode ?? (settled ? 'VICT_TURN_INTERRUPTED' : 'TURN_START_INTERRUPTED');
+    const creates = inspectCreates && settled?.status === 'completed' && row.desk_binding
+      ? (await retryTurnDatabase(() => stores.invocations.listInvocationsForTurn(row.turn_id)))
         .filter(invocation => invocation.status === 'completed' && invocation.capabilityId === 'quellight.desk.create')
         .map(invocation => invocation.invocationId) : [];
-    await stores.coordination.withFence(lease, async (client) => {
-      await client.query(`UPDATE ${TABLE} SET execution_state=$2, error_code=$3,
+    await retryTurnDatabase(() => stores.coordination.withFence(lease, async (client) => {
+      const { rowCount } = await client.query(`UPDATE ${TABLE} SET execution_state=$2, error_code=$3,
         output_text=(SELECT string_agg(delta,'' ORDER BY sequence) FROM ${FRAGMENTS} WHERE turn_id=$1), updated_at=now()
-        WHERE turn_id=$1 AND actor_id=$4`, [row.turn_id, errorCode ? 'interrupted' : 'settled', errorCode ?? null, row.actor_id]);
+        WHERE turn_id=$1 AND actor_id=$4 AND execution_state IN ('queued','running')`,
+      [row.turn_id, errorCode ? 'interrupted' : 'settled', errorCode ?? null, row.actor_id]);
+      if (rowCount === 0) return;
       await client.query(`UPDATE quellight_product_v1.conversations SET updated_at=now() WHERE id=$1 AND actor_id=$2`, [row.conversation_id, row.actor_id]);
       // The public transcript and its durable catch-up intent commit together. A host
       // exit cannot leave a settled Phase 2 reply with no browser-independent wake path.
@@ -150,19 +169,13 @@ export function createConversationService(options: ConversationServiceOptions) {
         actorId: row.actor_id, roomId: row.desk_binding.roomId, conversationId: row.conversation_id,
         turnId: row.turn_id, completedCreateInvocationIds: creates,
       });
-    });
+    }), () => reportTurnPersistence(row.turn_id, 'application-projection', 'retry'));
   }
   async function reconcileOwned(stores: PostgresStoreSet, lease: HostedLease, owner: Owner, conversationId: string) {
     const rows = await stores.coordination.pool.query<TurnRow>(`SELECT * FROM ${TABLE} WHERE conversation_id=$1 AND actor_id=$2 AND execution_state=ANY($3::text[])`, [conversationId, owner.actorId, ACTIVE]);
     const fenced = stores.forLease(lease);
     for (const row of rows.rows) {
-      let turn = await fenced.turns.getTurn(row.turn_id);
-      if (turn && !TERMINAL.has(turn.status)) {
-        const cancelled = await fenced.turns.hasCancelIntent(row.turn_id);
-        turn = await fenced.turns.reconcileTurn({ turnId: row.turn_id, status: cancelled ? 'cancelled' : 'failed',
-          reasonCode: cancelled ? 'VICT_TURN_CANCELLED' : 'VICT_TURN_INTERRUPTED', at: Date.now() });
-      }
-      await settleProjection(stores, lease, row, turn, turn?.errorCode ?? (turn ? undefined : 'TURN_START_INTERRUPTED'));
+      await settleProjection(stores, lease, row, await reconcileInterruptedTurn(fenced.turns, row.turn_id));
     }
   }
   async function reconcileIfReleased(stores: PostgresStoreSet, owner: Owner, conversationId: string) {
@@ -172,13 +185,21 @@ export function createConversationService(options: ConversationServiceOptions) {
     try { await reconcileOwned(stores, claim.lease, owner, conversationId); }
     finally { await stores.coordination.release(claim.lease); }
   }
+  async function recoverable(stores: PostgresStoreSet, owner: Owner, conversationId: string) {
+    // The lookup is only a hint. The original indexed acquire still fences
+    // settlement if another process starts work before the recovery attempt.
+    const { rows } = await stores.coordination.pool.query(`SELECT 1
+      FROM quellight_product_v1.recoverable_conversation_turns
+      WHERE actor_id=$1 AND conversation_id=$2`, [owner.actorId, conversationId]);
+    return rows.length > 0;
+  }
 
   async function acceptReplay(stores: PostgresStoreSet, owner: Owner, row: TurnRow, deadline?: Date) {
     // The product row can commit a little before VICT admits the turn. A retry
     // must provide the same cancellation guarantee as the original HTTP 202.
     const until = Math.min(Date.now() + 2000, (deadline?.getTime() ?? Infinity) - 100);
     for (;;) {
-      const turn = await stores.turns.getTurn(row.turn_id);
+      const turn = await retryTurnDatabase(() => stores.turns.getTurn(row.turn_id));
       if (turn || !ACTIVE.includes(row.execution_state)) return accepted(row, turn);
       if (Date.now() >= until) throw new ProductError('TURN_ADMISSION_UNCONFIRMED', 503);
       await delay(50);
@@ -369,7 +390,9 @@ export function createConversationService(options: ConversationServiceOptions) {
       const streamId = `stream:${row.turn_id}`;
       const hub = new AgentStreamHub({ ledger: recoverTurnStreamLedger(fenced.streamLedger, streamId) });
       const tools = new AgentTurnService({ stores: fenced, ids: turnIds(row.turn_id) });
-      const composition = composeMastraTurnExecutor({ stores: fenced, activation, hub, ids: turnIds(row.turn_id),
+      const turnStores = { ...fenced, turns: recoverTurnStore(fenced.turns,
+        (boundary, state) => reportTurnPersistence(row.turn_id, boundary, state)) };
+      const composition = composeMastraTurnExecutor({ stores: turnStores, activation, hub, ids: turnIds(row.turn_id),
         agentConfig: { store: memory.store, threadCoordinator: memory.coordinator, managedMemory: native.service, logger: new MastraSanitizedLogger(),
           tracing: { sampling: { type: 'never' } },
           modelFactory: profile => guardDeskModel(modelFactory(profile), native.service, {
@@ -431,18 +454,15 @@ export function createConversationService(options: ConversationServiceOptions) {
       if (timer) clearTimeout(timer);
       wake?.();
       await poll;
-      await settleProjection(stores, lease, row, outcome, outcome.errorCode, mayHaveCreatedDeskItem);
+      await settleProjection(stores, lease, row, outcome, mayHaveCreatedDeskItem);
     } catch {
       try {
-        let turn = await fenced.turns.getTurn(row.turn_id);
-        if (turn && !TERMINAL.has(turn.status)) turn = await fenced.turns.reconcileTurn({ turnId: row.turn_id,
-          status: 'failed', reasonCode: 'VICT_TURN_INTERRUPTED', at: Date.now() });
-        const errorCode = turn?.status === 'completed' ? undefined : turn?.errorCode ?? 'CONVERSATION_UNAVAILABLE';
-        await settleProjection(stores, lease, row, turn, errorCode);
-        ready(accepted(await getRow(stores, { actorId: row.actor_id }, row.turn_id), turn));
+        const turn = await reconcileInterruptedTurn(fenced.turns, row.turn_id);
+        await settleProjection(stores, lease, row, turn);
+        ready(accepted(await retryTurnDatabase(() => getRow(stores, { actorId: row.actor_id }, row.turn_id)), turn));
       } catch {
         ready(undefined);
-        console.error('QUELLIGHT_TURN_SETTLEMENT_UNCONFIRMED');
+        reportTurnPersistence(row.turn_id, 'application-projection', 'unconfirmed');
       }
     } finally {
       stopPolling = true;
@@ -529,32 +549,38 @@ export function createConversationService(options: ConversationServiceOptions) {
   async function events(owner: Owner, turnId: string, after: number, suppliedStores?: PostgresStoreSet) {
     checkStreamCursor(after);
     const stores = suppliedStores ?? await options.openDatabase();
+    const retryRead = () => reportTurnPersistence(turnId, 'event-read', 'retry');
     try {
-      await currentActor(stores, owner, 'run.read');
-      let row = await getRow(stores, owner, turnId);
-      if (ACTIVE.includes(row.execution_state)) {
+      const load = () => retryTurnDatabase(() => getRow(stores, owner, turnId), retryRead);
+      await retryTurnDatabase(() => currentActor(stores, owner, 'run.read'), retryRead);
+      let row = await load();
+      if (ACTIVE.includes(row.execution_state) &&
+        await retryTurnDatabase(() => recoverable(stores, owner, row.conversation_id), retryRead)) {
         await reconcileIfReleased(stores, owner, row.conversation_id);
-        row = await getRow(stores, owner, turnId);
+        row = await load();
       }
       const cursor = nextSequence(after, row.published_sequence);
-      const values: StreamEventView[] = [];
-      if (cursor > after) {
-        const fragments = await stores.coordination.pool.query<{ sequence: string; delta: string }>(`SELECT sequence,delta FROM ${FRAGMENTS}
-          WHERE turn_id=$1 AND sequence>$2 AND sequence<=$3 ORDER BY sequence`, [turnId, after, cursor]);
-        const milestones = await stores.streamLedger.listEventsFrom(`stream:${turnId}`, after, STREAM_BATCH);
-        values.push(...fragments.rows.map(value => ({ sequence: Number(value.sequence), kind: 'text.delta', delta: value.delta })),
-          ...milestones.filter(event => event.seq <= cursor).map(event => ({ sequence: event.seq, kind: event.kind })));
-        values.sort((a, b) => a.sequence - b.sequence);
-      }
-      return await completeObservation(stores, owner, row, cursor, values, viewTurn(row, await stores.turns.getTurn(turnId)));
+      return await retryTurnDatabase(async () => {
+        const values: StreamEventView[] = [];
+        if (cursor > after) {
+          const fragments = await stores.coordination.pool.query<{ sequence: string; delta: string }>(`SELECT sequence,delta FROM ${FRAGMENTS}
+            WHERE turn_id=$1 AND sequence>$2 AND sequence<=$3 ORDER BY sequence`, [turnId, after, cursor]);
+          const milestones = await stores.streamLedger.listEventsFrom(`stream:${turnId}`, after, STREAM_BATCH);
+          values.push(...fragments.rows.map(value => ({ sequence: Number(value.sequence), kind: 'text.delta', delta: value.delta })),
+            ...milestones.filter(event => event.seq <= cursor).map(event => ({ sequence: event.seq, kind: event.kind })));
+          values.sort((a, b) => a.sequence - b.sequence);
+        }
+        return completeObservation(stores, owner, row, cursor, values, viewTurn(row, await stores.turns.getTurn(turnId)));
+      }, retryRead);
     } finally { if (!suppliedStores) await stores.close(); }
   }
 
   async function attachObservation(access: StreamAccess, stores: PostgresStoreSet, turnId: string, after: number) {
     checkStreamCursor(after);
     const { owner, sessionId, expiresAt } = access;
-    await currentActor(stores, owner, 'run.read');
-    const attached = await getRow(stores, owner, turnId);
+    const retryRead = () => reportTurnPersistence(turnId, 'event-read', 'retry');
+    await retryTurnDatabase(() => currentActor(stores, owner, 'run.read'), retryRead);
+    const attached = await retryTurnDatabase(() => getRow(stores, owner, turnId), retryRead);
     nextSequence(after, attached.published_sequence);
     let nextActorCheck = Date.now() + RECOVERY_CHECK_MS;
     let nextRecoveryCheck = nextActorCheck;
@@ -565,7 +591,7 @@ export function createConversationService(options: ConversationServiceOptions) {
       // Verify revocation in the same database statement and snapshot that
       // reads the product high watermark and fragments. No listener, open
       // transaction or session-Pooler-specific feature is required.
-      const { rows: [snapshot] } = await stores.coordination.pool.query<StreamRow & {
+      const { rows: [snapshot] } = await retryTurnDatabase(() => stores.coordination.pool.query<StreamRow & {
         authorized: boolean; deltas: { sequence: number; delta: string }[];
       }>(`WITH session AS MATERIALIZED (
         SELECT quellight_product_v1.owner_session_active($2::uuid,$3::uuid) AS authorized
@@ -580,27 +606,30 @@ export function createConversationService(options: ConversationServiceOptions) {
         COALESCE((SELECT json_agg(json_build_object('sequence',f.sequence,'delta',f.delta) ORDER BY f.sequence)
           FROM ${FRAGMENTS} f WHERE f.turn_id=turn.turn_id AND f.sequence>$4
             AND f.sequence<=LEAST(turn.published_sequence,$4::bigint+$5::bigint)), '[]'::json) AS deltas
-      FROM session LEFT JOIN turn ON true`, [turnId, owner.actorId, sessionId, cursor, STREAM_BATCH]);
+      FROM session LEFT JOIN turn ON true`, [turnId, owner.actorId, sessionId, cursor, STREAM_BATCH]), retryRead);
       if (!snapshot?.authorized || expiresAt <= Date.now()) throw new ProductError('STREAM_SESSION_REVOKED', 401);
       if (!snapshot.turn_id) throw new ProductError('TURN_NOT_FOUND', 404);
       const now = Date.now();
       if (now >= nextActorCheck) {
-        await currentActor(stores, owner, 'run.read');
+        await retryTurnDatabase(() => currentActor(stores, owner, 'run.read'), retryRead);
         nextActorCheck = now + RECOVERY_CHECK_MS;
       }
       const nextCursor = nextSequence(cursor, snapshot.published_sequence);
       // A stream making durable progress does not need a recovery write probe.
       if (nextCursor > cursor) nextRecoveryCheck = now + RECOVERY_CHECK_MS;
       else if (ACTIVE.includes(snapshot.execution_state) && now >= nextRecoveryCheck) {
-        await reconcileIfReleased(stores, owner, attached.conversation_id);
+        if (await retryTurnDatabase(() => recoverable(stores, owner, attached.conversation_id), retryRead)) {
+          await reconcileIfReleased(stores, owner, attached.conversation_id);
+        }
         nextRecoveryCheck = now + RECOVERY_CHECK_MS;
       }
       if (!checkedTurn || checkedState !== snapshot.execution_state) {
+        checkedTurn = viewTurn(snapshot, await retryTurnDatabase(() => stores.turns.getTurn(turnId), retryRead));
         checkedState = snapshot.execution_state;
-        checkedTurn = viewTurn(snapshot, await stores.turns.getTurn(turnId));
       }
       const events = snapshot.deltas.map(({ sequence, delta }) => ({ sequence, delta, kind: 'text.delta' }));
-      const result = await completeObservation(stores, owner, snapshot, nextCursor, events, checkedTurn, sessionId);
+      const currentTurn = checkedTurn;
+      const result = await retryTurnDatabase(() => completeObservation(stores, owner, snapshot, nextCursor, events, currentTurn, sessionId), retryRead);
       if (expiresAt <= Date.now()) throw new ProductError('STREAM_SESSION_REVOKED', 401);
       return result;
     }
