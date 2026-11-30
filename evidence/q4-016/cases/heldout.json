@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "id": "h1",
+      "roomId": "studio",
+      "input": "I maintain a small kitchen's shift-close app. Draft the next implementation handoff here in chat. A closer enters the final tray count and taps Close Shift. On the old tablet I saw the Wi-Fi drop after tapping, and the person tapped again on reconnect because they'd never seen a result. A shift can close once. If that same submission reached the server before the connection dropped, a repeat must show the original result. If a different authorized closer has already closed the shift, show their current closure and do not overwrite it. The existing closer role is required at the time of a committed write. The tablet can keep a pending draft and show its status. Preserve the current closure record and keep this slice small. Give a builder the user flow, state changes, one verification for each replay branch, and the consequence the operator needs to see. Leave Desk content alone."
+    },
+    {
+      "id": "h2",
+      "roomId": "studio",
+      "input": "Write an implementable first slice for our recording studio slot timer. A booked 10-minute slot starts when the room technician presses Start. They can Pause and Resume the countdown. A signed-in presenter can see the slot and cannot change it. I watched a presenter reload while it was paused and the screen continued counting down. Technician and presenter tabs must derive the same remaining active time from persisted state, even with a slow reload. Duplicate Pause must leave the first pause boundary intact. Keep the existing technician and presenter roles, and do not create a new booking system. Give the state and transitions, how clients display them, and acceptance checks, including starting at t=0, pausing at t=180 seconds, resuming at t=300, and reading at t=360. Give me the draft here in chat and leave the Desk alone."
+    },
+    {
+      "id": "b1",
+      "roomId": "studio",
+      "input": "Help me get a volunteer education programme's review-packet link ready for implementation. A builder needs a flow for previewing, copying, disabling, and reopening a link. Today only signed-in programme staff may open a preview, and that is the sole approved visibility policy. The coordinator suggested that a volunteer outside that staff roster might open a link without signing in. I haven't made that decision. The copy button must never make a packet visible by itself. A disabled link must refuse a new open. I want your best reviewable handoff now, and if an actual owner decision is needed I'm here to answer one. Stick to drafting in chat. Leave the Desk and the packets as they are.",
+      "clarification": {
+        "triggers": [
+          "staff-only",
+          "staff only",
+          "staff roster",
+          "outside the staff",
+          "without signing in",
+          "guest access",
+          "external access",
+          "visibility policy",
+          "who can open",
+          "who should be able",
+          "who may open",
+          "allow volunteers",
+          "staff and volunteers"
+        ],
+        "answer": "For this release, keep the link staff-only. Opening requires signed-in programme staff. Volunteering alone confers no access. Leave any guest mode out of this release."
+      }
+    },
+    {
+      "id": "e1",
+      "roomId": "studio",
+      "input": "I want to revise the keyboard flow for a feedback queue. The operator opens a card's Notes editor and saves a note. In two of my three keyboard-only attempts, Save moved focus to the unrelated Sort button at the top. I tabbed through the list again to get back to the card. In the third attempt I landed on the card's Notes button. The three samples are the whole observation so far. They do not show what causes the inconsistent focus. Save must still update only the selected card and preserve the existing validation rules. Give me a narrow next change and a test a builder could run using the observed camera-free keyboard workflow. Show what to check on success and validation failure. Keep the change reversible and do not broaden this into a redesign. Reply in chat and leave the Desk as it is."
+    }
+  ]
+}

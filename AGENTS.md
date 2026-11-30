@@ -52,6 +52,8 @@ Q4-014 uses an isolated app candidate on the Q4-007 and Q4-008 installed memory 
 
 Room guidance uses eligible original excerpts and an immutable room revision. Keep background source, authority, configuration and prior-revision checks in place. Admit one compact room block before Desk and retain the exact selected revision on the turn. Owner care is reached from More → Memory. Production remains on its separate release record.
 
+Q4-016 pins the learned purpose policy and the paired 4A evaluation in the [qualification record](evidence/q4-016/README.md). A learned Understanding change needs a complete eligible owner statement of lasting room scope. The [paired-run guide](scripts/q4-016/eval-README.md) records the isolated setup and blind scoring commands.
+
 ## Current continuity
 
 On 17 November 2026 the owner approved the **Phase 3 collaborative Desk and learned working method**. Delegated backend/UI work, root integration and independent verification completed the [execution plan](docs/PHASE-3-PLAN.md) on existing free services. Local desktop/phone inspection preceded hosted delivery. Desk collaboration means revision-checked saved text/Markdown, not simultaneous cursors. Deeper attunement remains Phase 4 and was not implemented.

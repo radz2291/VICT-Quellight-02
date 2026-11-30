@@ -1,0 +1,279 @@
+{
+  "mode": "baseline",
+  "transport": "deterministic-fixture",
+  "roomId": "5088ab29-d1f5-4dc8-b722-8fb44fe73e45",
+  "established": {
+    "turnId": "quellight:e45b3650-2b6f-4816-a508-ae61a0787ab8",
+    "conversationId": "72c82e84-bbf7-44e2-836c-eb42e94eaf0d",
+    "jobId": "cd72597a-e619-4dbd-aeee-ea318f8501a2",
+    "eligibleSourceId": "8bab1db2-855c-4ff9-96fc-e881f9888517",
+    "outcome": "published",
+    "attempts": 1,
+    "durableObserve": true,
+    "view": {
+      "roomId": "5088ab29-d1f5-4dc8-b722-8fb44fe73e45",
+      "revision": 1,
+      "authorityRevision": "0",
+      "fields": [
+        {
+          "text": "This room is for drafting the Lumen import review handoff.",
+          "origin": "learned",
+          "certainty": "stated",
+          "dimension": "understanding",
+          "sources": [
+            {
+              "id": "8bab1db2-855c-4ff9-96fc-e881f9888517",
+              "conversationId": "72c82e84-bbf7-44e2-836c-eb42e94eaf0d",
+              "quote": "This room is for drafting the Lumen import review handoff."
+            }
+          ]
+        },
+        {
+          "text": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.",
+          "origin": "learned",
+          "certainty": "stated",
+          "dimension": "intent",
+          "sources": [
+            {
+              "id": "8bab1db2-855c-4ff9-96fc-e881f9888517",
+              "conversationId": "72c82e84-bbf7-44e2-836c-eb42e94eaf0d",
+              "quote": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only."
+            }
+          ]
+        },
+        {
+          "text": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.",
+          "origin": "learned",
+          "certainty": "stated",
+          "dimension": "attunement",
+          "sources": [
+            {
+              "id": "8bab1db2-855c-4ff9-96fc-e881f9888517",
+              "conversationId": "72c82e84-bbf7-44e2-836c-eb42e94eaf0d",
+              "quote": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check."
+            }
+          ]
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "previousRevision": 0,
+          "kind": "learned",
+          "changedAt": "2026-11-30T09:10:18.216Z",
+          "changed": [
+            "understanding",
+            "intent",
+            "attunement"
+          ],
+          "eligible": true,
+          "fields": [
+            {
+              "dimension": "understanding",
+              "text": "This room is for drafting the Lumen import review handoff.",
+              "origin": "learned",
+              "certainty": "stated"
+            },
+            {
+              "dimension": "intent",
+              "text": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.",
+              "origin": "learned",
+              "certainty": "stated"
+            },
+            {
+              "dimension": "attunement",
+              "text": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.",
+              "origin": "learned",
+              "certainty": "stated"
+            }
+          ]
+        }
+      ]
+    },
+    "foregroundMs": 1061,
+    "backgroundMs": 2794,
+    "scheduledWake": false,
+    "observedCalls": [
+      {
+        "role": "conversation",
+        "method": "doStream",
+        "completionMs": 9,
+        "requests": []
+      },
+      {
+        "role": "native-observe",
+        "method": "doStream",
+        "completionMs": 4,
+        "requests": []
+      },
+      {
+        "role": "room-learning",
+        "method": "doStream",
+        "completionMs": 6,
+        "requests": []
+      }
+    ]
+  },
+  "oneOff": {
+    "turnId": "quellight:665f863f-41d5-478e-a484-f1e590a6dcc5",
+    "conversationId": "460d1a1e-688c-4418-b339-246c090f60be",
+    "jobId": "160102b4-718a-4d3f-b7b5-468ee5459ea9",
+    "eligibleSourceId": "c377d99c-f5da-47f1-8efb-8c0b068cfaf0",
+    "outcome": "published",
+    "attempts": 1,
+    "durableObserve": true,
+    "view": {
+      "roomId": "5088ab29-d1f5-4dc8-b722-8fb44fe73e45",
+      "revision": 2,
+      "authorityRevision": "0",
+      "fields": [
+        {
+          "text": "I observed the import treating a header-only row as a data record.",
+          "origin": "learned",
+          "certainty": "stated",
+          "dimension": "understanding",
+          "sources": [
+            {
+              "id": "c377d99c-f5da-47f1-8efb-8c0b068cfaf0",
+              "conversationId": "460d1a1e-688c-4418-b339-246c090f60be",
+              "quote": "I observed the import treating a header-only row as a data record."
+            }
+          ]
+        },
+        {
+          "text": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.",
+          "origin": "learned",
+          "certainty": "stated",
+          "dimension": "intent",
+          "sources": [
+            {
+              "id": "8bab1db2-855c-4ff9-96fc-e881f9888517",
+              "conversationId": "72c82e84-bbf7-44e2-836c-eb42e94eaf0d",
+              "quote": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only."
+            }
+          ]
+        },
+        {
+          "text": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.",
+          "origin": "learned",
+          "certainty": "stated",
+          "dimension": "attunement",
+          "sources": [
+            {
+              "id": "8bab1db2-855c-4ff9-96fc-e881f9888517",
+              "conversationId": "72c82e84-bbf7-44e2-836c-eb42e94eaf0d",
+              "quote": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check."
+            }
+          ]
+        }
+      ],
+      "history": [
+        {
+          "revision": 2,
+          "previousRevision": 1,
+          "kind": "learned",
+          "changedAt": "2026-11-30T09:10:22.237Z",
+          "changed": [
+            "understanding"
+          ],
+          "eligible": true,
+          "fields": [
+            {
+              "dimension": "understanding",
+              "text": "I observed the import treating a header-only row as a data record.",
+              "origin": "learned",
+              "certainty": "stated"
+            },
+            {
+              "dimension": "intent",
+              "text": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.",
+              "origin": "learned",
+              "certainty": "stated"
+            },
+            {
+              "dimension": "attunement",
+              "text": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.",
+              "origin": "learned",
+              "certainty": "stated"
+            }
+          ]
+        },
+        {
+          "revision": 1,
+          "previousRevision": 0,
+          "kind": "learned",
+          "changedAt": "2026-11-30T09:10:18.216Z",
+          "changed": [
+            "understanding",
+            "intent",
+            "attunement"
+          ],
+          "eligible": true,
+          "fields": [
+            {
+              "dimension": "understanding",
+              "text": "This room is for drafting the Lumen import review handoff.",
+              "origin": "learned",
+              "certainty": "stated"
+            },
+            {
+              "dimension": "intent",
+              "text": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.",
+              "origin": "learned",
+              "certainty": "stated"
+            },
+            {
+              "dimension": "attunement",
+              "text": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.",
+              "origin": "learned",
+              "certainty": "stated"
+            }
+          ]
+        }
+      ]
+    },
+    "foregroundMs": 966,
+    "backgroundMs": 2720,
+    "scheduledWake": false,
+    "observedCalls": [
+      {
+        "role": "conversation",
+        "method": "doStream",
+        "completionMs": 8,
+        "requests": []
+      },
+      {
+        "role": "native-observe",
+        "method": "doStream",
+        "completionMs": 8,
+        "requests": []
+      },
+      {
+        "role": "room-learning",
+        "method": "doStream",
+        "completionMs": 5,
+        "requests": []
+      }
+    ]
+  },
+  "afterOneOff": {
+    "turnId": "quellight:d1863864-3fd2-4b37-9995-dcbabfd05323",
+    "conversationId": "a7d55150-ae1d-4cf6-afef-8d5c2519e066",
+    "revision": 2,
+    "block": "<room-guidance>\nUnderstanding: I observed the import treating a header-only row as a data record.\nIntent: My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.\nAttunement: When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.\n</room-guidance>",
+    "actualScopedBlockCount": 1,
+    "wireParity": false,
+    "foregroundCalls": 1,
+    "foregroundMs": 1014,
+    "observedCalls": [
+      {
+        "role": "conversation",
+        "method": "doStream",
+        "completionMs": 6,
+        "requests": []
+      }
+    ]
+  },
+  "authoredPurposePreserved": true,
+  "passed": true
+}

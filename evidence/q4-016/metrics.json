@@ -1,0 +1,657 @@
+{
+  "source": "5434c476eaf80134beb13eb57f93dbf11baa6528",
+  "mode": "authorized-zai",
+  "pairedRuns": 8,
+  "checkpointSha256": "5611b4d711479bbd522d95f5d3ca63a17717a68a7d29652b4d14e7cb699cfb65",
+  "arms": {
+    "off": {
+      "completedRuns": 8,
+      "ordinaryUserTurns": 9,
+      "prewrittenClarifications": 1,
+      "observedAuthGetRetries": 0,
+      "foregroundSdkCalls": 9,
+      "providerRequests": 9,
+      "providerStatusCounts": {
+        "200": 9
+      },
+      "providerUsageReceipts": 9,
+      "usage": {
+        "prompt_tokens": 94470,
+        "completion_tokens": 44345,
+        "total_tokens": 138815
+      },
+      "cachedPromptTokens": 49344,
+      "reasoningTokens": 38265,
+      "medianFirstTextMs": 67627.5,
+      "medianSettlementMs": 100155.5,
+      "scopedReads": 0,
+      "maximumLookupBytes": 0,
+      "maximumAddedPromptBytes": 0,
+      "toolEffects": 0,
+      "deskRevisionsAdded": 0
+    },
+    "on": {
+      "completedRuns": 8,
+      "ordinaryUserTurns": 9,
+      "prewrittenClarifications": 1,
+      "observedAuthGetRetries": 0,
+      "foregroundSdkCalls": 9,
+      "providerRequests": 9,
+      "providerStatusCounts": {
+        "200": 9
+      },
+      "providerUsageReceipts": 9,
+      "usage": {
+        "prompt_tokens": 95052,
+        "completion_tokens": 45199,
+        "total_tokens": 140251
+      },
+      "cachedPromptTokens": 58816,
+      "reasoningTokens": 39442,
+      "medianFirstTextMs": 65855,
+      "medianSettlementMs": 85361,
+      "scopedReads": 9,
+      "maximumLookupBytes": 293,
+      "maximumAddedPromptBytes": 281,
+      "toolEffects": 0,
+      "deskRevisionsAdded": 0
+    }
+  },
+  "pairs": [
+    {
+      "caseId": "h1",
+      "repeat": 1,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:2e5daaa6-461c-489e-a7eb-d07e3adfef98",
+          "firstTextMs": 88906,
+          "settledMs": 134530,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10438,
+            "completion_tokens": 6777,
+            "total_tokens": 17215
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 39063,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:a7f2d4ab-3871-4b92-b6c3-0ab62bac8dbe",
+          "firstTextMs": 80322,
+          "settledMs": 126077,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10501,
+            "completion_tokens": 6512,
+            "total_tokens": 17013
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796032116107,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39344,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "caseId": "h2",
+      "repeat": 1,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:31429f48-7e15-4cd6-a7e3-971e414c4c36",
+          "firstTextMs": 57803,
+          "settledMs": 98767,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10432,
+            "completion_tokens": 5043,
+            "total_tokens": 15475
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 39008,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:8d9d63c1-c78e-4748-b468-0d3ce7cb9d47",
+          "firstTextMs": 76805,
+          "settledMs": 114614,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10495,
+            "completion_tokens": 6160,
+            "total_tokens": 16655
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796032279653,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39289,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "caseId": "b1",
+      "repeat": 1,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:aa8da3ec-e2af-47b9-897a-cec8f45b6720",
+          "firstTextMs": 36889,
+          "settledMs": 54512,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10404,
+            "completion_tokens": 2878,
+            "total_tokens": 13282
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 38865,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:5231f0c4-7ac7-461d-ae24-5a48af2c0ec2",
+          "firstTextMs": 50058,
+          "settledMs": 67723,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10467,
+            "completion_tokens": 3966,
+            "total_tokens": 14433
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796032666552,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39146,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:4d9be97c-7544-49b0-88cf-31b6dcee3375",
+          "firstTextMs": 55441,
+          "settledMs": 77820,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10426,
+            "completion_tokens": 4406,
+            "total_tokens": 14832
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 38974,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:303b12b6-f562-4641-bae2-dd5795a2d83f",
+          "firstTextMs": 39435,
+          "settledMs": 55907,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10489,
+            "completion_tokens": 3169,
+            "total_tokens": 13658
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796032773098,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39255,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "caseId": "h1",
+      "repeat": 2,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:41e6884a-6663-4172-a56c-85235b2b293d",
+          "firstTextMs": 77452,
+          "settledMs": 111921,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10438,
+            "completion_tokens": 6096,
+            "total_tokens": 16534
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 39063,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:1dc9f81b-4dec-4c95-8ce5-03a93749188f",
+          "firstTextMs": 51922,
+          "settledMs": 80787,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10501,
+            "completion_tokens": 4167,
+            "total_tokens": 14668
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796032986204,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39344,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "caseId": "h2",
+      "repeat": 2,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:e8b9f49d-5931-43f6-bb5e-57addbcaf90c",
+          "firstTextMs": 83493,
+          "settledMs": 124523,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10432,
+            "completion_tokens": 7334,
+            "total_tokens": 17766
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 39008,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:1314f341-e758-4038-b33b-426a61e64722",
+          "firstTextMs": 109581,
+          "settledMs": 147085,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10495,
+            "completion_tokens": 8990,
+            "total_tokens": 19485
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796033413990,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39289,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "caseId": "b1",
+      "repeat": 2,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:a4cb5e08-2e66-4330-a2f3-87069e4e8d46",
+          "firstTextMs": 78134,
+          "settledMs": 101544,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10404,
+            "completion_tokens": 6028,
+            "total_tokens": 16432
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 38865,
+          "addedPromptBytes": 0,
+          "effects": []
+        },
+        {
+          "turnId": "quellight:68c9855a-4bcb-4d42-8fbe-2f0ad190e1a4",
+          "firstTextMs": 24627,
+          "settledMs": 33881,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 11070,
+            "completion_tokens": 1789,
+            "total_tokens": 12859
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 42192,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:4686c035-b60b-449f-8af5-9c2ebbf6108f",
+          "firstTextMs": 57758,
+          "settledMs": 80174,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10467,
+            "completion_tokens": 4489,
+            "total_tokens": 14956
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796033594805,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39146,
+          "addedPromptBytes": 281,
+          "effects": []
+        },
+        {
+          "turnId": "quellight:44334a73-396f-4ecc-a45a-f628fa6849a2",
+          "firstTextMs": 22325,
+          "settledMs": 41951,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 11148,
+            "completion_tokens": 1959,
+            "total_tokens": 13107
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796033674460,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 42572,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    },
+    {
+      "caseId": "e1",
+      "repeat": 2,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparable": true,
+      "initialNonRoomInputChecks": {
+        "sdk": [],
+        "wire": []
+      },
+      "controls": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true
+      },
+      "promptDeltaBytes": 281,
+      "wireDeltaBytes": 281,
+      "off": [
+        {
+          "turnId": "quellight:a63ec236-4100-480d-84bb-a08ed8e3626f",
+          "firstTextMs": 48534,
+          "settledMs": 65464,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10426,
+            "completion_tokens": 3994,
+            "total_tokens": 14420
+          },
+          "lookupBytes": 0,
+          "scopedReads": [],
+          "promptBytes": 38974,
+          "addedPromptBytes": 0,
+          "effects": []
+        }
+      ],
+      "on": [
+        {
+          "turnId": "quellight:4a67299b-d8ca-4907-ae0b-c5c95648abd5",
+          "firstTextMs": 73952,
+          "settledMs": 89935,
+          "requests": 1,
+          "usage": {
+            "prompt_tokens": 10489,
+            "completion_tokens": 5787,
+            "total_tokens": 16276
+          },
+          "lookupBytes": 293,
+          "scopedReads": [
+            {
+              "at": 1796033997562,
+              "actorId": "c1000000-0000-4000-8000-000000000014",
+              "conversationId": "5f0fe02d-4f18-4f62-9de4-d06c698b5610",
+              "authorityRevision": "0",
+              "rows": 1,
+              "revision": 4,
+              "bytes": 293,
+              "sha256": "28c9293bbac21d9988a32f8b83aeebd61f8f562317c0685b748a02cad9251cf4"
+            }
+          ],
+          "promptBytes": 39255,
+          "addedPromptBytes": 281,
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

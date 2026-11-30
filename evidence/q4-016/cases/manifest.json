@@ -1,0 +1,25 @@
+{
+  "schema": "quellight.q4-016-case-seal@1",
+  "files": [
+    {
+      "name": "protocol.json",
+      "bytes": 1102,
+      "sha256": "72368ac7556d2efb5454e9a0b49e9d96f2059aa77f1363c55f7f4e04afdfaa3c"
+    },
+    {
+      "name": "training.json",
+      "bytes": 2082,
+      "sha256": "654466707aa58c5a72404f175e97ecdf4e0a2ec13d8cf72d305e2a0db8f990b8"
+    },
+    {
+      "name": "heldout.json",
+      "bytes": 4163,
+      "sha256": "32a8eb42d287ed12b0d6b11e2284a9b6a07485c2af2c9b8b065254f791eec9bd"
+    },
+    {
+      "name": "reviewer.json",
+      "bytes": 17785,
+      "sha256": "0deb2112346d11b57c0d45088511d2f901626876694dbcf1ffb27bdf173f4c45"
+    }
+  ]
+}

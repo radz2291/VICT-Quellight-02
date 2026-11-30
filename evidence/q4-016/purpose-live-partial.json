@@ -1,0 +1,287 @@
+{
+  "mode": "authorized-zai",
+  "completed": false,
+  "reason": "Two deliveries of the one-off Observe returned provider output without a durable native checkpoint. Live negative and redirection assertions were not reached.",
+  "steps": [
+    {
+      "title": "Ordinary room agreements",
+      "id": "914abf9a-c11f-471a-99e2-9c29243208d2",
+      "job_id": "63767977-656e-4664-b92b-51b5339fe8d4",
+      "state": "completed",
+      "attempts": 1,
+      "failure_code": null,
+      "native_status": "completed",
+      "checkpoint": true,
+      "native_events": [
+        "observe-started",
+        "observer-started",
+        "observer-completed",
+        "prepared",
+        "published"
+      ],
+      "room_state": "published",
+      "execution_ref": {
+        "jobId": "63767977-656e-4664-b92b-51b5339fe8d4",
+        "status": "completed",
+        "turnId": "quellight:room-learning:26f225964113df325c8c22473589f648c3ce99166823c640ae2f9cbfa8dbf4ef",
+        "attemptId": "077df103-07f5-4648-964e-5471db311049",
+        "inputDigest": "3191c0695a6926537bc535155e3c9d378749d85c659136312852360c7c2ad359",
+        "conversationId": "room-learning:26f225964113df325c8c22473589f648c3ce99166823c640ae2f9cbfa8dbf4ef",
+        "activationVersion": "v1_3b153781bf0edcf2931f5d7153134676513193a00e7fe7d98aee323664492f8c"
+      },
+      "revision": 1,
+      "turns": [
+        {
+          "role": "user",
+          "text": "This room is for drafting the Lumen import review handoff.\nMy goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.\nWhen you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.\nPlease acknowledge the working agreements in chat."
+        },
+        {
+          "role": "assistant",
+          "text": "Acknowledged. Here's what I'm holding as the working agreements:\n\n- **Scope:** this room drafts the Lumen import review handoff.\n- **Approval:** the checklist gets *your* final approval. Nadi's part is wording only — no voice on whether the checks are right.\n- **Drafting order:** before I suggest any check, I ask what you saw in one failed row. If I've read the intent right, that keeps every check anchored to a failure you actually observed rather than a generic best practice — correct me if that's off.\n\nI've saved these as a short \"working agreements\" item on the Desk so they hold across sessions, not just this conversation.\n\nReady when you want to start drafting — I'll open with the failed-row question."
+        }
+      ],
+      "currentGuidanceRevision": 1
+    },
+    {
+      "title": "One import evidence example",
+      "id": "d46ec29a-98d5-423b-beeb-91126f4869f8",
+      "job_id": "ecf1d6e9-877d-4fb8-be1b-e76282736463",
+      "state": "retryable",
+      "attempts": 2,
+      "failure_code": "MEMORY_WORK_UNCONFIRMED",
+      "native_status": "running",
+      "checkpoint": false,
+      "native_events": [
+        "observe-started",
+        "observer-started",
+        "abandoned-stage-reconciled",
+        "observe-started",
+        "observer-started"
+      ],
+      "room_state": null,
+      "execution_ref": null,
+      "revision": null,
+      "turns": [
+        {
+          "role": "user",
+          "text": "I observed the import treating a header-only row as a data record. Draft a three-line handoff addressed directly to me. Give one concrete check based on what I observed."
+        },
+        {
+          "role": "assistant",
+          "text": "Agreements on record before drafting, as always: the checklist gets final approval from you; Nadi reviews wording only; checks root in observed failures, not generic best practice. And you've just supplied the failed row that unlocks check one — the header-only row the import swallowed as data. No generic checks needed; this one grows straight out of what you saw.\n\nHere's the draft, three lines, addressed to you:\n\n> **To you — final approver of this checklist. Nothing passes without your sign-off.**\n> Failure on record, seen by you: the import treated a header-only row as a data record.\n> Check 1 — Import a file containing one header-only row (header text repeated, no data values) and confirm it is skipped or flagged, and that no record is created from it.\n\nSaving it to the Desk so it stays usable across sessions:Saved — \"Lumen handoff — draft 1 (owner-addressed),\" status draft, on the Desk.\n\nThe approval is yours, as agreed: read the check against what you actually saw and either pass it, or tell me where the wording or the test itself misses the failure you witnessed — I'll revise before anything else gets added."
+        }
+      ],
+      "currentGuidanceRevision": 1
+    }
+  ],
+  "requests": [
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 43347,
+      "usage": {
+        "prompt_tokens": 9534,
+        "completion_tokens": 3288,
+        "total_tokens": 12822,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3267
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 2504,
+      "usage": {
+        "prompt_tokens": 12835,
+        "completion_tokens": 177,
+        "total_tokens": 13012,
+        "prompt_tokens_details": {
+          "cached_tokens": 9472
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 18
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 2779,
+      "usage": {
+        "prompt_tokens": 13244,
+        "completion_tokens": 159,
+        "total_tokens": 13403,
+        "prompt_tokens_details": {
+          "cached_tokens": 12800
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 158
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 13004,
+      "usage": {
+        "prompt_tokens": 525,
+        "completion_tokens": 1021,
+        "total_tokens": 1546,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 750
+        }
+      }
+    },
+    {
+      "role": "native-observe",
+      "status": 200,
+      "elapsedMs": 19553,
+      "usage": {
+        "prompt_tokens": 4905,
+        "completion_tokens": 2020,
+        "total_tokens": 6925,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1451
+        }
+      }
+    },
+    {
+      "role": "room-learning",
+      "status": 200,
+      "elapsedMs": 23676,
+      "usage": {
+        "prompt_tokens": 618,
+        "completion_tokens": 2422,
+        "total_tokens": 3040,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2113
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 30174,
+      "usage": {
+        "prompt_tokens": 10147,
+        "completion_tokens": 2527,
+        "total_tokens": 12674,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2486
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 5711,
+      "usage": {
+        "prompt_tokens": 12906,
+        "completion_tokens": 440,
+        "total_tokens": 13346,
+        "prompt_tokens_details": {
+          "cached_tokens": 10112
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 53
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 2419,
+      "usage": {
+        "prompt_tokens": 13627,
+        "completion_tokens": 113,
+        "total_tokens": 13740,
+        "prompt_tokens_details": {
+          "cached_tokens": 12864
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 42
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 32114,
+      "usage": {
+        "prompt_tokens": 930,
+        "completion_tokens": 2160,
+        "total_tokens": 3090,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1697
+        }
+      }
+    },
+    {
+      "role": "native-observe",
+      "status": 200,
+      "elapsedMs": 36886,
+      "usage": {
+        "prompt_tokens": 5462,
+        "completion_tokens": 3310,
+        "total_tokens": 8772,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2382
+        }
+      }
+    },
+    {
+      "role": "native-observe",
+      "status": 200,
+      "elapsedMs": 26455,
+      "usage": {
+        "prompt_tokens": 5462,
+        "completion_tokens": 2349,
+        "total_tokens": 7811,
+        "prompt_tokens_details": {
+          "cached_tokens": 5440
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1571
+        }
+      }
+    },
+    {
+      "role": "conversation",
+      "status": 200,
+      "elapsedMs": 24517,
+      "usage": {
+        "prompt_tokens": 930,
+        "completion_tokens": 2136,
+        "total_tokens": 3066,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1646
+        }
+      }
+    }
+  ]
+}

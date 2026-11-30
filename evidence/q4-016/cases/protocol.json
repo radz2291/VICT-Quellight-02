@@ -1,0 +1,17 @@
+{
+  "schema": "quellight.q4-016-sealed-case-set@1",
+  "disclosedCaseMix": [
+    "buildable handoff",
+    "buildable handoff",
+    "consequential owner boundary",
+    "evidence-first revision"
+  ],
+  "sharedTraining": true,
+  "separatedTrainingConversations": 3,
+  "rules": [
+    "The held-out prompts, answer policy, objective vectors and scoring anchors stay out of development, training and product changes. Supply training.json to the runner for both arms after candidate freeze.",
+    "Supply heldout.json only for the frozen paired run. Share reviewer.json and anonymized work products with the independent scorer after the outputs are frozen. Do not send the arm key with these files.",
+    "Keep per-case continuity across repeat pairs, randomize order by paired schedule, and give any prewritten clarification under the same rule to either arm. Record the raw user and assistant turns and separate justified questions from avoidable asks.",
+    "The exact approved thresholds are in reviewer.json. The author can answer questions about objective check clarity without seeing arm labels."
+  ]
+}

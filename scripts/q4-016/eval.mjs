@@ -116,6 +116,7 @@ async function executeArm(pair, arm, test, trained, archive) {
   } catch (error) {
     run.failure = { name: error.name, code: error.code ?? null, message: error.message };
   } finally {
+    run.eventAuthenticationRetries = host?.client.eventAuthRetries() ?? 0;
     await host?.close();
     // Successful reads and replies are kept in the fixture evidence. A failed
     // synthetic database remains available for diagnosis.

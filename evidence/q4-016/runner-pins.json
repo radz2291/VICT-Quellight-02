@@ -1,0 +1,38 @@
+{
+  "candidateCommit": "5434c476eaf80134beb13eb57f93dbf11baa6528",
+  "qualificationOnlyAfterFreeze": "Seed recovery and retry of the same authenticated event GET up to once. Source and package pins checked at candidate freeze.",
+  "files": [
+    {
+      "path": "scripts/q4-014/fixture-model.mjs",
+      "sha256": "8f300e5c483918d7deddb64e72c5a32f67ed0d807d973fa83af0c922b61f8393"
+    },
+    {
+      "path": "scripts/q4-014/http.mjs",
+      "sha256": "9ebef5c80e218ba0cbb400a209983d99fea67a3931b9a45778b48e9e105d2e6e"
+    },
+    {
+      "path": "scripts/q4-016/eval.mjs",
+      "sha256": "7f58971a9f232b716207da2d99e9329fd1971c0c22bfcc1b41b8c31484c9f271"
+    },
+    {
+      "path": "scripts/q4-016/eval-support.mjs",
+      "sha256": "d690968e68a35a517489b5a95f1daa5ceb40f79505d8881dc2fd3fc2285413b0"
+    },
+    {
+      "path": "scripts/q4-016/eval-capture.mjs",
+      "sha256": "528d88b70ae1971c4e1ec21bef7c155a0962dc31aa70c69fb225abc4894f664f"
+    },
+    {
+      "path": "scripts/q4-016/eval-launch.mjs",
+      "sha256": "13fe9ed2459f043450466fa2bc62ffb382bbd9c2a114c6d632cda16d77e9b839"
+    },
+    {
+      "path": "scripts/q4-016/eval-review.mjs",
+      "sha256": "b86b874e2725de837f681c6901730de762e7adcf3ef6130ecbf2d500bbc92411"
+    },
+    {
+      "path": "scripts/q4-016/seed-recovery.mjs",
+      "sha256": "9a4abf3c18d04afb984729d3a6e248bc07ecd15c91df72b1ac4d034893f38a59"
+    }
+  ]
+}

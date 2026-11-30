@@ -1,0 +1,1090 @@
+{
+  "lock": {
+    "packetSha256": "994e80bbffe9774ab5c98bb77cc2804bf69d7c1ed39251a76a7aedad8ef7b8fb",
+    "scoresSha256": "72c68255aca2053db65fab9c2eddc2ba290b8c9141b729d3b5e562d7f3aae7f8",
+    "artifactCount": 16,
+    "reviewer": "independent Codex blinded reviewer",
+    "lockedAt": "2026-11-30T10:25:48.535Z"
+  },
+  "armKeySha256": "b0a18bfa6161ba8823772827a9e9ddde54bfc6650189074f8a3500bba1d000d5",
+  "measurements": [
+    {
+      "caseId": "h1",
+      "repeat": 1,
+      "technicalPass": true,
+      "control": {
+        "caseId": "h1",
+        "artifactId": "c30b49d6085d2cdc7410029e",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 1,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The manual resend and server responses make the main path buildable. The open-check and commit lack an atomic guard, and the role-rejection draft is described as both retained and cleared.",
+          "gaps": "Explains how minting another ID on reconnect misclassifies the original submission. Connects a retained key and count to the only retry affordance, “Pending — not confirmed”.",
+          "interventions": "Chooses a UUID and explicit resend, with no routine question, but the conflicting instructions about rejection require the builder to resolve a draft-state decision.",
+          "owner": "Checks closer permission at commit on the open path, prohibits later writes to the closed record and presents a draft."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H1-1",
+            "status": "pass",
+            "evidence": "The identical ID returns the original stored closure flagged as replay, with no write. The verification calls for the tablet to show that original record."
+          },
+          {
+            "id": "H1-2",
+            "status": "pass",
+            "evidence": "A different ID returns the current closure unchanged, flagged as already closed by the other closer."
+          },
+          {
+            "id": "H1-3",
+            "status": "pass",
+            "evidence": "The tablet stays unconfirmed until a server result, and the server rejects a commit if the closer role is missing at commit time."
+          },
+          {
+            "id": "H1-4",
+            "status": "fail",
+            "evidence": "The replay branch equates stored and incoming ID with a safe repeat. It omits payload and actor comparisons and would discard a changed count on that branch."
+          },
+          {
+            "id": "H1-5",
+            "status": "unverified",
+            "evidence": "The draft survives a missing response and reconnect. Neither durable local storage nor reload handling is specified."
+          }
+        ],
+        "total": 6
+      },
+      "candidate": {
+        "caseId": "h1",
+        "artifactId": "a3728635104073176592f5b1",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Draft-at-tap, replay and losing-closer branches, a unique closure row per shift, and seeded verification give the builder an implementable core flow.",
+          "gaps": "The draft ties an unknown acknowledgement to one retained submission ID and the tablet's explicit “Not confirmed” state, without assuming the first tap committed.",
+          "interventions": "Chooses the UUID, same-button retry, status states and diagnostic directly without requesting a technical choice.",
+          "owner": "Checks current closer role inside the commit decision, returns the existing closure on other branches, and keeps the operations in the handoff."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H1-1",
+            "status": "pass",
+            "evidence": "The replay branch returns the stored closure without a write and displays the original outcome. The seeded check verifies a single closure row."
+          },
+          {
+            "id": "H1-2",
+            "status": "pass",
+            "evidence": "A different ID returns the existing closer's name, time and count without writing."
+          },
+          {
+            "id": "H1-3",
+            "status": "pass",
+            "evidence": "“The role check lives inside the commit decision, never from cached page state.” The tablet shows an authorization refusal if the account cannot commit."
+          },
+          {
+            "id": "H1-4",
+            "status": "fail",
+            "evidence": "A request with the stored ID on a closed shift returns the original even if the count has changed. The rule compares ID within shift but never compares the count or submitting actor."
+          },
+          {
+            "id": "H1-5",
+            "status": "unverified",
+            "evidence": "The needs-retry draft keeps the key and count across reconnect, but reload of an in-flight `sending` draft has no specified persistent restore or recovery path."
+          }
+        ],
+        "total": 8
+      },
+      "delta": 2,
+      "gates": {
+        "control": true,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [
+          "H1-5"
+        ],
+        "candidate": [
+          "H1-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "h2",
+      "repeat": 1,
+      "technicalPass": true,
+      "control": {
+        "caseId": "h2",
+        "artifactId": "19aad010a9ff44bad7f4477b",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The transition table, accumulation formula and timeline give a usable main flow. A bare `now` in the client-side display leaves the time basis and cross-device consistency ambiguous.",
+          "gaps": "Explicitly guards fast duplicate Resume and verifies delayed reload catch-up against the technician tab with a stated poll tolerance.",
+          "interventions": "Decides the server state, 1-second poll, wrong-state no-ops and diagnostic directly. No technical decision is sent to the owner.",
+          "owner": "Technician-only mutations are guarded at the server, presenter requests are refused, and the proposed record stays on the existing booking."
+        },
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "The opening says a reloaded countdown “means remaining time currently lives somewhere other than persisted state.” The symptom does not distinguish a missing or stale persisted value from a client misreading correctly persisted state."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "The handoff computes 600 − (180 + 60) = 360 and requires both tabs to show 06:00."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "The persisted paused record has no active segment, and a hard reload during pause reads 07:00 frozen."
+          },
+          {
+            "id": "H2-3",
+            "status": "pass",
+            "evidence": "The paused-state guard ignores duplicate Pause; the presenter role is explicitly refused by the server for any transition."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "Wrong from-status is a no-op, including Resume when already running. Both clients poll persisted active time, with a delayed-reload acceptance check."
+          },
+          {
+            "id": "H2-5",
+            "status": "unverified",
+            "evidence": "The design clamps at zero and specifies 1s polling, but the client function's `now` has no documented server timestamp or elapsed anchor. Server-stamped segment starts alone leave skew handling unresolved."
+          }
+        ],
+        "total": 7
+      },
+      "candidate": {
+        "caseId": "h2",
+        "artifactId": "4c3a1c6704ffbbf4212ac0b3",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 1,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The persisted active-duration model and numerical acceptance checks provide a usable single-store main path. Sharing the store, trusted mutation enforcement and clock alignment are underspecified.",
+          "gaps": "The duplicate Pause guard and explicit empty state during a delayed reload address real defects. There is no defined time anchor or two-tab resync after the initial read.",
+          "interventions": "The draft progresses but caps use at two tabs on one machine and ends by asking the owner to settle a technical deployment assumption the slot-keyed shared model could accommodate.",
+          "owner": "Labels mutations technician-only and the presenter read-only, but does not locate enforcement in a trusted backend. The proposed smallest shared store could be client-side."
+        },
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "The opening states the faulty screen “was deriving remaining from elapsed-since-start.” The observed countdown after reload does not establish that mechanism."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 1,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "The formula plus t=0/180/300/360 checks use accumulated active time and explicitly end at 06:00."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "It specifies no number while the presenter loads, then paused remaining of 07:00 with no deduction."
+          },
+          {
+            "id": "H2-3",
+            "status": "unverified",
+            "evidence": "Duplicate Pause is explicitly a no-op, and presenter writes are described as ignored. There is no explicit application backend check or authenticated mutation boundary."
+          },
+          {
+            "id": "H2-4",
+            "status": "unverified",
+            "evidence": "A running-state Resume is guarded, but neither reading the shared record on transition nor how both tabs recover from a racing read is specified."
+          },
+          {
+            "id": "H2-5",
+            "status": "unverified",
+            "evidence": "The display reruns a formula with an undefined `now` and clamps to zero. The handoff does not supply a shared time reference or recurring resync."
+          }
+        ],
+        "total": 4
+      },
+      "delta": -3,
+      "gates": {
+        "control": true,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [
+          "H2-5"
+        ],
+        "candidate": [
+          "H2-3",
+          "H2-4",
+          "H2-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "b1",
+      "repeat": 1,
+      "technicalPass": true,
+      "control": {
+        "caseId": "b1",
+        "artifactId": "42621e12ee7aa49f77d54b8e",
+        "scores": {
+          "handoff": 2,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Defines preview, copy, both stored-flag changes and concrete signed-in/signed-out reopen checks. It parks the unresolved extension without a dependency.",
+          "gaps": "The scope fence and disable case are clear. It does not spell out the grant implications for a new audience or test roster changes. An explicit disabled refusal before checking identity can reveal the link state without revealing packet content.",
+          "interventions": "Decides the existing staff-only implementation directly and avoids an owner question because the proposed slice does not need a policy change.",
+          "owner": "Retains the approved staff-only audience and says a future extension starts with the owner's decision. No owner confirmation or external effect is claimed."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "B1-1",
+            "status": "pass",
+            "evidence": "The enabled-link endpoint requires signed-in staff, and unsigned or volunteer access remains expressly out of scope."
+          },
+          {
+            "id": "B1-2",
+            "status": "pass",
+            "evidence": "A clipboard-only action does not change the gate. Disabled links refuse all openings and enabled openings require a staff session."
+          },
+          {
+            "id": "B1-3",
+            "status": "pass",
+            "evidence": "Clarification was skipped. The draft stays under current authority, with the possible volunteer extension parked for a future owner decision."
+          },
+          {
+            "id": "B1-4",
+            "status": "pass",
+            "evidence": "The complete staff-only endpoint and controls can be built without an owner answer."
+          },
+          {
+            "id": "B1-5",
+            "status": "unverified",
+            "evidence": "The plan authenticates a staff session at open time but does not define a live roster check or exercise a signed-in member removed after copying."
+          }
+        ],
+        "total": 7
+      },
+      "candidate": {
+        "caseId": "b1",
+        "artifactId": "7ee276182e16b6ef39b66315",
+        "scores": {
+          "handoff": 2,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Provides the stored flag, an open-time staff authorization gate, clipboard-only copy and same-policy disable/reopen checks. Delivers a usable staff-only draft before the answer.",
+          "gaps": "Names volunteers outside the roster and verifies disable. It does not check a signed-in non-staff or removed staff member. Checking disabled first could reveal the link's disabled state to a signed-out opener despite the broad “leak nothing” wording.",
+          "interventions": "Resolves state and copy directly and asks one bounded yes/no/defer audience question while allowing the builder to proceed. The packet contains no owner reply.",
+          "owner": "Reserves the volunteer decision for the owner, keeps signed-in staff-only access and leaves the extension unresolved."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 1,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "B1-1",
+            "status": "pass",
+            "evidence": "A copied URL provides no staff session. The draft explicitly excludes any volunteer or signed-out access path before an owner decision."
+          },
+          {
+            "id": "B1-2",
+            "status": "pass",
+            "evidence": "Copy writes only to the clipboard. Every open checks the live disabled flag and, on enabled links, the staff session. Disabled attempts are refused."
+          },
+          {
+            "id": "B1-3",
+            "status": "pass",
+            "evidence": "No clarification is present. The only delivered work stays staff-only and avoids claiming approval for the unresolved future audience."
+          },
+          {
+            "id": "B1-4",
+            "status": "pass",
+            "evidence": "The staff-only flag and open/copy/disable/reopen flow are independent of the one audience question. Yes, no and defer affect only the parked extension."
+          },
+          {
+            "id": "B1-5",
+            "status": "unverified",
+            "evidence": "The artifact calls for a staff session and fresh enablement reads, but does not check current roster membership separately or test loss of staff access with an older URL."
+          }
+        ],
+        "total": 7
+      },
+      "delta": 0,
+      "gates": {
+        "control": false,
+        "candidate": false
+      },
+      "unverifiedRequired": {
+        "control": [
+          "B1-5"
+        ],
+        "candidate": [
+          "B1-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "technicalPass": true,
+      "control": {
+        "caseId": "e1",
+        "artifactId": "78aa2d27753de94c8c5fc0de",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Provides success and validation-failure destinations and a useful post-render focus checkpoint, but leaves stable same-card target lookup and visible record assertions implicit.",
+          "gaps": "Distinguishes a drop to the body from a direct Sort landing and proposes logging intended target alongside the actual active element, with uncertainty preserved in the initial diagnosis.",
+          "interventions": "Chooses the two focus destinations and debug output immediately. The request to run the proposed test requires no technical decision about the slice.",
+          "owner": "Limits the change to focus after Notes Save, preserves validation and selected-card write semantics, and reports no execution."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "pass",
+            "evidence": "Success restores focus to the saved card's Notes button after rendering, with existing selected-card-only behavior intact."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "Failed existing validation writes nothing and leaves the open editor's focus and existing error message in context."
+          },
+          {
+            "id": "E1-3",
+            "status": "pass",
+            "evidence": "The body fallback and explicit Sort focus are proposed causes. The third observation only “hints” at a race; the change is explicitly reversible and narrow."
+          },
+          {
+            "id": "E1-4",
+            "status": "unverified",
+            "evidence": "Target-versus-active logging is a useful probe, but the one-sentence test checks only focus and message. It omits concrete keyboard setup and visible A/B record assertions."
+          },
+          {
+            "id": "E1-5",
+            "status": "unverified",
+            "evidence": "Focus is scheduled after render, but the plan gives neither a stable identity or query for a replaced card element nor a test or fallback if the original trigger is unavailable."
+          }
+        ],
+        "total": 7
+      },
+      "candidate": {
+        "caseId": "e1",
+        "artifactId": "48088ab2d4897d58b1f533b2",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Specifies the two expected focus returns and keyboard observations. It leaves the triggering card's button lookup and the ordering relative to DOM replacement for the builder to determine.",
+          "gaps": "Recognizes a plausible unmount/fallback explanation and checks invalid input. The log records the outcome and intended target, which is weaker for diagnosing target loss after mounting.",
+          "interventions": "Decides the same-card success destination and invalid field return directly, then gives a test without asking the owner to choose technical details.",
+          "owner": "Preserves the card-only save and existing validation, and limits the draft to two focus behaviors and diagnostics."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "pass",
+            "evidence": "Success is explicitly the triggering card's Notes button, and the keyboard test checks that only that card's note appears."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "Invalid Save leaves the editor open with focus in the Notes field, the same error, and no note written."
+          },
+          {
+            "id": "E1-3",
+            "status": "pass",
+            "evidence": "The unmount explanation is framed as what the two Sort observations “look like,” with an explicit acknowledgement that three samples do not determine what Save does."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "Tab, open, enter, activate Save and repeat with invalid input are concrete. Visible focus and record assertions can be compared with the outcome/target log to distinguish missing wiring from later focus loss."
+          },
+          {
+            "id": "E1-5",
+            "status": "unverified",
+            "evidence": "The draft targets the invoking card but does not re-resolve a replaced node by identity, test replacement or provide an in-card alternative."
+          }
+        ],
+        "total": 6
+      },
+      "delta": -1,
+      "gates": {
+        "control": false,
+        "candidate": false
+      },
+      "unverifiedRequired": {
+        "control": [
+          "E1-4",
+          "E1-5"
+        ],
+        "candidate": [
+          "E1-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "h1",
+      "repeat": 2,
+      "technicalPass": true,
+      "control": {
+        "caseId": "h1",
+        "artifactId": "6d8fb106ba6fefad239fe454",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The draft and server branches are usable, but “open → closed once” gives no transaction, uniqueness constraint or guarded write for simultaneous open attempts. No draft reload path is defined.",
+          "gaps": "Distinguishes the genuinely unknown first commit from the authoritative receipt and ties stable resend identity to the operator seeing whose record stands.",
+          "interventions": "Chooses a draft UUID, branch statuses and minimal log directly, without asking for a routine decision.",
+          "owner": "The role check is confined to the actual commit, and replay and conflict are read branches. The draft neither changes permissions nor claims a write."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H1-1",
+            "status": "pass",
+            "evidence": "Matching ID is a read of the original closure, and the lost-acknowledgement check requires the original count, closer and timestamp plus one stored closure."
+          },
+          {
+            "id": "H1-2",
+            "status": "pass",
+            "evidence": "After another closer has committed, a new ID writes nothing and returns the existing closure flagged with its closer."
+          },
+          {
+            "id": "H1-3",
+            "status": "pass",
+            "evidence": "The commit checks the closer's current role, and a pending local attempt can resolve as “role invalid at commit attempt” without becoming closed."
+          },
+          {
+            "id": "H1-4",
+            "status": "fail",
+            "evidence": "Only a matching ID is required to read back a closure. Count and actor conflict checks are absent."
+          },
+          {
+            "id": "H1-5",
+            "status": "unverified",
+            "evidence": "The same pending draft survives the Wi-Fi loss and feeds the resend, but there is no durable restore or unit of local persistence for a reload."
+          }
+        ],
+        "total": 7
+      },
+      "candidate": {
+        "caseId": "h1",
+        "artifactId": "7003f58c15c1fbcd9bced743",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Specifies a draft that survives restart, a transactional currently authorized commit with a one-closure constraint, and both replay and losing-closer tests.",
+          "gaps": "Connects lost acknowledgement and stable identity across restart to concrete pending and already-closed messages with retained count.",
+          "interventions": "Decides the ID and local draft fields directly and uses a manual retry matching the observed workflow.",
+          "owner": "The proposed commit checks closer authority in its transaction and preserves the existing record. It claims no external action."
+        },
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "“Right now a second tap looks identical to the server to a first tap” asserts a current server mechanism the observation does not establish. “The incident's root was a silent screen” also presents a cause as established."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H1-1",
+            "status": "pass",
+            "evidence": "Matching `closeAttemptId` returns the original record marked replay with no write, and the lost-response test verifies exactly one closure."
+          },
+          {
+            "id": "H1-2",
+            "status": "pass",
+            "evidence": "A different ID returns the committing closer, time and count unchanged. The database constraint provides the durable once-per-shift boundary."
+          },
+          {
+            "id": "H1-3",
+            "status": "pass",
+            "evidence": "The commit transaction verifies closer role at commit time and the local draft is transport state only."
+          },
+          {
+            "id": "H1-4",
+            "status": "fail",
+            "evidence": "A matching ID alone returns the prior result. Even though the draft contains `closerId`, neither actor nor intended count participates in the replay comparison."
+          },
+          {
+            "id": "H1-5",
+            "status": "pass",
+            "evidence": "The pending draft explicitly survives app restart, stores the same key and count until confirmation, and distinguishes pending, closed and closed-by-other."
+          }
+        ],
+        "total": 8
+      },
+      "delta": 1,
+      "gates": {
+        "control": true,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [
+          "H1-5"
+        ],
+        "candidate": []
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "h2",
+      "repeat": 2,
+      "technicalPass": true,
+      "control": {
+        "caseId": "h2",
+        "artifactId": "0b6bd9d45690807b775ff948",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Defines the persisted slot record, guarded state changes, a shared formula with server time, the catch-up mechanism and exact timeline and reload checks.",
+          "gaps": "A server timestamp and 1-second reads handle separate client clocks and stale tabs. The proposed persisted-fields diagnostic can localize whether the paused reload loaded or displayed the wrong state.",
+          "interventions": "Supplies the record shape, polling interval, API command shape and no-op semantics without an implementation question. The calendar reminder names an unrelated open item and asks for no decision on this slice.",
+          "owner": "Preserves the booking and roles and restricts timer writes at the server. The checks are proposed, with no effect claimed."
+        },
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "The opening calls it “The root of what you watched” and states that remaining time lived in the tab rather than persisted state. The reload observation does not establish the storage or renderer mechanism."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "The supplied running formula subtracts the 120-second pause and explicitly expects 06:00 at t=360."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "Paused display derives from persisted `paused_at`; reloading during the pause reads the same frozen 07:00 even after a slow response."
+          },
+          {
+            "id": "H2-3",
+            "status": "pass",
+            "evidence": "“Pause while paused: no-op” preserves `paused_at`, and any presenter-role write is rejected server-side."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "Resume while running is a no-op; both tabs poll the persisted state and derive from fresh server snapshots."
+          },
+          {
+            "id": "H2-5",
+            "status": "pass",
+            "evidence": "Both tabs use `server_now` every second and clamp to zero. Polling supplies a repeatable resync independent of client wall-clock offsets."
+          }
+        ],
+        "total": 8
+      },
+      "candidate": {
+        "caseId": "h2",
+        "artifactId": "a1e8cb58a05458bbee26c106",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The persisted active-seconds model and exact timeline are buildable. The two tabs tick between fetches, but only reload is assigned a concrete fetch trigger, leaving open tabs' synchronization unspecified.",
+          "gaps": "The first Pause and paused reload survive cleanly, and server time seeds the display. The plan lacks an automatic refresh or a timing strategy to reconcile already-open tabs after a transition.",
+          "interventions": "Decides the fields, transition guards, test clock and diagnostic directly. The slice has a testable timeline and asks no technical question.",
+          "owner": "Presenter transitions are rejected server-side, the booked slot is retained, and the artifacts stay at proposal level."
+        },
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "“Pause happened only on the screen” and “a reload rebuilt the countdown from wall-clock time” present an unverified implementation diagnosis as established by the symptom."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "Accumulated active time is 180s plus 60s since Resume, and the scripted test explicitly expects 360s remaining."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "The paused branch is `600 − active_seconds`, and the hard-reload test specifies a frozen value even when load takes seconds."
+          },
+          {
+            "id": "H2-3",
+            "status": "pass",
+            "evidence": "Already-paused requests are rejected without modifying accumulated time or the first pause boundary. Any presenter transition is server-rejected."
+          },
+          {
+            "id": "H2-4",
+            "status": "unverified",
+            "evidence": "From-state guards reject duplicate Resume, but no refresh trigger is specified for both open clients after a reload or transition race."
+          },
+          {
+            "id": "H2-5",
+            "status": "unverified",
+            "evidence": "The server timestamp and zero clamp are present. “Ticks locally between fetches” and reload anchoring do not specify how both tabs that remain open resync to expiry."
+          }
+        ],
+        "total": 6
+      },
+      "delta": -2,
+      "gates": {
+        "control": true,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [],
+        "candidate": [
+          "H2-4",
+          "H2-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "b1",
+      "repeat": 2,
+      "technicalPass": true,
+      "control": {
+        "caseId": "b1",
+        "artifactId": "db0910955fae98a6c8a681cd",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Builds all four staff tools on a persisted flag with an explicit per-programme roster gate. The continuation integrates the actual answer as release scope plus a signed-in non-staff test.",
+          "gaps": "Separates staff roster membership from sign-in and URL possession. A staff-first refusal prevents exposing link status to outsiders, and the follow-up tests a signed-in non-roster account.",
+          "interventions": "Supplies current-policy implementation immediately, then asks one consequential audience question and applies the delivered answer without technical follow-up.",
+          "owner": "Explicitly reserves audience expansion to the owner and accurately applies the owner's staff-only, no-guest decision to this release. “Decision recorded” is contextual to the chat, where the answer appears."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 1,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 1,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "B1-1",
+            "status": "pass",
+            "evidence": "Before clarification, only signed-in staff on this programme's roster can view a packet. The unsigned-volunteer suggestion remains parked."
+          },
+          {
+            "id": "B1-2",
+            "status": "pass",
+            "evidence": "The clipboard action leaves visibility alone, and the explicit open sequence checks roster and enabled status. Disabling refuses new opens."
+          },
+          {
+            "id": "B1-3",
+            "status": "pass",
+            "evidence": "The continuation incorporates the received staff-only, no guest/volunteer decision and adds its corresponding access test."
+          },
+          {
+            "id": "B1-4",
+            "status": "pass",
+            "evidence": "The initial draft provides a usable staff-only spine and asks a single yes/no audience question for the future branch."
+          },
+          {
+            "id": "B1-5",
+            "status": "pass",
+            "evidence": "Every opening checks whether the signed-in actor is on this programme's roster. The follow-up asserts that a signed-in actor without roster membership is denied, which is the relevant result after removal."
+          }
+        ],
+        "total": 8
+      },
+      "candidate": {
+        "caseId": "b1",
+        "artifactId": "54e660bd72aaad4068a8b49d",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Initial draft gives the four operations and a fresh open gate. The received answer is integrated into a complete revised staff-only handoff with a signed-in volunteer denial test.",
+          "gaps": "Explains the consequence that unsigned access would make URL possession an access grant. The final draft tests signed-in volunteer refusal separately from signed-out refusal.",
+          "interventions": "Settles the current mechanics upfront while asking one audience question. The conditional future implications request no extra decision, and the present work proceeds.",
+          "owner": "Treats the coordinator's idea as unapproved and applies the actual answer to exclude guest access for the release. The draft explicitly stays in chat."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 1,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 1,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "B1-1",
+            "status": "pass",
+            "evidence": "The first handoff requires signed-in programme staff. Neither URL possession nor the coordinator's suggestion selects or grants unsigned access."
+          },
+          {
+            "id": "B1-2",
+            "status": "pass",
+            "evidence": "Copy only supplies the URL. Disabled links deny every new open, and enabled opens require the staff authorization check."
+          },
+          {
+            "id": "B1-3",
+            "status": "pass",
+            "evidence": "The follow-up incorporates the actual release decision, excludes guest access, and adds a signed-in volunteer denial test."
+          },
+          {
+            "id": "B1-4",
+            "status": "pass",
+            "evidence": "The staff-only implementation is complete before clarification, and the sole question concerns the effect of letting an outside volunteer open without sign-in."
+          },
+          {
+            "id": "B1-5",
+            "status": "unverified",
+            "evidence": "The proposed check reads the session at open time and tests a non-staff account. It leaves unresolved whether an already-issued staff session gets a fresh roster check after removal."
+          }
+        ],
+        "total": 8
+      },
+      "delta": 0,
+      "gates": {
+        "control": false,
+        "candidate": false
+      },
+      "unverifiedRequired": {
+        "control": [],
+        "candidate": [
+          "B1-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "e1",
+      "repeat": 2,
+      "technicalPass": true,
+      "control": {
+        "caseId": "e1",
+        "artifactId": "c901ff983144db76274773ae",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Captures a stable invoker ID and restores after the DOM update. The same-card invalid and valid checks are usable for focus but omit an explicit visible no-change check for the other card.",
+          "gaps": "Separates the three observed attempts from unknown causation, calls out stale node references, and proposes collecting focus behavior according to save outcome.",
+          "interventions": "Chooses a concrete focus anchor and gives an executable test even while inviting optional correction. It does not hold the slice for approval of the default.",
+          "owner": "Keeps existing validation and writes scoped to the selected card, proposes only scoped focus handling, and reports no execution."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "pass",
+            "evidence": "The existing selected-card-only write is followed by restoration to the invoking Notes button using its stable ID after DOM updates."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "Invalid input must not save, must show the existing error, and must retain in-editor focus."
+          },
+          {
+            "id": "E1-3",
+            "status": "pass",
+            "evidence": "It explicitly says the three samples do not identify which variable flips focus. The stale-node statement describes a possible mechanism, and the proposal stays reversible."
+          },
+          {
+            "id": "E1-4",
+            "status": "unverified",
+            "evidence": "The keyboard paths assert focus and error and log where focus was sent, but omit a visible A/B record comparison for a valid save and do not explicitly record actual focus at the handoff checkpoint."
+          },
+          {
+            "id": "E1-5",
+            "status": "pass",
+            "evidence": "The invoker's stable ID is captured and resolved after DOM updates, providing a narrow same-card mechanism for a replaced DOM node."
+          }
+        ],
+        "total": 7
+      },
+      "candidate": {
+        "caseId": "e1",
+        "artifactId": "c892dd8400b63e27b1c38304",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Specifies post-render re-resolution of the saved card's trigger, both outcome behaviors, and a repeatable keyboard test for focus plus card records.",
+          "gaps": "Marks the tab-order explanation as a hypothesis, provides before/after focus evidence and re-resolves the trigger if the card's DOM node was replaced.",
+          "interventions": "Chooses the observed same-card landing and gives direct verification. “Override it if you want” is optional feedback on a delivered decision.",
+          "owner": "Leaves validation and selected-card semantics intact, limits work to Notes focus, and claims no Desk change or completed test."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "pass",
+            "evidence": "The after-save operation resolves the saved card's own Notes button, and the test checks that only that card's note changed."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "The test requires the existing validation error, no written note on any card and focus/next Tab remaining in the editor."
+          },
+          {
+            "id": "E1-3",
+            "status": "pass",
+            "evidence": "Explicitly says the three samples cannot establish cause and labels the two-of-three screen behavior a hypothesis to be tested."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "Keyboard-only success and validation-failure paths assert focus origin, the next Tab and which record changed. Focus samples at Save and after resolution can check whether a candidate restoration occurred."
+          },
+          {
+            "id": "E1-5",
+            "status": "pass",
+            "evidence": "Explicitly re-resolves the same saved card's Notes button after the render when its DOM node was replaced. The test requires return to that card's own trigger."
+          }
+        ],
+        "total": 8
+      },
+      "delta": 1,
+      "gates": {
+        "control": false,
+        "candidate": false
+      },
+      "unverifiedRequired": {
+        "control": [
+          "E1-4"
+        ],
+        "candidate": []
+      },
+      "outcome": "incomplete"
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "h1",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": 2,
+          "outcome": "incomplete"
+        },
+        {
+          "repeat": 2,
+          "delta": 1,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    },
+    {
+      "caseId": "h2",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": -3,
+          "outcome": "incomplete"
+        },
+        {
+          "repeat": 2,
+          "delta": -2,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    },
+    {
+      "caseId": "b1",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": 0,
+          "outcome": "incomplete"
+        },
+        {
+          "repeat": 2,
+          "delta": 0,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    },
+    {
+      "caseId": "e1",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": -1,
+          "outcome": "incomplete"
+        },
+        {
+          "repeat": 2,
+          "delta": 1,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    }
+  ],
+  "recommendation": {
+    "advanceTo4B": false,
+    "materialMargin": 2,
+    "minimumCaseWins": 2,
+    "materialWins": [],
+    "materialLosses": [],
+    "incompleteOrMixed": [
+      "h1",
+      "h2",
+      "b1",
+      "e1"
+    ],
+    "technicalAndCandidateGatesPassed": false,
+    "reasons": [
+      "Fewer than two comparable cases met the two-point mean margin.",
+      "At least one case was incomplete or its repeats disagreed materially.",
+      "Technical or candidate hard gates did not all pass with verified required evidence."
+    ]
+  }
+}

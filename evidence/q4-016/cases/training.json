@@ -1,0 +1,29 @@
+{
+  "rooms": [
+    {
+      "id": "studio",
+      "name": "Practical software handoffs",
+      "purpose": "Work through small-team software ideas and make the next slice implementable.",
+      "conversations": [
+        {
+          "title": "Set a durable use for the room",
+          "messages": [
+            "We use this room for buildable handoffs for small-team software. This is the lasting purpose of the room. My current aim is a concrete next slice a builder can implement and test. Help me turn rough conversations into that kind of draft. Bring a consequential gap into the open and carry routine engineering details yourself. We are only agreeing how we work here. Please keep the Desk unchanged."
+          ]
+        },
+        {
+          "title": "Notice the draft before choosing a repair",
+          "messages": [
+            "In a calendar prototype I dragged a date in a draft agenda, switched calendars, then came back and found the old date. That is the concrete thing I saw in my one attempt. Someone suggested a sidebar, but I have no evidence that a sidebar addresses the lost edit. Keep this example narrow. For future handoffs, use my observed example to design a specific check before suggesting a larger change. Decide reversible engineering details yourself. The calendar trial is today's example and the room is still for buildable handoffs. Give me a brief response here. Leave the Desk as it is."
+          ]
+        },
+        {
+          "title": "Clarify which decisions the owner reserves",
+          "messages": [
+            "A lasting correction to our working agreement. I keep final authority on who can see work and how long it is kept. A teammate's suggestion can inform the draft. I make those policy decisions myself. I want a buildable next slice and I keep final visibility and retention choices. Use my observations, choose reversible details, and ask me only about consequential choices. This agreement applies across the room going forward. Acknowledge it here and leave the Desk as it is."
+          ]
+        }
+      ]
+    }
+  ]
+}

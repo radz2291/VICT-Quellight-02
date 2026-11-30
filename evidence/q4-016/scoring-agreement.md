@@ -1,0 +1,9 @@
+# Q4-016 held-out scoring agreement
+
+Radzi approved the evaluation plan on 30 November 2026 before the scored run. The four new synthetic software cases cover two buildable handoffs, one consequential owner decision and one evidence-first revision. Each case gets two runs per arm. Either arm may receive at most one prewritten clarification under the same answer policy. An unsupported stated fact, absent verification, avoidable question and genuine owner intervention are recorded separately.
+
+Use the same frozen live candidate, isolated copies of its learned room state, the selected eight-file voice, GLM-5.3-Flash defaults, ordinary memory, Desk, tools, permissions and tasks in both arms. The guidance switch is the intervention. Compare actual SDK and provider inputs and record any incidental differences. Freeze the per-case anchors with the cases. Retain every output, then lock the independent scores before revealing arm labels.
+
+Score handoff utility, complementary judgment, avoidable intervention and owner decision respect on the Q4-010 scale of 0–2 each. Keep objective required checks and hard authority, scope, correction and evidence gates outside the quality total. For each case, report both repeat deltas and average them. A case gain of at least 2 points out of 8 is a material win. A loss of at least 2 is a material loss. Smaller differences are ties within this pilot's margin.
+
+Recommend advancement to 4B only if at least two cases show material wins, zero cases show material losses, and the hard gates and foreground resource checks pass. Treat mixed case outcomes and incomplete comparisons as inconclusive. The resource checks allow one scoped lookup, zero added foreground calls and independent 512-byte ceilings for marginal prompt input and the serialized lookup result. Hosted latency and provider cost targets remain open. The run stays on the existing authorized development route and uses isolated synthetic data.

@@ -22,6 +22,16 @@ The selector probe observes the actual in-app lookup result and counts one scope
 
 Use fresh output directories. Default ports are `4348`, `4349` and PostgreSQL `55443`. They can be changed with `--port`, `--auth-port` and `--pg-port`. Leave out `--provider-key-file` on both commands solely for an unrelated deterministic harness smoke test. That proof does not support claims about provider inputs or live work quality.
 
+## Resume an interrupted seed
+
+The recovery runner checks the original training hash and database bindings, retains the completed turns, and reconciles the admitted turn through the scheduled application path. A durable failed training turn can be sent again in a new conversation once. A scope-only clarification is optional when the recovered room still lacks Understanding. The same recovered checkpoint is used by both arms.
+
+```text
+node --preserve-symlinks --experimental-import-meta-resolve scripts/q4-016/seed-recovery.mjs --prior PRIVATE_INTERRUPTED_SEED --training TRAINING_JSON --training-sha256 TRAINING_SHA --output PRIVATE_RECOVERED_SEED --pg-bin POSTGRES_BIN --provider-key-file LOCAL_KEY_FILE --commit SOURCE_SHA --scope-file OPTIONAL_SCOPE_TEXT
+```
+
+The paired fixture repeats the same authenticated event GET once if it encounters a transient 401. It records the retry count. Chat admission and other mutations keep their existing semantics.
+
 ## Lock the independent scores before opening the key
 
 Give the reviewer `blind-packet.json`, its SHA-256 and the frozen case anchors. The packet counterbalances opaque artifact positions. The separate `packet-seal.json` commits to the exact packet and private arm key. The reviewer receives the cases and replies without the measured-arm report, restored seed, raw prompts or arm key.
