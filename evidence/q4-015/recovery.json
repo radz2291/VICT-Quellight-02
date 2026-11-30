@@ -1,0 +1,277 @@
+{
+  "transport": "deterministic-fixture",
+  "recovery": {
+    "pending": {
+      "turnId": "quellight:bad869cd-0ce7-49ca-b411-c70b1f421a90",
+      "roomId": "6fe1caed-58b5-4f7e-a23b-56729dd3abcc",
+      "conversationId": "2a463ff5-0d76-4b08-8bd8-dc5e9cb5f9b1",
+      "jobId": "2276d539-396a-45b4-a61c-75adbd8b5c4e",
+      "interruption": {
+        "point": "pending",
+        "pid": 8560,
+        "at": "2026-11-30T07:57:09.279Z"
+      },
+      "resumedPid": 25784,
+      "journalBefore": "pending",
+      "publicationCountBefore": 0,
+      "journalAfter": "published",
+      "publicationCountAfter": 1,
+      "executionRef": {
+        "jobId": "2276d539-396a-45b4-a61c-75adbd8b5c4e",
+        "status": "completed",
+        "turnId": "quellight:room-learning:8ce6e0030a570fc93c21445cc130ca5fb73df546ccae5d9d438c96a065424059",
+        "attemptId": "a43b6ad1-35a1-404a-8c08-dd93dfabad68",
+        "inputDigest": "5f043cc7d8893dc1aa61292a73b7b80828fdd86a0f18da1cf68ee522ba564242",
+        "conversationId": "room-learning:8ce6e0030a570fc93c21445cc130ca5fb73df546ccae5d9d438c96a065424059",
+        "activationVersion": "v1_aeb3db25aa585127ab33522f511826def1649cac20938b194d802be23a2f2d65"
+      },
+      "sourceRevision": "534a328599fae78f9911fd883b6903e8811126aa0fe67e1bbdb007d6c1b462e5",
+      "sourceIds": [
+        "b7875f21-8907-4b3e-bba9-22bc5b9e9aa4"
+      ],
+      "beforeNative": {
+        "status": "completed",
+        "checkpoint": true,
+        "sourceDigest": "9d03578d2cd3745b2e74682c807438a23f80f1a892d1a188a397da5473bf3224",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ]
+      },
+      "afterNative": {
+        "status": "completed",
+        "checkpoint": true,
+        "sourceDigest": "9d03578d2cd3745b2e74682c807438a23f80f1a892d1a188a397da5473bf3224",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ]
+      },
+      "modelCallsBefore": [
+        "conversation",
+        "native-observe",
+        "room-learning"
+      ],
+      "modelCallsAfter": [],
+      "events": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "retryable",
+          "code": "HOST_INTERRUPTED"
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ]
+    },
+    "prepared": {
+      "turnId": "quellight:334b7988-7d44-4243-9c85-e5e711e7fed4",
+      "roomId": "22210b61-f3c8-4bbd-913f-f7ef21f96d08",
+      "conversationId": "99844a68-ec34-4ce0-ad5a-9ba547182ad8",
+      "jobId": "a427bb6a-191e-4e17-8ec3-d0d2ff4ed41f",
+      "interruption": {
+        "point": "prepared",
+        "pid": 24204,
+        "at": "2026-11-30T07:57:57.485Z"
+      },
+      "resumedPid": 28288,
+      "journalBefore": "prepared",
+      "publicationCountBefore": 0,
+      "journalAfter": "published",
+      "publicationCountAfter": 1,
+      "executionRef": {
+        "jobId": "a427bb6a-191e-4e17-8ec3-d0d2ff4ed41f",
+        "status": "completed",
+        "turnId": "quellight:room-learning:b2493f9f3c32764ecab7dae06d986d1f27928e6491869c071be0f21106b67d7d",
+        "attemptId": "14eb0734-6acf-4e6e-a3f5-2cd00dea70c9",
+        "inputDigest": "23609c4394e6c253b6995a1dbf2072a8ef4620434e8b0ce4afa219163040a491",
+        "conversationId": "room-learning:b2493f9f3c32764ecab7dae06d986d1f27928e6491869c071be0f21106b67d7d",
+        "activationVersion": "v1_6f095dd5ca415fe7acd11a08a244f44e890decb8d7302749bd89ce647c2ca3d6"
+      },
+      "sourceRevision": "f8c19971a75e2b134f670af2c249799e2016797d01b9710a317a1232540c0250",
+      "sourceIds": [
+        "3927e645-991e-4d87-a0f7-299d74b40da0"
+      ],
+      "beforeNative": {
+        "status": "completed",
+        "checkpoint": true,
+        "sourceDigest": "b9e802f1f8fe1d3befa3e48008a79c75fc08581776cbf1cd18c191c12be160b9",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ]
+      },
+      "afterNative": {
+        "status": "completed",
+        "checkpoint": true,
+        "sourceDigest": "b9e802f1f8fe1d3befa3e48008a79c75fc08581776cbf1cd18c191c12be160b9",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ]
+      },
+      "modelCallsBefore": [
+        "conversation",
+        "native-observe",
+        "room-learning"
+      ],
+      "modelCallsAfter": [],
+      "events": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "retryable",
+          "code": "HOST_INTERRUPTED"
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ]
+    },
+    "published": {
+      "turnId": "quellight:ed6193d0-b466-4bf9-8f15-8987e5bb7e97",
+      "roomId": "a194af27-4d7e-43d9-8e7a-928baa2af9fc",
+      "conversationId": "618028ac-4274-4c26-afca-43e2b897fa04",
+      "jobId": "b007d0ab-6072-4258-a4ef-4552247a0b4f",
+      "interruption": {
+        "point": "published",
+        "pid": 29096,
+        "at": "2026-11-30T07:58:46.156Z"
+      },
+      "resumedPid": 24704,
+      "journalBefore": "published",
+      "publicationCountBefore": 1,
+      "journalAfter": "published",
+      "publicationCountAfter": 1,
+      "executionRef": {
+        "jobId": "b007d0ab-6072-4258-a4ef-4552247a0b4f",
+        "status": "completed",
+        "turnId": "quellight:room-learning:7ccfa4287147c485dda95e5ee498746ab861b46cf842993c5496805b0c6614e8",
+        "attemptId": "9a81c4f0-ceb7-4def-b4e2-79d8df76f106",
+        "inputDigest": "bb01f2e8bd38d14c3e26a9c8967a0a5aa33fafe3e2d951849c394f522e2c1a54",
+        "conversationId": "room-learning:7ccfa4287147c485dda95e5ee498746ab861b46cf842993c5496805b0c6614e8",
+        "activationVersion": "v1_560a8b68d4a35ea07de5de312dc9e249daa74c8eb5d95520b981979cf7e92457"
+      },
+      "sourceRevision": "92a6ee3c163db11d7f3ec585fd8a0b39cb2afb9cda055339404d5436b01628be",
+      "sourceIds": [
+        "a48a520b-9925-41c0-a9be-52b1a8834630"
+      ],
+      "beforeNative": {
+        "status": "completed",
+        "checkpoint": true,
+        "sourceDigest": "bbbbbda5d22ddb51f516d3e396dfe82f4962d122f774092ee7604fb126918962",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ]
+      },
+      "afterNative": {
+        "status": "completed",
+        "checkpoint": true,
+        "sourceDigest": "bbbbbda5d22ddb51f516d3e396dfe82f4962d122f774092ee7604fb126918962",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ]
+      },
+      "modelCallsBefore": [
+        "conversation",
+        "native-observe",
+        "room-learning"
+      ],
+      "modelCallsAfter": [],
+      "events": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "retryable",
+          "code": "HOST_INTERRUPTED"
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ]
+    }
+  },
+  "eligibility": {
+    "correctionTurnId": "quellight:e66cc526-00b2-4c17-bb00-586e56400f36",
+    "correctedRevision": 2,
+    "supersededSourceId": "a48a520b-9925-41c0-a9be-52b1a8834630",
+    "forgottenSourceId": "9005ec12-ba46-456b-a89d-c84dbf634073",
+    "forgetRevision": 3,
+    "refusedRestoreCode": "ROOM_GUIDANCE_RESTORE_INELIGIBLE",
+    "originalTranscriptReadable": true,
+    "fresh": {
+      "turnId": "quellight:7745203d-4ace-453f-8113-9e6024dfe4e5",
+      "revision": 2,
+      "inputDigest": "795dbefd867606f03f21a0e23c9d7a116dc7a811e3524fffe5c86c6a9ae48ce1",
+      "supersededTextPresent": false
+    },
+    "sameRoomAfterForget": {
+      "turnId": "quellight:0ff3693e-ea2f-470f-9adc-086c05f2d005",
+      "revision": 3,
+      "inputDigest": "1b21f3319616ceea49c2120e9082ae7534148cdf352d82b5146d760c634930c3",
+      "forgottenTextPresent": false
+    },
+    "differentRoom": {
+      "turnId": "quellight:3be5b25a-f91f-482b-92bb-cef0e6f303ef",
+      "revision": null,
+      "inputDigest": "8383a6a3138911e9fe6e069440db36f6633c7a6d92125a728cc9ab245f4559f6",
+      "otherRoomBlockPresent": false
+    },
+    "foregroundCallsPerProbe": 1
+  },
+  "passed": true
+}

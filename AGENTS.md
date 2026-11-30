@@ -52,6 +52,8 @@ Q4-014 uses an isolated app candidate on the Q4-007 and Q4-008 installed memory 
 
 Room guidance uses eligible original excerpts and an immutable room revision. Keep background source, authority, configuration and prior-revision checks in place. Admit one compact room block before Desk and retain the exact selected revision on the turn. Owner care is reached from More → Memory. Production remains on its separate release record.
 
+The Q4-015 local candidate qualifies PostgreSQL recovery in chat and Observe. The stream writer reconciles the fenced clock and durable event before retrying an ambiguous append. Observe retries one transient renewal with the same holder and generation. See the [reliability evidence](evidence/q4-015/README.md) and [fixture commands](evidence/q4-015/reproduction.md).
+
 ## Current continuity
 
 On 17 November 2026 the owner approved the **Phase 3 collaborative Desk and learned working method**. Delegated backend/UI work, root integration and independent verification completed the [execution plan](docs/PHASE-3-PLAN.md) on existing free services. Local desktop/phone inspection preceded hosted delivery. Desk collaboration means revision-checked saved text/Markdown, not simultaneous cursors. Deeper attunement remains Phase 4 and was not implemented.

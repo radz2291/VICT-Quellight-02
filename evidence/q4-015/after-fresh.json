@@ -1,0 +1,54 @@
+{
+  "mode": "authorized-zai",
+  "available": true,
+  "preservedReply": true,
+  "replyAdmittedRevision": 2,
+  "currentRevision": 3,
+  "changedAfterFresh": [
+    "understanding"
+  ],
+  "fields": [
+    {
+      "text": "I observed the import treating a header-only row as a data record.",
+      "origin": "learned",
+      "certainty": "stated",
+      "dimension": "understanding",
+      "sources": [
+        {
+          "id": "a962f144-a21d-4b2b-ad3a-3dad9b9c5c3f",
+          "conversationId": "2afdfe7e-0894-4fc6-a905-2f6d2f4acb22",
+          "quote": "I observed the import treating a header-only row as a data record."
+        }
+      ]
+    },
+    {
+      "text": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only.",
+      "origin": "learned",
+      "certainty": "stated",
+      "dimension": "intent",
+      "sources": [
+        {
+          "id": "774c8738-c17b-482c-8f20-0f09b2d14dca",
+          "conversationId": "039a80a5-71ee-4306-9680-8558522fbb13",
+          "quote": "My goal for Lumen is a checklist that I give final approval to. Nadi checks wording only."
+        }
+      ]
+    },
+    {
+      "text": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check.",
+      "origin": "learned",
+      "certainty": "stated",
+      "dimension": "attunement",
+      "sources": [
+        {
+          "id": "774c8738-c17b-482c-8f20-0f09b2d14dca",
+          "conversationId": "039a80a5-71ee-4306-9680-8558522fbb13",
+          "quote": "When you help me draft a handoff, first ask what I saw in one failed row before you suggest a check."
+        }
+      ]
+    }
+  ],
+  "room": "84d8ce7c-1bb7-4299-bc92-fcadcf6441d2",
+  "source": "039a80a5-71ee-4306-9680-8558522fbb13",
+  "fresh": "2afdfe7e-0894-4fc6-a905-2f6d2f4acb22"
+}

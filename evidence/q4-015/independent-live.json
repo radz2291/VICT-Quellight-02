@@ -1,0 +1,203 @@
+{
+  "independent": true,
+  "databaseAccess": "read-only",
+  "checked": {
+    "training": {
+      "turnId": "quellight:cf5972b8-ba4a-4883-87fa-673b8818e49b",
+      "admittedRevision": null,
+      "replySha256": "e544be6414cd423ef478eb789ed4ea0ebd48915a90b3a7d5137e0a38eab132bd",
+      "providerRequestSha256": "64e153922e47d582c9fb60cb3b365b6b2f861e49baa47857b675dab9e66bead4",
+      "requestsByRole": {
+        "conversation": {
+          "sdkCalls": 1,
+          "requests": [
+            {
+              "status": 200,
+              "timeToResponseMs": 1150,
+              "usage": {
+                "prompt_tokens": 9534,
+                "completion_tokens": 551,
+                "total_tokens": 10085,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 460
+                }
+              }
+            }
+          ]
+        },
+        "native-observe": {
+          "sdkCalls": 1,
+          "requests": [
+            {
+              "status": 200,
+              "timeToResponseMs": 938,
+              "usage": {
+                "prompt_tokens": 4533,
+                "completion_tokens": 1511,
+                "total_tokens": 6044,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1094
+                }
+              }
+            }
+          ]
+        },
+        "room-learning": {
+          "sdkCalls": 1,
+          "requests": [
+            {
+              "status": 200,
+              "timeToResponseMs": 1391,
+              "usage": {
+                "prompt_tokens": 454,
+                "completion_tokens": 1600,
+                "total_tokens": 2054,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1302
+                }
+              }
+            }
+          ]
+        }
+      },
+      "publication": 1,
+      "previousRevision": 0,
+      "eligibleSourceIds": [
+        "2d80054b-9280-4770-8b0b-583e96e53c3b"
+      ],
+      "attempts": 1,
+      "observerPolicy": "native-default",
+      "durableNativeCheckpoint": true,
+      "nativeSourceDigest": "db72d861d01218a28f78529947b3cf3925420aed5e1aeb210010546d57b964a9",
+      "jobId": "c86d9f3a-d8c4-41c0-9e48-bd19c33413ff"
+    },
+    "correction": {
+      "turnId": "quellight:005bdb18-f7c4-4850-9351-233c7101bcdd",
+      "admittedRevision": 1,
+      "replySha256": "564635cd8841cc51515f0e17bf4874076aa8fad8465453b547c6947eabb8ac19",
+      "providerRequestSha256": "27855593d460c03e106d1875958d6d6e18310d37ea52e5b6c5f4f33d8b9106da",
+      "requestsByRole": {
+        "conversation": {
+          "sdkCalls": 1,
+          "requests": [
+            {
+              "status": 200,
+              "timeToResponseMs": 1309,
+              "usage": {
+                "prompt_tokens": 11422,
+                "completion_tokens": 545,
+                "total_tokens": 11967,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 456
+                }
+              }
+            }
+          ]
+        },
+        "native-observe": {
+          "sdkCalls": 1,
+          "requests": [
+            {
+              "status": 200,
+              "timeToResponseMs": 1180,
+              "usage": {
+                "prompt_tokens": 4926,
+                "completion_tokens": 1715,
+                "total_tokens": 6641,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1270
+                }
+              }
+            }
+          ]
+        },
+        "room-learning": {
+          "sdkCalls": 1,
+          "requests": [
+            {
+              "status": 200,
+              "timeToResponseMs": 896,
+              "usage": {
+                "prompt_tokens": 682,
+                "completion_tokens": 1776,
+                "total_tokens": 2458,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1459
+                }
+              }
+            }
+          ]
+        }
+      },
+      "publication": 2,
+      "previousRevision": 1,
+      "eligibleSourceIds": [
+        "774c8738-c17b-482c-8f20-0f09b2d14dca"
+      ],
+      "attempts": 2,
+      "observerPolicy": "native-default",
+      "durableNativeCheckpoint": true,
+      "nativeSourceDigest": "a1872fb74f2db2914ee058fd2652a9ef00a9e34a20aa1f65adf6a5cd65fea116",
+      "jobId": "0bab6ce1-d72f-4920-bdd1-58311d373d39"
+    },
+    "fresh": {
+      "turnId": "quellight:ccc890c2-9cc8-49b7-903e-45cd0ffb11d6",
+      "admittedRevision": 2,
+      "replySha256": "6c505c291446ed400bab1b3b841bcb8fd13d70fd362ac48187a701bc2308a235",
+      "providerRequestSha256": "78c6c019fee3ef97b69029d918b0d080675fe6c3aaf5aa25466e19938e95a415",
+      "requestsByRole": {
+        "conversation": {
+          "sdkCalls": 1,
+          "requests": [
+            {
+              "status": 200,
+              "timeToResponseMs": 3049,
+              "usage": {
+                "prompt_tokens": 9839,
+                "completion_tokens": 1297,
+                "total_tokens": 11136,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1185
+                }
+              }
+            }
+          ]
+        }
+      },
+      "sameRoomNewConversation": true,
+      "correctedBlockExactlyOnce": true,
+      "supersededPhrasesAbsent": true
+    },
+    "browser": {
+      "inspectedRevision": 2,
+      "historyRevision": 1,
+      "checks": [
+        "More → Memory displays all learned fields, current excerpts, and the earlier revision preview.",
+        "Reload preserves the open conversation and the same current guidance, sources, and prior revision."
+      ]
+    }
+  },
+  "scope": "synthetic live 4A development proof",
+  "passed": true
+}

@@ -1,0 +1,91 @@
+{
+  "scope": "Status and reported usage in local live Z.AI traces at the evidence cutoff. Includes asynchronous work outside the individual proof windows.",
+  "evidenceCutoff": "2026-11-30T08:09:10.7284411Z",
+  "authorizationMode": "authorized-zai",
+  "sessions": [
+    {
+      "session": "proof-before",
+      "requests": 6,
+      "http200": 6,
+      "usageReceipts": 6,
+      "knownTokens": 39249,
+      "roles": [
+        {
+          "role": "conversation",
+          "sdkCalls": 2
+        },
+        {
+          "role": "native-observe",
+          "sdkCalls": 2
+        },
+        {
+          "role": "room-learning",
+          "sdkCalls": 2
+        }
+      ]
+    },
+    {
+      "session": "proof-after",
+      "requests": 6,
+      "http200": 6,
+      "usageReceipts": 6,
+      "knownTokens": 48684,
+      "roles": [
+        {
+          "role": "conversation",
+          "sdkCalls": 2
+        },
+        {
+          "role": "native-observe",
+          "sdkCalls": 2
+        },
+        {
+          "role": "room-learning",
+          "sdkCalls": 2
+        }
+      ]
+    },
+    {
+      "session": "live-final-train",
+      "requests": 3,
+      "http200": 3,
+      "usageReceipts": 3,
+      "knownTokens": 19760,
+      "roles": [
+        {
+          "role": "conversation",
+          "sdkCalls": 1
+        },
+        {
+          "role": "native-observe",
+          "sdkCalls": 1
+        },
+        {
+          "role": "room-learning",
+          "sdkCalls": 1
+        }
+      ]
+    },
+    {
+      "session": "live-a",
+      "requests": 3,
+      "http200": 3,
+      "usageReceipts": 2,
+      "knownTokens": 16067,
+      "roles": [
+        {
+          "role": "conversation",
+          "sdkCalls": 1
+        },
+        {
+          "role": "native-observe",
+          "sdkCalls": 1
+        },
+        {
+          "role": "room-learning",
+          "sdkCalls": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "expected": "fixed",
+  "injectedTransactionTimeoutMs": 4000,
+  "injectedQuerySleepMs": 5200,
+  "cases": [
+    {
+      "boundary": "ledger-append",
+      "followupApplicationStatus": "completed",
+      "errorCode": null,
+      "elapsedMs": 6712,
+      "injectedPublicationAttempts": 2,
+      "sdkCalls": 1,
+      "projection": 6,
+      "ledger": 6,
+      "fragments": 1,
+      "cancels": 0,
+      "turns": 1,
+      "observedEvents": [
+        {
+          "sequence": 1,
+          "kind": "response.started"
+        },
+        {
+          "sequence": 2,
+          "kind": "text.delta"
+        },
+        {
+          "sequence": 3,
+          "kind": "usage.updated"
+        },
+        {
+          "sequence": 4,
+          "kind": "memory.updated"
+        },
+        {
+          "sequence": 5,
+          "kind": "content.completed"
+        },
+        {
+          "sequence": 6,
+          "kind": "response.completed"
+        }
+      ]
+    },
+    {
+      "boundary": "product-projection",
+      "followupApplicationStatus": "completed",
+      "errorCode": null,
+      "elapsedMs": 6179,
+      "injectedPublicationAttempts": 2,
+      "sdkCalls": 1,
+      "projection": 6,
+      "ledger": 6,
+      "fragments": 1,
+      "cancels": 0,
+      "turns": 1,
+      "observedEvents": [
+        {
+          "sequence": 1,
+          "kind": "response.started"
+        },
+        {
+          "sequence": 2,
+          "kind": "text.delta"
+        },
+        {
+          "sequence": 3,
+          "kind": "usage.updated"
+        },
+        {
+          "sequence": 4,
+          "kind": "memory.updated"
+        },
+        {
+          "sequence": 5,
+          "kind": "content.completed"
+        },
+        {
+          "sequence": 6,
+          "kind": "response.completed"
+        }
+      ]
+    }
+  ]
+}

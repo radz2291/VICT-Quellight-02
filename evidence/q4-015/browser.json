@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "conversationId": "039a80a5-71ee-4306-9680-8558522fbb13",
+  "inspectedRevision": 2,
+  "historyRevision": 1,
+  "checks": [
+    "More → Memory displays all learned fields, current excerpts, and the earlier revision preview.",
+    "Reload preserves the open conversation and the same current guidance, sources, and prior revision."
+  ]
+}
