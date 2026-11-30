@@ -14,6 +14,7 @@ import type { PostgresStoreSet } from '@victframework/store-postgres';
 import type { CapabilityContext } from '@victframework/sdk';
 import { getConversationAccess, ProductError, type Owner } from '../domain/queries.js';
 import { conversationActivation, MODEL, PROVIDER_URL } from './activation.js';
+import { observeIdentitySmoke } from './identity-receipt.js';
 import { renderConversationExport } from './export.js';
 import { loadEffectiveMemorySettings, type EffectiveMemorySettings } from '../memory/settings.js';
 import { enqueueMemoryJob, publicConversationSources } from '../memory/jobs.js';
@@ -359,7 +360,7 @@ export function createConversationService(options: ConversationServiceOptions) {
           tracing: { sampling: { type: 'never' } },
           modelFactory: profile => guardDeskModel(modelFactory(profile), native.service, {
             conversationId: row.conversation_id, turnId: row.turn_id, authorityRevision: deskBinding.authorityRevision,
-          }) },
+          }, observeIdentitySmoke(row.turn_id, row.input_text)) },
         capabilityBridge: {
           quietWriteApprovals: desk.quietWriteApprovals,
           resolveCapability: (id, revision) => capabilities.find(capability => capability.id === id && capability.revision === revision),

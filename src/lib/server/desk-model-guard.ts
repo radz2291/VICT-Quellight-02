@@ -14,7 +14,8 @@ interface SelectedContextReader {
 /** Native selection is persisted before this public SDK model boundary. A delayed
  * selection must not give older Desk instructions a newer source authority. */
 export function guardDeskModel(model: unknown, reader: SelectedContextReader,
-  binding: { conversationId: string; turnId: string; authorityRevision: string }) {
+  binding: { conversationId: string; turnId: string; authorityRevision: string },
+  observe?: (result: unknown, elapsedMs: number) => unknown) {
   const candidate = model as ModelV2 | null;
   if (!candidate || candidate.specificationVersion !== 'v2' || typeof candidate.doStream !== 'function' ||
       typeof candidate.doGenerate !== 'function') throw new ProductError('DESK_MODEL_CONFIGURATION_INVALID', 503);
@@ -31,7 +32,12 @@ export function guardDeskModel(model: unknown, reader: SelectedContextReader,
   // quarantine still applies. Each later SDK model step validates again.
   return { specificationVersion: candidate.specificationVersion, provider: candidate.provider,
     modelId: candidate.modelId, supportedUrls: candidate.supportedUrls,
-    async doStream(options: unknown) { await validate(); return candidate.doStream(options); },
+    async doStream(options: unknown) {
+      await validate();
+      if (!observe) return candidate.doStream(options);
+      const started = performance.now();
+      return observe(await candidate.doStream(options), Math.round(performance.now() - started));
+    },
     async doGenerate(options: unknown) { await validate(); return candidate.doGenerate(options); },
   };
 }

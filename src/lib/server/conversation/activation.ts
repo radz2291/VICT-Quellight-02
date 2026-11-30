@@ -5,6 +5,8 @@ import { promptCatalog, renderPrompt } from '../prompts/catalog.js';
 import type { EffectiveMemorySettings } from '../memory/settings.js';
 import type { DeskContextSelection } from '../desk/context.js';
 
+declare const __QUELLIGHT_BUILD_PERSONA__: string | undefined;
+
 export const MODEL = 'zai-coding-plan/glm-5.3-flash';
 export const CREDENTIAL = 'ZHIPU_API_KEY';
 export const PROVIDER_URL = 'https://api.z.ai/api/coding/paas/v4';
@@ -15,9 +17,22 @@ export interface ManagedConversationBinding {
   recall: { id: string; revision: string };
   desk?: { selection: DeskContextSelection; capabilities: readonly { id: string; revision: string }[] };
 }
+
+export const selectedConversationIdentity = typeof __QUELLIGHT_BUILD_PERSONA__ === 'string'
+  ? __QUELLIGHT_BUILD_PERSONA__ : undefined;
+
+function speakingInstructions({ text, selection }: EffectiveMemorySettings['prompts']['roles']['conversation']) {
+  if (!text) throw new Error('CONVERSATION_PROMPT_UNAVAILABLE');
+  if (!selectedConversationIdentity) return text;
+  if (selection.mode !== 'catalog') return selectedConversationIdentity + '\n\n' + text;
+  const opening = promptCatalog.conversation.template[0];
+  if (!text.startsWith(opening + '\n')) throw new Error('CONVERSATION_PROMPT_UNAVAILABLE');
+  return selectedConversationIdentity + text.slice(opening.length);
+}
+
 export function conversationActivation(purpose: string, managed?: ManagedConversationBinding) {
   const baseInstructions = managed ? renderPrompt(promptCatalog.conversationContext, {
-    conversationInstructions: managed.effective.prompts.roles.conversation.text!,
+    conversationInstructions: speakingInstructions(managed.effective.prompts.roles.conversation),
     responseGuidance: managed.effective.configuration.values.responseGuidance,
   }) : renderPrompt(promptCatalog.conversation, { roomPurpose: purpose });
   const instructions = managed?.desk ? renderPrompt(promptCatalog.conversationDesk, {
