@@ -22,6 +22,8 @@ export function databaseOptions(env: Record<string, string | undefined>): Postgr
   if (!local && !env.QUELLIGHT_DATABASE_CA) throw new Error('DATABASE_TLS_CONFIGURATION_MISSING');
   return { connectionString, schema: OPS_SCHEMA, namespace: 'quellight-v1', migrate: false,
     tls: local ? 'disable-loopback-only' : { ca: env.QUELLIGHT_DATABASE_CA }, maxConnections: 1,
-    connectionTimeoutMs: 2000, statementTimeoutMs: 5000, lockTimeoutMs: 1000,
+    // Native reply saves and stream writes share one slot. Allow a queued save
+    // to outwait one transaction before assuming connection acquisition failed.
+    connectionTimeoutMs: 6000, statementTimeoutMs: 5000, lockTimeoutMs: 1000,
     onDiagnostic: () => console.error('QUELLIGHT_DATABASE_UNAVAILABLE') };
 }

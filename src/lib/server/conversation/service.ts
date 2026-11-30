@@ -26,6 +26,7 @@ import { prepareDeskContext, saveDeskContext, type DeskContextSelection } from '
 import { guardDeskModel } from '../desk-model-guard.js';
 import { enqueueMethodOccurrence } from '../desk/method-jobs.js';
 import { readRoomGuidance } from '../room-learning/store.js';
+import { recoverTurnStreamLedger, retryTurnDatabase } from './stream-persistence.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACTIVE = ['queued', 'running'];
@@ -365,7 +366,8 @@ export function createConversationService(options: ConversationServiceOptions) {
       const capabilities = [recall, ...desk.capabilities];
       const grants = [QUELLIGHT_MEMORY_RECALL_PERMISSION, ...desk.permissions];
       const invokers = new Map(capabilities.map(capability => [capability, gateCapabilityInvoke(capability, { grants })]));
-      const hub = new AgentStreamHub({ ledger: fenced.streamLedger });
+      const streamId = `stream:${row.turn_id}`;
+      const hub = new AgentStreamHub({ ledger: recoverTurnStreamLedger(fenced.streamLedger, streamId) });
       const tools = new AgentTurnService({ stores: fenced, ids: turnIds(row.turn_id) });
       const composition = composeMastraTurnExecutor({ stores: fenced, activation, hub, ids: turnIds(row.turn_id),
         agentConfig: { store: memory.store, threadCoordinator: memory.coordinator, managedMemory: native.service, logger: new MastraSanitizedLogger(),
@@ -391,8 +393,8 @@ export function createConversationService(options: ConversationServiceOptions) {
           updateInvocationStatus: input => fenced.invocations.updateInvocationStatus(input),
         },
       });
-      await hub.subscribe(`stream:${row.turn_id}`, { subscriberId: `projection:${row.turn_id}`, async deliver(event) {
-        await stores.coordination.withFence(lease, async client => {
+      await hub.subscribe(streamId, { subscriberId: `projection:${row.turn_id}`, async deliver(event) {
+        const sequence = await retryTurnDatabase(() => stores.coordination.withFence(lease, async client => {
           const { rows: [published] } = await client.query<{ sequence: string }>(`WITH advanced AS (
             UPDATE ${TABLE} SET published_sequence=$3,updated_at=now()
               WHERE turn_id=$1 AND actor_id=$2 AND published_sequence=$3::bigint-1
@@ -404,8 +406,9 @@ export function createConversationService(options: ConversationServiceOptions) {
           SELECT COALESCE((SELECT published_sequence FROM advanced),
             (SELECT published_sequence FROM ${TABLE} WHERE turn_id=$1 AND actor_id=$2)) AS sequence`,
           [row.turn_id, actor.actorId, event.seq, event.kind === 'text.delta' ? event.delta : null]);
-          if (!(Number(published?.sequence) >= event.seq)) throw new Error('STREAM_PROJECTION_GAP');
-        });
+          return Number(published?.sequence);
+        }));
+        if (!(sequence >= event.seq)) throw new Error('STREAM_PROJECTION_GAP');
         return true;
       } });
       await stores.coordination.withFence(lease, client => client.query(`UPDATE ${TABLE} SET execution_state='running',updated_at=now() WHERE turn_id=$1`, [row.turn_id]));
@@ -414,7 +417,7 @@ export function createConversationService(options: ConversationServiceOptions) {
       const service = composition.turnService;
       poll = (async () => {
         while (!stopPolling) {
-          if (await stores.turns.hasCancelIntent(row.turn_id)) {
+          if (await retryTurnDatabase(() => stores.turns.hasCancelIntent(row.turn_id))) {
             await service.cancelTurn(actor, { turnId: row.turn_id, reasonCode: 'USER_CANCELLED' });
             return;
           }

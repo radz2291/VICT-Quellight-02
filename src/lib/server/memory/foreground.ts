@@ -49,6 +49,21 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
     return claim;
   }
 
+  async function renewFence(current: HostedLease, leaseMs: number) {
+    checkTime();
+    interrupted.signal.throwIfAborted();
+    try { return await stores.coordination.renew(current, leaseMs); }
+    catch (error) {
+      if (!error || typeof error !== 'object' ||
+        Object.getOwnPropertyDescriptor(error, 'code')?.value !== 'HOSTED_DATABASE_UNAVAILABLE') throw error;
+      // Renewal has no model or publication effect. Retry the same holder and
+      // generation once. PostgreSQL still rejects a stale or expired lease.
+      checkTime();
+      interrupted.signal.throwIfAborted();
+      return await stores.coordination.renew(current, leaseMs);
+    }
+  }
+
   const watcher = (async () => {
     let renewAt = Date.now() + Math.floor(MEMORY_WORK_LEASE_MS / 3);
     try {
@@ -56,7 +71,7 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
         checkTime();
         await checkClaim(stores.coordination.pool);
         if (Date.now() >= renewAt) {
-          await stores.coordination.renew(lease, MEMORY_WORK_LEASE_MS);
+          await renewFence(lease, MEMORY_WORK_LEASE_MS);
           renewAt = Date.now() + Math.floor(MEMORY_WORK_LEASE_MS / 3);
         }
         await delay(CLAIM_POLL_MS, undefined, { signal: stop.signal, ref: false });
@@ -72,6 +87,7 @@ export function watchMemoryAttempt(stores: PostgresStoreSet, job: MemoryJob, lea
   // transactions also serialize product settings changes under their namespace.
   const coordination = new Proxy(stores.coordination, {
     get(target, key) {
+      if (key === 'renew') return renewFence;
       if (key === 'withFence') return <T>(nativeLease: HostedLease, work: (client: Parameters<Parameters<typeof target.withFence>[1]>[0]) => Promise<T>) =>
         target.withFence(nativeLease, async client => {
           checkTime();
