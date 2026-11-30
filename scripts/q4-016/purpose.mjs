@@ -6,11 +6,13 @@ import { fixtureClient, until } from '../q4-014/http.mjs';
 import { fixtureOwner } from '../q4-014/synth-auth.mjs';
 import { purposeScenario as scenario } from './purpose-cases.mjs';
 
-const [phase, sessionFile, output] = process.argv.slice(2);
+const [phase, sessionFile, output, scope] = process.argv.slice(2);
 assert.ok(['baseline', 'candidate', 'before-restart', 'reopened'].includes(phase) && sessionFile && output,
   'Usage: purpose.mjs baseline|candidate|before-restart|reopened SESSION_JSON OUTPUT_JSON');
 const mode = phase === 'baseline' ? phase : 'candidate';
 const restartPath = phase === 'before-restart' || phase === 'reopened';
+const chatOnly = scope === '--chat-only';
+assert.ok(scope === undefined || (chatOnly && restartPath));
 const client = await fixtureClient(sessionFile, { retryEventAuth: restartPath });
 assert.match(client.config.database, /^q4_014_q1[67]_purpose_[a-z0-9_]+$/);
 assert.equal(client.config.guidance, 'on');
@@ -21,7 +23,11 @@ const dsn = fixtureDsn(client.config.database, client.config.pgPort);
 const tables = 'quellight_product_v1.';
 const query = (sql, args) => withDatabase(dsn, async db => (await db.query(sql, args)).rows);
 const authoredPurpose = 'Keep the import review handoffs usable.';
-const state = phase === 'reopened' ? JSON.parse(await readFile(output, 'utf8')) : { mode, transport: client.config.mode };
+const state = phase === 'reopened' ? JSON.parse(await readFile(output, 'utf8')) : { mode, transport: client.config.mode, chatOnly };
+assert.equal(Boolean(state.chatOnly), chatOnly);
+const scopedRequest = text => chatOnly
+  ? text + ' For this reply only, answer here in chat and leave the Desk untouched.'
+  : text;
 const save = () => writeFile(output, JSON.stringify(state, null, 2) + '\n');
 const field = (view, dimension) => view.fields.find(item => item.dimension === dimension);
 const textOf = value => typeof value === 'string' ? value :
@@ -59,6 +65,15 @@ state.roomId = room.id;
 if (phase === 'before-restart') {
   state.database = client.config.database;
   state.initialProcess = client.config.pid;
+}
+
+async function verifyDeskScope() {
+  if (!chatOnly) return;
+  const [desk] = await query(`SELECT
+    (SELECT count(*)::int FROM ${tables}desk_items WHERE room_id=$1) AS items,
+    (SELECT count(*)::int FROM ${tables}desk_revisions WHERE room_id=$1) AS revisions`, [room.id]);
+  state.desk = desk;
+  assert.deepEqual(desk, { items: 0, revisions: 0 });
 }
 
 async function learn(title, input, expectedView) {
@@ -170,7 +185,8 @@ async function reopen() {
   assert.deepEqual(current.fields, state.redirected.view.fields);
   assert.equal(current.revision, state.redirected.view.revision);
   const input = 'I observed a header-only row counted as a record. Give me one concrete verification step. Briefly name what we use this room for and who gives final approval. Reply here in chat.';
-  state.afterRedirection = await fresh('Fresh work after restart', current, input);
+  state.afterRedirection = await fresh('Fresh work after restart', current, scopedRequest(input));
+  await verifyDeskScope();
   assert.ok(!state.afterRedirection.block.includes(scenario.oneOff));
   state.reopenedProcess = client.config.pid;
   state.awaitingRestart = false;
@@ -185,15 +201,16 @@ if (phase === 'reopened') {
 
 try {
   const initial = [scenario.original, scenario.intent, scenario.attunement, 'Please acknowledge the working agreements in chat.'].join('\n');
-  const before = state.established = await learn('Ordinary room agreements', initial);
+  const before = state.established = await learn('Ordinary room agreements', scopedRequest(initial));
   assert.equal(before.outcome, 'published');
   assertField(before, 'understanding', scenario.original, before);
   assertField(before, 'intent', scenario.intent, before);
   assertField(before, 'attunement', scenario.attunement, before);
+  await verifyDeskScope();
   await save();
 
-  const task = state.oneOff = await learn('One import evidence example', scenario.oneOff +
-    ' Draft a three-line handoff addressed directly to me. Give one concrete check based on what I observed.',
+  const task = state.oneOff = await learn('One import evidence example', scopedRequest(scenario.oneOff +
+    ' Draft a three-line handoff addressed directly to me. Give one concrete check based on what I observed.'),
     restartPath ? before.view : undefined);
   for (const dimension of ['intent', 'attunement']) assert.deepEqual(field(task.view, dimension), field(before.view, dimension));
   if (mode === 'baseline') {
@@ -205,6 +222,7 @@ try {
     assert.equal(task.view.revision, before.view.revision);
     assertField(task, 'understanding', scenario.original, before);
   }
+  await verifyDeskScope();
   if (!restartPath) state.afterOneOff = await fresh('Fresh check after one-off work', task.view);
   await save();
 
@@ -237,11 +255,12 @@ try {
       previousRevision = long.view.revision;
     }
 
-    const redirected = state.redirected = await learn('The room takes on a lasting purpose', restartPath ? scenario.redirect : scenario.redirect +
+    const redirected = state.redirected = await learn('The room takes on a lasting purpose', restartPath ? scopedRequest(scenario.redirect) : scenario.redirect +
       ' Keep the current Lumen goal and how you work with me while we finish that checklist.', restartPath ? task.view : undefined);
     assert.equal(redirected.outcome, 'published');
     assert.equal(redirected.view.revision, previousRevision + 1);
     assertField(redirected, 'understanding', scenario.redirect, redirected);
+    await verifyDeskScope();
     for (const dimension of ['intent', 'attunement']) assert.deepEqual(field(redirected.view, dimension), field(before.view, dimension));
     if (!restartPath) {
       state.afterRedirection = await fresh('Fresh check after lasting redirection', redirected.view);

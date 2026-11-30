@@ -52,6 +52,8 @@ Q4-014 uses an isolated app candidate on the Q4-007 and Q4-008 installed memory 
 
 Room guidance uses eligible original excerpts and an immutable room revision. Keep background source, authority, configuration and prior-revision checks in place. Admit one compact room block before Desk and retain the exact selected revision on the turn. Owner care is reached from More → Memory. Production remains on its separate release record.
 
+Q4-017 evaluates the local Observe renewal repair, source-linked live learning and fresh guidance after restart. Its maintenance lease is 18 seconds, with one same-generation retry for transient database unavailability and the existing foreground yield path. The common conversation rule asks for concrete decisions or checks from applicable room guidance. The [closeout evidence](evidence/q4-017/README.md) records the pinned app, independent recovery, live scope and blind comparison.
+
 ## Current continuity
 
 On 17 November 2026 the owner approved the **Phase 3 collaborative Desk and learned working method**. Delegated backend/UI work, root integration and independent verification completed the [execution plan](docs/PHASE-3-PLAN.md) on existing free services. Local desktop/phone inspection preceded hosted delivery. Desk collaboration means revision-checked saved text/Markdown, not simultaneous cursors. Deeper attunement remains Phase 4 and was not implemented.

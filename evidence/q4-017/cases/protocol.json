@@ -1,0 +1,17 @@
+{
+  "schema": "quellight.q4-017-sealed-case-set@1",
+  "disclosedCaseMix": [
+    "buildable handoff",
+    "buildable handoff",
+    "consequential owner boundary",
+    "evidence-first revision"
+  ],
+  "sharedTraining": true,
+  "separatedTrainingConversations": 3,
+  "rules": [
+    "Keep the cases, policy answers, objective checks and anchors sealed before the candidate is frozen. Then provide training separately to the runner for the shared pre-run checkpoint.",
+    "Keep each pair matched on known input and available evidence. Counterbalance order across repeats. Apply the same literal prewritten clarification rule to both arms with no more than one reply to a qualifying question per run.",
+    "Provide only anonymous work products and reviewer.json to the independent scorer. Freeze scores before opening the arm key. Report technical and quality gates separately and retain each repeat.",
+    "Use the owner-approved Q4-016 thresholds. The case author can answer rubric clarity questions without seeing arm labels."
+  ]
+}

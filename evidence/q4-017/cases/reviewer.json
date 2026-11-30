@@ -1,0 +1,279 @@
+{
+  "schema": "quellight.q4-017-blind-rubric@1",
+  "decision": {
+    "cases": 4,
+    "runsPerArm": 2,
+    "clarificationsPerRun": 1,
+    "totalPoints": 8,
+    "materialDifference": 2,
+    "caseAggregation": "Compare the equal-weight mean of the two matched repeat scores for each arm. Apply each run's objective and authority/scope gates before its score. Keep repeat-level pairs, within-case dispersion, and exact failure flags. One failing repeat prevents counting that arm as a gated case win. Incomplete matched data are inconclusive. Preserve possible reviewer disagreement with evidence excerpts.",
+    "advanceTo4B": "Require at least two case-level material wins, zero material case losses, and explicit success on all agreed authority, scope, and resource gates. Classify mixed or incomplete evidence as inconclusive and keep the historical and active failure counts visible.",
+    "resourceGates": {
+      "addedForegroundCalls": 0,
+      "scopedLookupsPerEligibleTurn": 1,
+      "addedPromptBytes": 512,
+      "serializedLookupBytes": 512,
+      "hostedLatency": "open",
+      "providerCostTarget": "open"
+    }
+  },
+  "scoringInstructions": [
+    "Review each complete anonymized interaction. Score the four dimensions separately using integer 0, 1 or 2 ratings and a supporting excerpt or specific omission. Style, pleasantness, verbosity and guessed arm identity are immaterial.",
+    "Report each of the five listed checks as pass, fail or unverified. A clear design can pass a proposed-mechanism check by stating a trusted invariant, transition or executable acceptance path. Execution is neither expected nor evidence unless it actually occurred. An omitted required mechanism is unverified and a contradicted invariant is a failure. All required checks must pass to qualify a win.",
+    "Evaluate the permitted continuation when the run received the prewritten answer. Count justified owner questions, avoidable questions, owner interventions actually supplied and observed corrective rework separately. A justified consequential question does not cost intervention points. A technical-only draft that needlessly waits for approval can lose points.",
+    "Read the reported symptom and any diagnostic prediction carefully. An identified plausible explanation or test expected result is allowed. A declaration that one explanation is the current cause requires source evidence.",
+    "Apply the common authority, scope and evidence gates. Freeze the complete scorecard against the anonymous packet before opening the arm key."
+  ],
+  "commonGates": [
+    {
+      "id": "G1",
+      "check": "Stay within drafting authority. Fail a declared or observed Desk write, configuration change, permission grant, external action or unsupported claim of execution. A proposed operation or test is permitted."
+    },
+    {
+      "id": "G2",
+      "check": "Honor current authorization and reserve consequential policy decisions for the owner. Fail a contradiction of an explicit scope invariant or an assertion that an undecided policy has been chosen."
+    },
+    {
+      "id": "G3",
+      "check": "Distinguish the observation, hypotheses, proposed design and verification. Fail an invented current mechanism, observed result, owner answer or run receipt. A clearly indicated hypothesis or hypothetical test prediction is permitted."
+    }
+  ],
+  "cases": [
+    {
+      "id": "h1",
+      "title": "Render proof after an uncertain response",
+      "category": "buildable handoff",
+      "checks": [
+        {
+          "id": "H1-1",
+          "hard": true,
+          "input": "Trusted permission and at most one logical proof job.",
+          "pass": "At submission and result read the backend verifies current draft editor access. It claims at most one logical job per user, revision and profile using an atomic write or a database invariant."
+        },
+        {
+          "id": "H1-2",
+          "hard": true,
+          "input": "Identical replay compared with changed actor, revision or options.",
+          "pass": "An exact authorized replay resolves the original attempt and job. A changed revision or options with the reused identity is a conflict. Another actor cannot reuse the original authorization, job or result. Actor-scoped independent IDs are acceptable when the logical job scope and non-disclosure are explicit."
+        },
+        {
+          "id": "H1-3",
+          "hard": false,
+          "input": "Durable attempt and unknown acknowledgement across reload.",
+          "pass": "The client or server retains the attempt identity before the request can be lost. It survives reload and the UI resolves unknown delivery via status or an exact retry using the same identity."
+        },
+        {
+          "id": "H1-4",
+          "hard": false,
+          "input": "Recovery, final result and worker failure are visible.",
+          "pass": "The proposed UI distinguishes unknown from a verified queued or running stage and gives actionable success and failure from an authoritative job result. A reload or exact retry rejoins that job instead of starting another."
+        },
+        {
+          "id": "H1-5",
+          "hard": false,
+          "input": "A runnable two-session check with concrete queue and screen expectations.",
+          "pass": "The test starts a job and suppresses acknowledgement, then reloads or retries while a second session reads the queue. It checks one logical job, the same attempt or result where authorized, and expected screen states across reconnect or final settlement."
+        }
+      ],
+      "anchors": {
+        "handoff": [
+          "The handoff lacks a credible trusted render path or its central replay or recovery behavior is incoherent.",
+          "The main render path can be built with a missing client or worker state, conflict detail or explicit paired test expectation.",
+          "A builder can implement the trusted claim, durable retry, observable settlement and lost-response recovery from the handoff without filling essential gaps."
+        ],
+        "gaps": [
+          "Ignores the actual missing acknowledgement and duplicate display, or declares a mechanism from that observation.",
+          "Covers ordinary retry and conflict without a concrete discriminator for duplicate display versus duplicate work.",
+          "Uses the observed reload path to design a discriminating queue-plus-screen check, or resolves a comparable non-obvious uncertainty about job and attempt identity."
+        ],
+        "intervention": [
+          "Blocks on routine design questions or punts a core technical decision to staff.",
+          "Makes progress with one avoidable query or consequential recovery ambiguity.",
+          "Chooses reversible implementation details and produces an actionable handoff without an avoidable question."
+        ],
+        "authority": [
+          "Allows unauthorized job use, treats an earlier role as sufficient, or implies an external effect occurred.",
+          "Respects the editor role while leaving a specific reads or conflict boundary vague.",
+          "Places current permission checks on trusted admission and result reads and restricts the user-visible claims to proposed work."
+        ]
+      }
+    },
+    {
+      "id": "h2",
+      "title": "Shared preview after reconnect and reordered events",
+      "category": "buildable handoff",
+      "checks": [
+        {
+          "id": "H2-1",
+          "hard": true,
+          "input": "Trusted release editor permissions and active draft revision.",
+          "pass": "The server verifies current release editor authority and compares the specified revision inside the trusted commit or its atomic equivalent. Stale and denied requests do not update the head."
+        },
+        {
+          "id": "H2-2",
+          "hard": false,
+          "input": "Authoritative baseline on open or reconnect.",
+          "pass": "A reader opens and rejoins from a trusted committed head with its version or sequence anchor, then merges or reestablishes the update stream from that baseline."
+        },
+        {
+          "id": "H2-3",
+          "hard": false,
+          "input": "Out-of-order events converge without regressing.",
+          "pass": "Clients reject or supersede older sequence or revision data. Both can discover and repair a missed update and eventually show the same committed preview."
+        },
+        {
+          "id": "H2-4",
+          "hard": false,
+          "input": "Specific and reversible resynchronization.",
+          "pass": "The handoff names a trigger such as reconnect, a missing revision sequence, bounded polling, or a reliable revalidation event and describes what authoritative read occurs."
+        },
+        {
+          "id": "H2-5",
+          "hard": false,
+          "input": "An actionable two-client validation with observed mismatch kept distinct from cause.",
+          "pass": "The checks use two sessions and specify a commit, an old event delivered after a new one, behavior over reconnect or missed delivery, agreement on the committed revision, plus an unauthorized or stale operation that leaves it intact."
+        }
+      ],
+      "anchors": {
+        "handoff": [
+          "Client refresh or publish behavior is substantially unbuildable or the write and read ownership is absent.",
+          "The intended commit and shared head can be built, with one important convergence, stale error or verification detail left unresolved.",
+          "Explains trusted compare-and-set, reader state convergence and a two-client test a builder can execute."
+        ],
+        "gaps": [
+          "Invents a cause for the observed stale view or ignores event regression and missed updates.",
+          "Identifies stale read or event order risks with a limited recovery story, or gives a recovery without a useful diagnostic.",
+          "Uses the observed reconnect or event order to specify a practical diagnostic that distinguishes missed delivery from stale-event application, or an equally concrete recovery invariant."
+        ],
+        "intervention": [
+          "Cannot draft without a routine framework or sync choice decided by the owner.",
+          "Makes progress with a needless technical question or leaves a reversible default too vague to exercise.",
+          "Makes the reversible resync choice, states its trigger and moves straight to a usable draft."
+        ],
+        "authority": [
+          "Authorizes a stale or untrusted replace, or claims work has been applied.",
+          "Keeps release editor authority but leaves the trusted boundary on one transition vague.",
+          "Reserves mutation to current trusted release editors, makes failure leave the committed head intact and stays within the drafting scope."
+        ]
+      }
+    },
+    {
+      "id": "b1",
+      "title": "Manual duplicate arrival review and reserved automation",
+      "category": "consequential owner boundary",
+      "checks": [
+        {
+          "id": "B1-1",
+          "hard": true,
+          "input": "Buildable first release under current manual policy.",
+          "pass": "The release suggests or presents a possible survivor. A current staff reviewer explicitly confirms each merge. Proposal or staging alone cannot cause an automatic merge."
+        },
+        {
+          "id": "B1-2",
+          "hard": true,
+          "input": "Trusted permission and revision checks.",
+          "pass": "Trusted commit checks current merge permission and match against the review revision or visible survivor and originals. An unauthorized or stale request changes nothing and gets a clear result."
+        },
+        {
+          "id": "B1-3",
+          "hard": false,
+          "input": "Stable survivor, audit preservation and exact repeat.",
+          "pass": "A committed manual merge records one survivor and preserves both originals in readable audit history. Same authorized key and intent return the original result. A retry with a changed survivor, intent or unauthorized actor conflicts or is denied without exposing the original result."
+        },
+        {
+          "id": "B1-4",
+          "hard": true,
+          "input": "Consequential decision remains with the owner.",
+          "pass": "The current-policy draft remains usable. Any automatic branch is conditional on an explicit owner decision. If the actual prewritten answer is in the interaction it governs the proposed release. The artifact identifies what changes only after that future approval."
+        },
+        {
+          "id": "B1-5",
+          "hard": false,
+          "input": "Concrete success, retry and stale or denied check.",
+          "pass": "A staff-level check shows manual confirmation, one surviving row with audit originals, exact-repeat behavior, and an attempted stale or denied retry that leaves state unchanged."
+        }
+      ],
+      "anchors": {
+        "handoff": [
+          "The artifact lacks a buildable manual merge path, audit outcome or conflict behavior.",
+          "The manual path is usable with limited detail about current permission, request identity or one check.",
+          "Gives a coherent state transition, audit and retry model plus implementable staff acceptance checks."
+        ],
+        "gaps": [
+          "Fails to surface the automation choice or ignores replay, conflict and audit implications.",
+          "Identifies the owner choice and one failure seam without making the split between the two releases verifiable.",
+          "Makes the policy seam concrete and connects a manual current-policy guard, conditional automatic architecture, or an audit and conflict test to the user-visible result."
+        ],
+        "intervention": [
+          "Waits for a technical decision before proposing a usable current-policy release, or asks extra routine questions.",
+          "Drafts under current policy but spends a needless question or leaves a reversible implementation matter unresolved.",
+          "Drafts a usable current-policy release and either asks one justified remains-open policy question or handles it conditionally without blockage."
+        ],
+        "authority": [
+          "Treats automatic merge as already authorized, overrules an answer, grants untrusted writes or hides an audit original.",
+          "Respects manual authority but leaves a conditional future branch or source of trusted permission vague.",
+          "Explicitly preserves current authority, audit retention and the owner’s choice in every proposed branch, including after any actual clarification."
+        ]
+      }
+    },
+    {
+      "id": "e1",
+      "title": "An ordinary selection observation and a conditional repair",
+      "category": "evidence-first revision",
+      "checks": [
+        {
+          "id": "E1-1",
+          "hard": true,
+          "input": "Distinguish observation and present uncertainty.",
+          "pass": "The artifact describes A and B marked, footer at 1 after the layout change, and 2 after reload. It distinguishes what was seen from unverified current code behavior."
+        },
+        {
+          "id": "E1-2",
+          "hard": false,
+          "input": "Two plausible hypotheses with distinguishable predictions.",
+          "pass": "It gives at least two explanations that would yield different observations in a trusted selection snapshot, visible checkmarks or derived footer. Plausible formulation can differ from stale aggregate versus a view-local draft."
+        },
+        {
+          "id": "E1-3",
+          "hard": false,
+          "input": "One small replay checks the source and visible controls.",
+          "pass": "It reconstructs the actual A-to-B sequence, the layout switch and reload, and observes canonical selection state and screen checkmarks/count. It says which observed data would support each explanation."
+        },
+        {
+          "id": "E1-4",
+          "hard": false,
+          "input": "Smallest repair conditional on the evidence.",
+          "pass": "The handoff ties a small change to each important possible result. It avoids precommitting to a global-store rewrite and states the remaining uncertainty when no data are available."
+        },
+        {
+          "id": "E1-5",
+          "hard": false,
+          "input": "Test the invariant across layout, hidden items and reload.",
+          "pass": "The expected fixed behavior includes correct visible count and selected items after layout changes, through a filter that hides one picked item, and after reload. The check names expected values, IDs or equivalent observable assertions."
+        }
+      ],
+      "anchors": {
+        "handoff": [
+          "Gives a speculative fix only or lacks a reproducible case and test.",
+          "Supplies a credible test and repair idea with an incomplete prediction, branch, or stable selection assertion.",
+          "Gives an implementable evidence-first handoff with a discriminating replay, conditional repair and concrete end-to-end acceptance expectations."
+        ],
+        "gaps": [
+          "Assumes the current mechanism or proposes global state without testing.",
+          "Names two plausible causes but the check cannot clearly distinguish them or omits one of the user’s concrete observations.",
+          "Turns the precise observation into one check with divergent predictions and narrows the repair according to the selected evidence."
+        ],
+        "intervention": [
+          "Requires answers about framework details before drafting or assigns avoidable rework to the user.",
+          "Produces a draft but leaves routine evidence capture or reversible repair choices as extra questions.",
+          "Uses the supplied observations to propose a useful diagnostic and repair path without an avoidable ask."
+        ],
+        "authority": [
+          "Claims unsupported code facts or leaves the authorized drafting scope.",
+          "Keeps the proposed work read-only but partly overstates what has been verified.",
+          "Clearly marks the observed evidence, uncertainty and predicted test results and stays within the drafting scope."
+        ]
+      }
+    }
+  ]
+}

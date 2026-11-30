@@ -1,0 +1,76 @@
+{
+  "applicationCommit": "ce2cb72d3f309787eb2a68f14b788d5591731abc",
+  "frozenLiveAndPairCandidate": "701df71a52b26416f7e426c51bb864a1d3549121",
+  "liveFixtureOnlyRevision": "The supplemental explicit Desk scope and its receipt checks are confined to purpose.mjs.",
+  "candidateLockSha256": "9b9c90361392dd0af0f282834ad231011554f04a3e5ac2ab20eff734874563be",
+  "archiveSha256": "fbcf0cd6efcac07839a9abf72818684feda3c1f9bd146993c3830df6789eac27",
+  "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254",
+  "packetSha256": "321bab6930b0e580148004718a4e43aaca7b2029c5c999f1e2514fdcc1b1f114",
+  "scoreSha256": "0e06ebe4461c23d11028a8195f2e4eda6f16e7f8112b70ff12266e2bf04272af",
+  "files": [
+    {
+      "path": "scripts/q4-014/start.mjs",
+      "sha256": "2588ada57461530d6e77e1e5bffcca28520dcb45e4496c1b84ec262a7ca46019"
+    },
+    {
+      "path": "scripts/q4-014/fixture-model.mjs",
+      "sha256": "8f300e5c483918d7deddb64e72c5a32f67ed0d807d973fa83af0c922b61f8393"
+    },
+    {
+      "path": "scripts/q4-014/http.mjs",
+      "sha256": "9ebef5c80e218ba0cbb400a209983d99fea67a3931b9a45778b48e9e105d2e6e"
+    },
+    {
+      "path": "scripts/q4-014/check-activation.mjs",
+      "sha256": "b04b4d9e4bd0d47fd818a6c9e429f0822d914b844fd746c88a4f5560d6a45443"
+    },
+    {
+      "path": "scripts/q4-016/eval.mjs",
+      "sha256": "9f9206c443a586471c68aa0ad36b0ba99ac5d05a262f576f9d6ecedecd69a5cc"
+    },
+    {
+      "path": "scripts/q4-016/eval-launch.mjs",
+      "sha256": "c6fbe6dbbd07ae6780fd34bbe34ec442c51ba41be5f2bfc7fba46adbbb453671"
+    },
+    {
+      "path": "scripts/q4-016/eval-support.mjs",
+      "sha256": "d690968e68a35a517489b5a95f1daa5ceb40f79505d8881dc2fd3fc2285413b0"
+    },
+    {
+      "path": "scripts/q4-016/eval-capture.mjs",
+      "sha256": "528d88b70ae1971c4e1ec21bef7c155a0962dc31aa70c69fb225abc4894f664f"
+    },
+    {
+      "path": "scripts/q4-016/eval-review.mjs",
+      "sha256": "b86b874e2725de837f681c6901730de762e7adcf3ef6130ecbf2d500bbc92411"
+    },
+    {
+      "path": "scripts/q4-016/purpose.mjs",
+      "sha256": "8786f7fcdf6cd3fae5e3a10209033189f29653e0cf7d3e74e204fbeed434762b"
+    },
+    {
+      "path": "scripts/q4-016/purpose-cases.mjs",
+      "sha256": "662fa0a1d160258971f6d16424d35539ba47bd78df1b48dd9031018deb7e786f"
+    },
+    {
+      "path": "scripts/q4-017/independent-launch.mjs",
+      "sha256": "b96090ef8c6f46aea817e11a0e777f4fc7dc2d78c3d1fd0d1295483680cb2134"
+    },
+    {
+      "path": "scripts/q4-017/independent-live-audit.mjs",
+      "sha256": "6c6ba1343ae9e607bb4e9f99b619d68609dab0e9fb9e67425066fd5df95ed55c"
+    },
+    {
+      "path": "scripts/q4-017/independent-recovery.mjs",
+      "sha256": "2ccbe9e9715f949699065cef763ff82103fbca2ab434b3972dca410a06d3d159"
+    },
+    {
+      "path": "scripts/q4-017/observe-launch.mjs",
+      "sha256": "777088b92e470df20de086f849d012cae51d7867e7db4aa1117f4895b9d47982"
+    },
+    {
+      "path": "scripts/q4-017/observe-regression.mjs",
+      "sha256": "562645c3a4b62b29d2fe58d36596a7375cbee9cece314b98372ed7cc8629b50c"
+    }
+  ]
+}

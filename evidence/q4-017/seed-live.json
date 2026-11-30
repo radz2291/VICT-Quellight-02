@@ -1,0 +1,564 @@
+{
+  "mode": "authorized-zai",
+  "commit": "701df71a52b26416f7e426c51bb864a1d3549121",
+  "trainingSha256": "4e80c50a3c6db04b9c721899ae723b9c7795b03227035a5997c321bef4bc1c73",
+  "rooms": {
+    "workbench": {
+      "roomId": "5669c8b4-db44-47c8-bde7-a069be1a3e5b",
+      "freshConversationId": "f475ce64-5d9a-4867-86cb-c609e8692b91",
+      "revision": 2,
+      "block": "<room-guidance>\nUnderstanding: We use this room for buildable handoffs for small-team software\nIntent: Turn my exact observation into one check that separates two plausible causes\nAttunement: I keep the final say on changes to staff policy, and you can choose reversible implementation details.\n</room-guidance>",
+      "sources": [
+        {
+          "dimension": "understanding",
+          "originalId": "a2328021-1919-4ea1-af38-194fc3e759b6",
+          "conversationId": "f9a84663-666c-4b3a-ab0d-c45d73607094",
+          "sourceSha256": "9739b76126603d442ed54193b1103ca4d889fa1cf658f0326351df1a0033541a"
+        },
+        {
+          "dimension": "intent",
+          "originalId": "a2328021-1919-4ea1-af38-194fc3e759b6",
+          "conversationId": "f9a84663-666c-4b3a-ab0d-c45d73607094",
+          "sourceSha256": "c1a444bbd34a943188770118358b8dbbb90b78282a9b69273a71792c1c26a477"
+        },
+        {
+          "dimension": "attunement",
+          "originalId": "d17ca862-0580-4870-8a5d-270fd1fc235d",
+          "conversationId": "15d0cd37-4828-4cd3-ab24-3dbff6c25583",
+          "sourceSha256": "334fd597250104ed92da81d34880b0ae723459617c79bc1cd1e21072fe552769"
+        }
+      ]
+    }
+  },
+  "training": [
+    {
+      "roomId": "workbench",
+      "sourceConversationId": "f9a84663-666c-4b3a-ab0d-c45d73607094",
+      "turnId": "quellight:6ad4f8e1-fc45-49eb-be76-18932f61bf05",
+      "userInputSha256": "3ae58f10ca5f3301b0fe6f3760cff47b9fb0db1b1f6a1b844f54a6b8ff6bd246",
+      "foregroundMs": 14242,
+      "completedMs": 60722,
+      "settledJobs": [
+        {
+          "id": "38f205d6-02e6-41d2-baf1-36a2949b38e4",
+          "state": "completed",
+          "attempts": 1,
+          "failure_code": null,
+          "due": true
+        }
+      ],
+      "calls": [
+        {
+          "sdkId": 1,
+          "role": "conversation",
+          "method": "doStream",
+          "sdkSha256": "7155fbb8a0765ba89e4c169604a845c347a8c966e195dcdd8d86b102d3fa50ff",
+          "elapsedMs": 9074,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 2,
+              "status": 200,
+              "requestSha256": "01fa62af3593a94080ec88cafc5bf201566672d67c15a8f5826e6410f7db4033",
+              "bytes": 42870,
+              "responseMs": 1109,
+              "streamMs": 9047,
+              "usage": {
+                "prompt_tokens": 9600,
+                "completion_tokens": 702,
+                "total_tokens": 10302,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 542
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sdkId": 3,
+          "role": "native-observe",
+          "method": "doStream",
+          "sdkSha256": "99021cc9ee34e0c728f2239b5e6d814b27fc1a70ccbc37b9998b06c748b88cf4",
+          "elapsedMs": 15537,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 4,
+              "status": 200,
+              "requestSha256": "5fa4b16d865b3044bf3372ace37b4da07ce98324577685a59f30dd3fdfff5964",
+              "bytes": 21495,
+              "responseMs": 3387,
+              "streamMs": 15528,
+              "usage": {
+                "prompt_tokens": 4590,
+                "completion_tokens": 1336,
+                "total_tokens": 5926,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 831
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sdkId": 5,
+          "role": "room-learning",
+          "method": "doStream",
+          "sdkSha256": "8823935a771e168fde489e92cffa3522593b6112abc5d6bef4ac9a8436509aaa",
+          "elapsedMs": 26619,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 6,
+              "status": 200,
+              "requestSha256": "016e0d91d2e0a5d94220668ca589982d418d997e7f75daf39cf058a15bf1c56c",
+              "bytes": 3221,
+              "responseMs": 706,
+              "streamMs": 26614,
+              "usage": {
+                "prompt_tokens": 604,
+                "completion_tokens": 2843,
+                "total_tokens": 3447,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2555
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "roomId": "workbench",
+      "sourceConversationId": "7e91159f-dc6e-48b7-8b24-bdffa6ea1dea",
+      "turnId": "quellight:e4295386-9bd0-4644-865a-25c7fc25be6a",
+      "userInputSha256": "1fb2a15b71ea08502c0deb0154e30dc527df2d6c3ee07b1739b4b53581c96bab",
+      "foregroundMs": 34751,
+      "completedMs": 82040,
+      "settledJobs": [
+        {
+          "id": "778e41f8-4436-48f9-b7f7-e92744c21b67",
+          "state": "completed",
+          "attempts": 1,
+          "failure_code": null,
+          "due": true
+        }
+      ],
+      "calls": [
+        {
+          "sdkId": 7,
+          "role": "conversation",
+          "method": "doStream",
+          "sdkSha256": "0d7a1224820c2efab4c8de1a47c5d4049a5af2eb4a1030cd1d2c88b3b1c91ad0",
+          "elapsedMs": 25275,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 8,
+              "status": 200,
+              "requestSha256": "f618e0bde129a416918e62d2b04556e1eddd09ee38b9173165d86fcf7f0fef60",
+              "bytes": 43840,
+              "responseMs": 906,
+              "streamMs": 25264,
+              "usage": {
+                "prompt_tokens": 9795,
+                "completion_tokens": 2071,
+                "total_tokens": 11866,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1678
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sdkId": 9,
+          "role": "native-observe",
+          "method": "doStream",
+          "sdkSha256": "7a6109a7a313f840391804a0ffea7cda91addb7f13c756c98a46949d8cd97efc",
+          "elapsedMs": 25768,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 10,
+              "status": 200,
+              "requestSha256": "0e51cf8fce20292fb4202f19ec75947670f9724fe0bafc68ae7931302d975aec",
+              "bytes": 23293,
+              "responseMs": 1416,
+              "streamMs": 25757,
+              "usage": {
+                "prompt_tokens": 4966,
+                "completion_tokens": 2672,
+                "total_tokens": 7638,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1800
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sdkId": 11,
+          "role": "room-learning",
+          "method": "doStream",
+          "sdkSha256": "7edd19404e08c77de63c0d88a73c781727c3b67f24fe9b402ff44e6fa93d0f44",
+          "elapsedMs": 18013,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 12,
+              "status": 200,
+              "requestSha256": "d71d7a9572700fa5ad3a7890b5f294dce5374a1202fc84e2f426a486f0dd1aa1",
+              "bytes": 3742,
+              "responseMs": 774,
+              "streamMs": 18003,
+              "usage": {
+                "prompt_tokens": 705,
+                "completion_tokens": 1809,
+                "total_tokens": 2514,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1725
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "roomId": "workbench",
+      "sourceConversationId": "15d0cd37-4828-4cd3-ab24-3dbff6c25583",
+      "turnId": "quellight:26595c12-4ff8-43be-bcfa-07b0507e0366",
+      "userInputSha256": "f344b14959e0e300b03a74a05245ec66e5b23b74f37c1ebece81d3e14f6b9bd0",
+      "foregroundMs": 16037,
+      "completedMs": 81604,
+      "settledJobs": [
+        {
+          "id": "19d8f5a3-20f3-487c-8f77-0c1237db6b78",
+          "state": "completed",
+          "attempts": 1,
+          "failure_code": null,
+          "due": true
+        }
+      ],
+      "calls": [
+        {
+          "sdkId": 13,
+          "role": "conversation",
+          "method": "doStream",
+          "sdkSha256": "3f8edb98c2d30259712f28116b701eebaa48befc04c0a66c5c886bee0b0b9189",
+          "elapsedMs": 12172,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 14,
+              "status": 200,
+              "requestSha256": "327dfaf38fdf99c8ba5118ad91bb08db1c9f0761d862db2427f05fb2cbd1ad5c",
+              "bytes": 44937,
+              "responseMs": 934,
+              "streamMs": 12161,
+              "usage": {
+                "prompt_tokens": 10044,
+                "completion_tokens": 1035,
+                "total_tokens": 11079,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 867
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sdkId": 15,
+          "role": "native-observe",
+          "method": "doStream",
+          "sdkSha256": "c81108aebb19be688678e25fd8e9234c7f5ac1898444831415bb64db69a44353",
+          "elapsedMs": 36277,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 16,
+              "status": 200,
+              "requestSha256": "70999e33f2f0d1b3824c55d4919230051b1b001e625e24ec799a80665d6cc6d8",
+              "bytes": 23360,
+              "responseMs": 766,
+              "streamMs": 36268,
+              "usage": {
+                "prompt_tokens": 4989,
+                "completion_tokens": 3843,
+                "total_tokens": 8832,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 3095
+                }
+              }
+            }
+          ]
+        },
+        {
+          "sdkId": 17,
+          "role": "room-learning",
+          "method": "doStream",
+          "sdkSha256": "bce7818f0aec0e5ab72f90caa1db852aa8ebe3e64ffec831a3ab24c4e5574606",
+          "elapsedMs": 25106,
+          "retryCount": 0,
+          "requests": [
+            {
+              "wireId": 18,
+              "status": 200,
+              "requestSha256": "c1e36b30f0efa2caf1cd3909a25cfa098ee4a0b58975ddf6f470681c4aa4a181",
+              "bytes": 3809,
+              "responseMs": 661,
+              "streamMs": 25093,
+              "usage": {
+                "prompt_tokens": 720,
+                "completion_tokens": 2392,
+                "total_tokens": 3112,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2282
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checkpoint": {
+    "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+    "tables": [
+      {
+        "table": "quellight_memory_v1.mastra_ai_spans",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_memory_v1.mastra_messages",
+        "count": 6,
+        "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+      },
+      {
+        "table": "quellight_memory_v1.mastra_observational_memory",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_memory_v1.mastra_resources",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_memory_v1.mastra_threads",
+        "count": 3,
+        "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+      },
+      {
+        "table": "quellight_memory_v1.vict_mastra_schema",
+        "count": 1,
+        "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+      },
+      {
+        "table": "quellight_memory_v2.mastra_ai_spans",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_memory_v2.mastra_messages",
+        "count": 6,
+        "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+      },
+      {
+        "table": "quellight_memory_v2.mastra_observational_memory",
+        "count": 3,
+        "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+      },
+      {
+        "table": "quellight_memory_v2.mastra_resources",
+        "count": 1,
+        "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+      },
+      {
+        "table": "quellight_memory_v2.mastra_threads",
+        "count": 3,
+        "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+      },
+      {
+        "table": "quellight_memory_v2.vict_mastra_schema",
+        "count": 1,
+        "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+      },
+      {
+        "table": "quellight_memory_v2.vict_memory_authorities",
+        "count": 1,
+        "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+      },
+      {
+        "table": "quellight_memory_v2.vict_memory_authority_events",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_memory_v2.vict_memory_contexts",
+        "count": 3,
+        "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+      },
+      {
+        "table": "quellight_memory_v2.vict_memory_message_provenance",
+        "count": 3,
+        "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+      },
+      {
+        "table": "quellight_memory_v2.vict_memory_operations",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_memory_v2.vict_memory_recovery",
+        "count": 3,
+        "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+      },
+      {
+        "table": "quellight_product_v1.command_receipts",
+        "count": 5,
+        "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+      },
+      {
+        "table": "quellight_product_v1.conversation_turns",
+        "count": 3,
+        "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+      },
+      {
+        "table": "quellight_product_v1.conversations",
+        "count": 4,
+        "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+      },
+      {
+        "table": "quellight_product_v1.desk_commands",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.desk_contexts",
+        "count": 3,
+        "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+      },
+      {
+        "table": "quellight_product_v1.desk_items",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.desk_method_events",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.desk_method_jobs",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.desk_method_settings",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.desk_method_settings_history",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.desk_reads",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.desk_revisions",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.memory_care_attempts",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.memory_care_commands",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.memory_imports",
+        "count": 3,
+        "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+      },
+      {
+        "table": "quellight_product_v1.memory_job_events",
+        "count": 9,
+        "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+      },
+      {
+        "table": "quellight_product_v1.memory_jobs",
+        "count": 3,
+        "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+      },
+      {
+        "table": "quellight_product_v1.memory_settings_heads",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.memory_settings_revisions",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "table": "quellight_product_v1.room_learning_jobs",
+        "count": 3,
+        "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+      },
+      {
+        "table": "quellight_product_v1.room_learning_revisions",
+        "count": 2,
+        "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+      },
+      {
+        "table": "quellight_product_v1.rooms",
+        "count": 1,
+        "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+      },
+      {
+        "table": "quellight_product_v1.turn_fragments",
+        "count": 714,
+        "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+      }
+    ]
+  },
+  "archiveSha256": "fbcf0cd6efcac07839a9abf72818684feda3c1f9bd146993c3830df6789eac27"
+}

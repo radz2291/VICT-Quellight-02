@@ -1,0 +1,35 @@
+{
+  "mode": "fixed",
+  "delivery": {
+    "handled": 1,
+    "busy": false
+  },
+  "jobId": "c2c58208-21a2-4aed-974e-86bf01033132",
+  "state": "completed",
+  "attempts": 1,
+  "failureCode": null,
+  "nativeStatus": "completed",
+  "checkpoint": true,
+  "result": true,
+  "renewals": 2,
+  "injected": true,
+  "observeModelCalls": 1,
+  "syntheticTransportFinishes": 1,
+  "observeModelFinishesAtSettlement": 1,
+  "observeModelFinishes": 1,
+  "observeFinishMs": 13018,
+  "durableEvents": [
+    "observe-started",
+    "observer-started",
+    "observer-completed",
+    "prepared",
+    "published"
+  ],
+  "roomPublications": 1,
+  "redispatch": {
+    "handled": 0,
+    "busy": false
+  },
+  "finalModelCalls": 3,
+  "modelCalls": 3
+}

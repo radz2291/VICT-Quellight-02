@@ -1,0 +1,173 @@
+{
+  "schema": "quellight.q4-017.independent-live-audit@1",
+  "databaseAccess": "read-only",
+  "transport": "authorized-zai",
+  "processes": [
+    31324,
+    28388
+  ],
+  "ordinaryReportSha256": "52d9e8a71ad58a8b63648ad2ef9c3c924212bee5bc4a48c97098e18be576228d",
+  "chatOnly": true,
+  "steps": {
+    "established": {
+      "turnId": "quellight:b3c36506-a939-4335-9b67-e0642f58c76b",
+      "conversationId": "82c71c0c-0b99-4452-a32d-effe4a3eb0a1",
+      "jobId": "ed5e1937-aa18-448f-9dda-56573786aa3c",
+      "sourceId": "47f8bfd6-896d-4ecc-9f93-ec7954cafbc7",
+      "observer": "native-default",
+      "nativeEvents": [
+        "observe-started",
+        "observer-started",
+        "observer-completed",
+        "prepared",
+        "published"
+      ],
+      "queueEvents": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ],
+      "attempts": 1,
+      "applicationSource": "bae91aa1be011be4469c47130b7728d8134f0a158fcff245ad49997e034e124a",
+      "nativeSource": "446a60bb651d6c9592cdf83d54a8a67f0075366060db2131332d56765151230a",
+      "roomPublications": 1,
+      "roomRevision": 1,
+      "scheduledWakeCount": 0,
+      "foreground": {
+        "admittedRevision": null,
+        "blockCount": 0,
+        "blockDigest": null,
+        "providerDigests": [
+          "3afe102248d3c9f204f25fbd9d17fac930d2f55e897538fe50ec37da527702d5"
+        ],
+        "replyDigest": "870718f3389796efca4db657227521f046c37d5601877e9c74e56b0df8f220bb"
+      }
+    },
+    "oneOff": {
+      "turnId": "quellight:3373f964-e584-45e8-abcb-7201d0f52385",
+      "conversationId": "481238d9-dca9-42e6-b7c8-e5a2230650f9",
+      "jobId": "198fad49-6464-4fdf-84e6-cb6c4f1ca524",
+      "sourceId": "6bf840f4-550f-4407-b37d-52075483fa92",
+      "observer": "native-default",
+      "nativeEvents": [
+        "observe-started",
+        "observer-started",
+        "observer-completed",
+        "prepared",
+        "published"
+      ],
+      "queueEvents": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ],
+      "attempts": 1,
+      "applicationSource": "fb70248fc6dbb612a85da2d456564f13af8bada755b7fb32498ce5171d01c51b",
+      "nativeSource": "ed372b88e4bf337d3c0065c21e8363f258c2e5dacf3ef762ee64ca3e9dafa0ac",
+      "roomPublications": 0,
+      "roomRevision": 1,
+      "scheduledWakeCount": 0,
+      "foreground": {
+        "admittedRevision": 1,
+        "blockCount": 1,
+        "blockDigest": "a8de3f6e284bd2ae424df140f867beffd40ac6af54f5f3f4e2a3926bee3c794b",
+        "providerDigests": [
+          "4ab9347b7be07ebcba6df503139651edaeda4835a083192b0c62e670be6421ac"
+        ],
+        "replyDigest": "f58e9ae31976aac470cbacbe10bf85d1807cee4f6d40e9271f692b34969beb62"
+      }
+    },
+    "redirected": {
+      "turnId": "quellight:1fc8e5f6-2b44-4028-8ed9-d237416b6f13",
+      "conversationId": "7d50242b-0908-4132-8625-dc1de8d4ab72",
+      "jobId": "26864fcc-2c4b-4be5-8544-ccecb105c5b5",
+      "sourceId": "b576e6da-d941-49b2-839c-6df566358e4f",
+      "observer": "native-default",
+      "nativeEvents": [
+        "observe-started",
+        "observer-started",
+        "observer-completed",
+        "prepared",
+        "published"
+      ],
+      "queueEvents": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ],
+      "attempts": 1,
+      "applicationSource": "362ee3db01701873ec15da597a3123820bcb33afc98ad2a2af3d43b791487d10",
+      "nativeSource": "805cbe161a103de2926cbe6cf63609c97b3c71781908c53404f11b2156a96175",
+      "roomPublications": 1,
+      "roomRevision": 2,
+      "scheduledWakeCount": 0,
+      "foreground": {
+        "admittedRevision": 1,
+        "blockCount": 1,
+        "blockDigest": "a8de3f6e284bd2ae424df140f867beffd40ac6af54f5f3f4e2a3926bee3c794b",
+        "providerDigests": [
+          "7ba8cbf2ff8798dea7da78979ed91bb6bdcae2404432ef97369c3389a9791433"
+        ],
+        "replyDigest": "33bf604bae391c32bf0274d6503a9f0ab4d47cb12bc0cd7ac1e2f275384b20d6"
+      }
+    },
+    "reopened": {
+      "turnId": "quellight:1b41395a-5261-4acd-b6b7-57557d5016ad",
+      "conversationId": "446e9e3a-765b-4faf-b2a6-6652e533fc59",
+      "admittedRevision": 2,
+      "blockCount": 1,
+      "blockDigest": "506d232f48e3f695ca1e8bac3f3c2134905b9bb45210e9b245bded2b6e7c08a9",
+      "providerDigests": [
+        "e1d5f57d9c9af583ab0808915bc0aa3c58824fa97992bc017d2bc1fb6aa9f031"
+      ],
+      "replyDigest": "4d6346bcece7409ababd20c3444a743f9fe311f284c80004f62f44fd944a0c90",
+      "originalAndTaskPurposeAbsent": true
+    }
+  },
+  "authoredRoomPurposePreserved": true,
+  "deskEffects": {
+    "ordinaryRoomWasDeskWriteFree": true,
+    "counts": {
+      "items": 0,
+      "revisions": 0,
+      "method_jobs": 0
+    },
+    "wire": {
+      "established": [],
+      "oneOff": [],
+      "redirected": [],
+      "reopened": []
+    },
+    "reopenedExistingSelection": [],
+    "reopenedNewReads": 0,
+    "reopenedNewRevisions": 0
+  },
+  "passed": true
+}

@@ -1,0 +1,274 @@
+{
+  "schema": "quellight.q4-017.independent-live-audit@1",
+  "databaseAccess": "read-only",
+  "transport": "authorized-zai",
+  "processes": [
+    15676,
+    25532
+  ],
+  "ordinaryReportSha256": "65d8e8490e0ed19c2830bed6bc77a458026816b740e900441974c2870ed484a2",
+  "chatOnly": false,
+  "steps": {
+    "established": {
+      "turnId": "quellight:ea4e47cf-19b6-4c04-81ac-ae3257c403d2",
+      "conversationId": "2ab175ce-4cdc-4d0b-84f4-25ca27a6edee",
+      "jobId": "9241f19c-9ba0-4495-adc3-adb1601e9f4e",
+      "sourceId": "6207a1e4-44b5-4864-b21d-e28c57bd168d",
+      "observer": "native-default",
+      "nativeEvents": [
+        "observe-started",
+        "observer-started",
+        "abandoned-stage-reconciled",
+        "observe-started",
+        "observer-started",
+        "observer-completed",
+        "prepared",
+        "published"
+      ],
+      "queueEvents": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "retryable",
+          "code": "MEMORY_WATCH_UNCONFIRMED"
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ],
+      "attempts": 2,
+      "applicationSource": "cb42a4a28b62049d69bb7891b0f48be64945379980b605b6adec54963d48859b",
+      "nativeSource": "8957917d8ed3b2d50cd21cd63d12f2b8e9160c635c97f42a1d9725773e675adf",
+      "roomPublications": 1,
+      "roomRevision": 1,
+      "scheduledWakeCount": 2,
+      "foreground": {
+        "admittedRevision": null,
+        "blockCount": 0,
+        "blockDigest": null,
+        "providerDigests": [
+          "9995caf671c1f5f6a4634cd9e7959548803ef4f56420d486e77f625dcdb06515",
+          "c57fd63c93d853f454e589a28b57576b9971b68dbe7bf9c7d565361aa2b9a060"
+        ],
+        "replyDigest": "8c6c15ee1b15562fd39a0d6994da85f9b3c77f798a71fcd43736c20a8dc4f5dc"
+      }
+    },
+    "oneOff": {
+      "turnId": "quellight:95d47690-dba8-4933-8b24-56436af5b9cb",
+      "conversationId": "ad4875da-97de-4595-87cb-546579555b51",
+      "jobId": "00fa36d3-7702-4ef2-92fc-2b300361da83",
+      "sourceId": "4aa9ddf2-aae2-4221-b2d9-4cd39f96e1b3",
+      "observer": "native-default",
+      "nativeEvents": [
+        "observe-started",
+        "observer-started",
+        "observer-completed",
+        "prepared",
+        "published"
+      ],
+      "queueEvents": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ],
+      "attempts": 1,
+      "applicationSource": "7d6f1e5a048824f9044b2d4ff6b73f98f9005168a9adfd06d6a6b7a227c5d4ec",
+      "nativeSource": "abbf22b140e6a7d24a268bfa1773300a6718560368dd6e4bc3e7a63b66005efe",
+      "roomPublications": 0,
+      "roomRevision": 1,
+      "scheduledWakeCount": 0,
+      "foreground": {
+        "admittedRevision": 1,
+        "blockCount": 1,
+        "blockDigest": "7eb954a72d6de940732e5c9128ceb6131fef90a41bad77918b8f24a505b979bc",
+        "providerDigests": [
+          "84a38f7f6ab2a0678e7c02e05f022f0f0974176d5f4756b0bb15052cd54c7010",
+          "2b539079f106585a6036c5493f1609e116e9d35e138b000653ed6e24b3c95dac"
+        ],
+        "replyDigest": "b0a7dc7e4494dc874ded993ba24e3fec589d9bc2d2b60a1a1d57c4df8fb74b91"
+      }
+    },
+    "redirected": {
+      "turnId": "quellight:3f45409a-0faf-4152-a4ac-ed18ebd3a692",
+      "conversationId": "85f811d9-c02c-4815-8a85-4c832555c04c",
+      "jobId": "0b2713c7-7c15-4d4e-831b-cc49158985b4",
+      "sourceId": "74bb4a19-5f71-4c2f-9507-251f78b0364f",
+      "observer": "native-default",
+      "nativeEvents": [
+        "observe-started",
+        "observer-started",
+        "observer-completed",
+        "prepared",
+        "published"
+      ],
+      "queueEvents": [
+        {
+          "state": "queued",
+          "code": null
+        },
+        {
+          "state": "running",
+          "code": null
+        },
+        {
+          "state": "completed",
+          "code": null
+        }
+      ],
+      "attempts": 1,
+      "applicationSource": "a78db402341438a325aea4c0ac2278b9d0170dbf56085b6fd4ec458e931c4c12",
+      "nativeSource": "2d4c49834e7df3ba248dde042087c9efdbde6febc4d7243b8186622c66747629",
+      "roomPublications": 1,
+      "roomRevision": 2,
+      "scheduledWakeCount": 0,
+      "foreground": {
+        "admittedRevision": 1,
+        "blockCount": 1,
+        "blockDigest": "7eb954a72d6de940732e5c9128ceb6131fef90a41bad77918b8f24a505b979bc",
+        "providerDigests": [
+          "77baac60e7a4be0f0809d4dfe18a2c70e88bd89bac9bdbf8e54d9dfefc80b5c3",
+          "591dc443207154ed528805ea52998c5e0720c53889ad3de308db907e2531c680",
+          "5934cc4c0d9135e798db8fedcaa0fa4cacd85670c55fbea20a3789fef3b034dc"
+        ],
+        "replyDigest": "4564cbcae890b76334cbc33f9029f9a9df4a5846a2571d5810d88c6a8fbd60d5"
+      }
+    },
+    "reopened": {
+      "turnId": "quellight:183d3195-9fd1-479c-b691-e1113ce1bb8d",
+      "conversationId": "275ff6e9-ddec-41c3-919e-b4a12186f6c1",
+      "admittedRevision": 2,
+      "blockCount": 1,
+      "blockDigest": "49d3d1c3f6e0a0ad004f0dbe51c49f6a91775ce044dce95b32e2416fafde6bbe",
+      "providerDigests": [
+        "2eca8c1cad0028fe1abd3176004386418fbc9727949c852c024c857444828a04"
+      ],
+      "replyDigest": "0c1230e12778bd724a755bb656aeeba9c03ca809e78374e7a695b410240fef28",
+      "originalAndTaskPurposeAbsent": true
+    }
+  },
+  "authoredRoomPurposePreserved": true,
+  "deskEffects": {
+    "ordinaryRoomWasDeskWriteFree": false,
+    "revisions": [
+      {
+        "item_id": "a65a6299-b345-4280-bf5f-14433e3722e7",
+        "revision": 1,
+        "author_kind": "agent",
+        "operation": "desk.create",
+        "turn_id": "quellight:ea4e47cf-19b6-4c04-81ac-ae3257c403d2",
+        "invocation_id": "854f5506-4a78-44df-8bd2-433e9a9e1874",
+        "job_id": null,
+        "kind": "working-agreements"
+      },
+      {
+        "item_id": "dabde630-2eb9-4505-83d7-3645ea50e9bd",
+        "revision": 1,
+        "author_kind": "method",
+        "operation": "desk.create",
+        "turn_id": "quellight:ea4e47cf-19b6-4c04-81ac-ae3257c403d2",
+        "invocation_id": null,
+        "job_id": "d8555328-b4fe-4cbd-af4a-678cbcdfe70e",
+        "kind": "method"
+      },
+      {
+        "item_id": "a65a6299-b345-4280-bf5f-14433e3722e7",
+        "revision": 2,
+        "author_kind": "agent",
+        "operation": "desk.save",
+        "turn_id": "quellight:3f45409a-0faf-4152-a4ac-ed18ebd3a692",
+        "invocation_id": "8df16c58-1106-415b-aee5-459aa78551a7",
+        "job_id": null,
+        "kind": "working-agreements"
+      }
+    ],
+    "wire": {
+      "established": [
+        {
+          "callId": "call_744055c68c834ab89ef72381",
+          "capability": "quellight_desk_create",
+          "argumentDigest": "79fc5525edd4814ac71e0694df5b99db9be13b2224676d05d87026827d3ef692",
+          "itemId": null,
+          "expectedRevision": null,
+          "roomId": "5b91cab6-d99e-43d7-8a94-48c53667b6a3",
+          "resultReturned": true,
+          "resultItemId": "a65a6299-b345-4280-bf5f-14433e3722e7",
+          "resultRevision": 1
+        }
+      ],
+      "oneOff": [
+        {
+          "callId": "call_6b7b5755ae8b4157a94acdbe",
+          "capability": "quellight_desk_read",
+          "argumentDigest": "93d09123a83832830cea5894d663f51c26f1bceb690678961a9360ceb7e3a928",
+          "itemId": "a65a6299-b345-4280-bf5f-14433e3722e7",
+          "expectedRevision": null,
+          "roomId": null,
+          "resultReturned": true,
+          "resultItemId": "a65a6299-b345-4280-bf5f-14433e3722e7",
+          "resultRevision": 1
+        }
+      ],
+      "redirected": [
+        {
+          "callId": "call_1425c05536f44634a666a429",
+          "capability": "quellight_desk_read",
+          "argumentDigest": "93d09123a83832830cea5894d663f51c26f1bceb690678961a9360ceb7e3a928",
+          "itemId": "a65a6299-b345-4280-bf5f-14433e3722e7",
+          "expectedRevision": null,
+          "roomId": null,
+          "resultReturned": true,
+          "resultItemId": "a65a6299-b345-4280-bf5f-14433e3722e7",
+          "resultRevision": 1
+        },
+        {
+          "callId": "call_487b6d919eb84a9c88794523",
+          "capability": "quellight_desk_save",
+          "argumentDigest": "5ddb404f1e48e880a5c1449abdbc4ee517c17e6cc7f6a75151e42d608a8cb444",
+          "itemId": "a65a6299-b345-4280-bf5f-14433e3722e7",
+          "expectedRevision": 1,
+          "roomId": "5b91cab6-d99e-43d7-8a94-48c53667b6a3",
+          "resultReturned": true,
+          "resultItemId": "a65a6299-b345-4280-bf5f-14433e3722e7",
+          "resultRevision": 2
+        }
+      ],
+      "reopened": []
+    },
+    "reopenedExistingSelection": [
+      {
+        "id": "a65a6299-b345-4280-bf5f-14433e3722e7",
+        "revision": 2,
+        "hasBody": false
+      },
+      {
+        "id": "dabde630-2eb9-4505-83d7-3645ea50e9bd",
+        "revision": 1,
+        "hasBody": true
+      }
+    ],
+    "reopenedNewReads": 0,
+    "reopenedNewRevisions": 0,
+    "reopenedMethodAlsoMentionsApproval": true
+  },
+  "passed": true
+}

@@ -1,0 +1,417 @@
+{
+  "schema": "quellight.q4-017.independent-recovery@1",
+  "transport": "deterministic-fixture",
+  "runtime": "v22.23.5",
+  "database": "q4_014_q17_independent_replay3",
+  "recovery": {
+    "native-prepared": {
+      "turnId": "quellight:921b94b8-aca2-4cf2-8089-50b647bee5f0",
+      "roomId": "c9c70ab0-40e0-423d-ac6a-f77d5d36dbe3",
+      "conversationId": "f195e5c6-158c-49fe-869c-9882dab51066",
+      "jobId": "b2eb2a08-276a-4d83-bdd0-445837620192",
+      "interruption": {
+        "point": "native-prepared",
+        "operationId": "memory-job:b2eb2a08-276a-4d83-bdd0-445837620192",
+        "pid": 21824,
+        "at": "2026-11-30T11:19:40.352Z"
+      },
+      "resumedPid": 3292,
+      "before": {
+        "operation_id": "memory-job:b2eb2a08-276a-4d83-bdd0-445837620192",
+        "thread_id": "vict-conv-f195e5c6-158c-49fe-869c-9882dab51066",
+        "resource_id": "vict-actor-c1000000-0000-4000-8000-000000000014",
+        "request_digest": "2d75542ff139435283eb4eddcd2ce63c864498d646c7440ea3c8635d1db7ee61",
+        "source_digest": "19462f9835ad3d4b9982631540f5e506c4ab16305c09ec8dd259599eae3d2108",
+        "authority_revision": "0",
+        "configuration_revision": "c29c5a3252a3d806ea71f49fd8673b94fe2d1033dbdee9e69cf6ba53c4a52732",
+        "kind": "observe",
+        "status": "prepared",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared"
+        ],
+        "prepared_membership": {
+          "groups": [
+            {
+              "basis": "observe-input",
+              "status": "available",
+              "groupId": "6932bf649fe9dab7",
+              "messageIds": [
+                "738d2659-6d1b-4900-b383-d1cb4b813072",
+                "e43aef88-6d6e-4376-99be-8396230a6d2b"
+              ]
+            }
+          ],
+          "schema": "vict.mastra-observation-membership@1"
+        },
+        "published_membership": null,
+        "checkpoint_digest": "5d9accd945d3c5a2ea5c1487505a1e9308a43a3b03abf7def42c5062c85c59ef",
+        "result_digest": null,
+        "receipts": [
+          {
+            "kind": "observe",
+            "turnId": "quellight-memory:2f46e44c-3a63-43f7-a5bd-42aaaf130248",
+            "turnStatus": "running",
+            "invocationId": "fab27af1-cd5b-45c8-abb8-8af541b478f4",
+            "status": "running",
+            "argDigest": "1d79c7335255e4a2af4b5d8f8117633dc9d5bbae02c49a2ac412ae84a5c20019"
+          }
+        ]
+      },
+      "after": {
+        "operation_id": "memory-job:b2eb2a08-276a-4d83-bdd0-445837620192",
+        "thread_id": "vict-conv-f195e5c6-158c-49fe-869c-9882dab51066",
+        "resource_id": "vict-actor-c1000000-0000-4000-8000-000000000014",
+        "request_digest": "2d75542ff139435283eb4eddcd2ce63c864498d646c7440ea3c8635d1db7ee61",
+        "source_digest": "19462f9835ad3d4b9982631540f5e506c4ab16305c09ec8dd259599eae3d2108",
+        "authority_revision": "0",
+        "configuration_revision": "c29c5a3252a3d806ea71f49fd8673b94fe2d1033dbdee9e69cf6ba53c4a52732",
+        "kind": "observe",
+        "status": "completed",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ],
+        "prepared_membership": {
+          "groups": [
+            {
+              "basis": "observe-input",
+              "status": "available",
+              "groupId": "6932bf649fe9dab7",
+              "messageIds": [
+                "738d2659-6d1b-4900-b383-d1cb4b813072",
+                "e43aef88-6d6e-4376-99be-8396230a6d2b"
+              ]
+            }
+          ],
+          "schema": "vict.mastra-observation-membership@1"
+        },
+        "published_membership": {
+          "groups": [
+            {
+              "basis": "observe-input",
+              "status": "available",
+              "groupId": "6932bf649fe9dab7",
+              "messageIds": [
+                "738d2659-6d1b-4900-b383-d1cb4b813072",
+                "e43aef88-6d6e-4376-99be-8396230a6d2b"
+              ]
+            }
+          ],
+          "schema": "vict.mastra-observation-membership@1"
+        },
+        "checkpoint_digest": "5d9accd945d3c5a2ea5c1487505a1e9308a43a3b03abf7def42c5062c85c59ef",
+        "result_digest": "46162b86b27571d3dcea8ad3f2d5a7dfc0fd4ee75657fc06eabb890b1174078d",
+        "receipts": [
+          {
+            "kind": "observe",
+            "turnId": "quellight-memory:2f46e44c-3a63-43f7-a5bd-42aaaf130248",
+            "turnStatus": "running",
+            "invocationId": "fab27af1-cd5b-45c8-abb8-8af541b478f4",
+            "status": "running",
+            "argDigest": "1d79c7335255e4a2af4b5d8f8117633dc9d5bbae02c49a2ac412ae84a5c20019"
+          },
+          {
+            "kind": "reconcile",
+            "turnId": "quellight-memory:9bc8cd57-c1c3-4867-b535-1bd21aea8635",
+            "turnStatus": "completed",
+            "invocationId": "05b878a9-b1fc-419e-878a-4c5afd4aefd4",
+            "status": "completed",
+            "argDigest": "8f7dcf0b8de00954e136d419c1ecc62790a90dd06cc33b86ae58040730d50cf2"
+          }
+        ]
+      },
+      "roomStateBefore": null,
+      "roomStateAfter": "published",
+      "roomExecution": {
+        "jobId": "b2eb2a08-276a-4d83-bdd0-445837620192",
+        "status": "completed",
+        "turnId": "quellight:room-learning:a94448ed27a5a2134c1cca71ca5b2bb6bae579a2d73a0608604ea75d78a6d0db",
+        "attemptId": "3cd6da4d-4866-45e0-81b9-2be17e8916af",
+        "inputDigest": "a148048cba3a260829abe321f571d475d8ec582e7103a8e952b5fa144e1239a9",
+        "conversationId": "room-learning:a94448ed27a5a2134c1cca71ca5b2bb6bae579a2d73a0608604ea75d78a6d0db",
+        "activationVersion": "v1_537d677ea9cf7981b61b53d4d3ffc8403b54fa5655e3ba4dbfcb26d18df6b669"
+      },
+      "roomPublicationsBefore": 0,
+      "roomPublicationsAfter": 1,
+      "sourceIds": [
+        "738d2659-6d1b-4900-b383-d1cb4b813072",
+        "e43aef88-6d6e-4376-99be-8396230a6d2b"
+      ],
+      "beforeModels": [
+        "conversation",
+        "native-observe"
+      ],
+      "afterModels": [
+        "room-learning"
+      ],
+      "duplicateModels": [],
+      "events": [
+        {
+          "state": "queued",
+          "code": null,
+          "at": "2026-11-30T11:19:38.918Z"
+        },
+        {
+          "state": "running",
+          "code": null,
+          "at": "2026-11-30T11:19:39.655Z"
+        },
+        {
+          "state": "retryable",
+          "code": "HOST_INTERRUPTED",
+          "at": "2026-11-30T11:20:14.950Z"
+        },
+        {
+          "state": "running",
+          "code": null,
+          "at": "2026-11-30T11:20:14.950Z"
+        },
+        {
+          "state": "completed",
+          "code": null,
+          "at": "2026-11-30T11:20:16.654Z"
+        }
+      ]
+    },
+    "room-prepared": {
+      "turnId": "quellight:dac7a50a-ef09-48df-bec9-338a965c40f3",
+      "roomId": "d3764537-c18e-4fba-848a-d9b00dfb4d18",
+      "conversationId": "4b1503e2-f45c-4406-a8f3-fe12b175887c",
+      "jobId": "73101d17-3841-4811-a2f7-b3c7605aa151",
+      "interruption": {
+        "point": "room-prepared",
+        "operationId": "memory-job:73101d17-3841-4811-a2f7-b3c7605aa151",
+        "pid": 19148,
+        "at": "2026-11-30T11:20:45.853Z"
+      },
+      "resumedPid": 16168,
+      "before": {
+        "operation_id": "memory-job:73101d17-3841-4811-a2f7-b3c7605aa151",
+        "thread_id": "vict-conv-4b1503e2-f45c-4406-a8f3-fe12b175887c",
+        "resource_id": "vict-actor-c1000000-0000-4000-8000-000000000014",
+        "request_digest": "652957f814e7c8690bcedfc0cd135ec1b60c93160c7ed219cdd6b8f86405648b",
+        "source_digest": "966176bbc830b14369c1b16aeac6db06e856e4a50aa51f43195132e338d60c3d",
+        "authority_revision": "0",
+        "configuration_revision": "c29c5a3252a3d806ea71f49fd8673b94fe2d1033dbdee9e69cf6ba53c4a52732",
+        "kind": "observe",
+        "status": "completed",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ],
+        "prepared_membership": {
+          "groups": [
+            {
+              "basis": "observe-input",
+              "status": "available",
+              "groupId": "4d244be23503e076",
+              "messageIds": [
+                "05839a8b-7958-4ef0-9587-45ab470dafd1",
+                "f5d6ec39-94a5-4b9f-a503-82f02160fa41"
+              ]
+            }
+          ],
+          "schema": "vict.mastra-observation-membership@1"
+        },
+        "published_membership": {
+          "groups": [
+            {
+              "basis": "observe-input",
+              "status": "available",
+              "groupId": "4d244be23503e076",
+              "messageIds": [
+                "05839a8b-7958-4ef0-9587-45ab470dafd1",
+                "f5d6ec39-94a5-4b9f-a503-82f02160fa41"
+              ]
+            }
+          ],
+          "schema": "vict.mastra-observation-membership@1"
+        },
+        "checkpoint_digest": "7e163344c125510b3026c6b8d5444bc5d76535ddb2de6dc370721accc33b2bae",
+        "result_digest": "7c7b89a3d27124bffe37e9fb6a463dc83f7d71e7d403f1d9134fe21721ffaec4",
+        "receipts": [
+          {
+            "kind": "observe",
+            "turnId": "quellight-memory:120effa7-513d-42ae-b59a-87d9af148b78",
+            "turnStatus": "completed",
+            "invocationId": "ed9c1481-47cc-4849-ab0e-d7362b9953df",
+            "status": "completed",
+            "argDigest": "a13335b0f9efb61e53b06d34f441012f38e669e40980a9fcacf0597b2f08bc89"
+          }
+        ]
+      },
+      "after": {
+        "operation_id": "memory-job:73101d17-3841-4811-a2f7-b3c7605aa151",
+        "thread_id": "vict-conv-4b1503e2-f45c-4406-a8f3-fe12b175887c",
+        "resource_id": "vict-actor-c1000000-0000-4000-8000-000000000014",
+        "request_digest": "652957f814e7c8690bcedfc0cd135ec1b60c93160c7ed219cdd6b8f86405648b",
+        "source_digest": "966176bbc830b14369c1b16aeac6db06e856e4a50aa51f43195132e338d60c3d",
+        "authority_revision": "0",
+        "configuration_revision": "c29c5a3252a3d806ea71f49fd8673b94fe2d1033dbdee9e69cf6ba53c4a52732",
+        "kind": "observe",
+        "status": "completed",
+        "events": [
+          "observe-started",
+          "observer-started",
+          "observer-completed",
+          "prepared",
+          "published"
+        ],
+        "prepared_membership": {
+          "groups": [
+            {
+              "basis": "observe-input",
+              "status": "available",
+              "groupId": "4d244be23503e076",
+              "messageIds": [
+                "05839a8b-7958-4ef0-9587-45ab470dafd1",
+                "f5d6ec39-94a5-4b9f-a503-82f02160fa41"
+              ]
+            }
+          ],
+          "schema": "vict.mastra-observation-membership@1"
+        },
+        "published_membership": {
+          "groups": [
+            {
+              "basis": "observe-input",
+              "status": "available",
+              "groupId": "4d244be23503e076",
+              "messageIds": [
+                "05839a8b-7958-4ef0-9587-45ab470dafd1",
+                "f5d6ec39-94a5-4b9f-a503-82f02160fa41"
+              ]
+            }
+          ],
+          "schema": "vict.mastra-observation-membership@1"
+        },
+        "checkpoint_digest": "7e163344c125510b3026c6b8d5444bc5d76535ddb2de6dc370721accc33b2bae",
+        "result_digest": "7c7b89a3d27124bffe37e9fb6a463dc83f7d71e7d403f1d9134fe21721ffaec4",
+        "receipts": [
+          {
+            "kind": "observe",
+            "turnId": "quellight-memory:120effa7-513d-42ae-b59a-87d9af148b78",
+            "turnStatus": "completed",
+            "invocationId": "ed9c1481-47cc-4849-ab0e-d7362b9953df",
+            "status": "completed",
+            "argDigest": "a13335b0f9efb61e53b06d34f441012f38e669e40980a9fcacf0597b2f08bc89"
+          },
+          {
+            "kind": "reconcile",
+            "turnId": "quellight-memory:914f149f-ea0e-473e-8f51-77abfe23faa3",
+            "turnStatus": "completed",
+            "invocationId": "61c1ba93-9f51-4993-b6c1-c3cd774f2fc8",
+            "status": "completed",
+            "argDigest": "696702d4038bdef97ae263a65ceef928e2ed8a401dee57f2a1e522aa74b4195a"
+          }
+        ]
+      },
+      "roomStateBefore": "prepared",
+      "roomStateAfter": "published",
+      "roomExecution": {
+        "jobId": "73101d17-3841-4811-a2f7-b3c7605aa151",
+        "status": "completed",
+        "turnId": "quellight:room-learning:1c929a63cb5d5d8289de428753abba8ead7fd58e68916a270923c7a8389425a9",
+        "attemptId": "f2005f32-e4dd-4308-b854-d56f73f8d712",
+        "inputDigest": "5dcc6f9d5575a0779697070bd68d972522f53e2f76553c90c1c209cd20f59abd",
+        "conversationId": "room-learning:1c929a63cb5d5d8289de428753abba8ead7fd58e68916a270923c7a8389425a9",
+        "activationVersion": "v1_7441fa8d91664d43efdfa212eae7da3092c4e0659c55b6f300cc62975948ce6c"
+      },
+      "roomPublicationsBefore": 0,
+      "roomPublicationsAfter": 1,
+      "sourceIds": [
+        "05839a8b-7958-4ef0-9587-45ab470dafd1",
+        "f5d6ec39-94a5-4b9f-a503-82f02160fa41"
+      ],
+      "beforeModels": [
+        "conversation",
+        "native-observe",
+        "room-learning"
+      ],
+      "afterModels": [],
+      "duplicateModels": [],
+      "events": [
+        {
+          "state": "queued",
+          "code": null,
+          "at": "2026-11-30T11:20:42.408Z"
+        },
+        {
+          "state": "running",
+          "code": null,
+          "at": "2026-11-30T11:20:43.537Z"
+        },
+        {
+          "state": "retryable",
+          "code": "HOST_INTERRUPTED",
+          "at": "2026-11-30T11:21:19.556Z"
+        },
+        {
+          "state": "running",
+          "code": null,
+          "at": "2026-11-30T11:21:19.556Z"
+        },
+        {
+          "state": "completed",
+          "code": null,
+          "at": "2026-11-30T11:21:20.657Z"
+        }
+      ]
+    }
+  },
+  "eligibility": {
+    "correctionTurnId": "quellight:01095e44-907e-4326-bda9-aaebfb089ce3",
+    "correctedRevision": 2,
+    "supersededSourceId": "05839a8b-7958-4ef0-9587-45ab470dafd1",
+    "forgottenSourceId": "62eecca9-26be-4504-90ee-5383286e0852",
+    "forgetRevision": 3,
+    "previousAuthority": "0",
+    "currentAuthority": "care:92a825c94bb330027d843cafaef4f1629bb4c4c29496c04009cd15889d057d92",
+    "crossRoomForget": "ROOM_GUIDANCE_SOURCE_NOT_FOUND",
+    "staleAuthorityRestore": "ROOM_GUIDANCE_CHANGED",
+    "ineligibleRestore": "ROOM_GUIDANCE_RESTORE_INELIGIBLE",
+    "sourceExcluded": true,
+    "originalTranscriptReadable": true,
+    "foreground": [
+      {
+        "id": "quellight:e16ce743-eee7-4b87-804d-839346f8b1ea",
+        "revision": 2,
+        "inputDigest": "39ca7af14efbf3f5c601ff81e805f7e30b574962d9ad0fb33ea1dc57c0a287d6"
+      },
+      {
+        "id": "quellight:6a70acb8-1524-4db7-8d08-7b510593b6fe",
+        "revision": null,
+        "inputDigest": "00b6017541dc5dc673c3a82733a11588c9479cb639dcd71c151c082a52f69c0f"
+      },
+      {
+        "id": "quellight:9a5ba1d7-4395-4226-ab8e-170e8b8e581d",
+        "revision": 3,
+        "inputDigest": "56f01803b5906f393d1454cc77594ac8b885e408648cabd9acf437fc0221d936"
+      }
+    ],
+    "unrelatedRoomBlockPresent": false,
+    "forgottenSourcePresent": false
+  },
+  "pins": {
+    "package-lock.json": "9b9c90361392dd0af0f282834ad231011554f04a3e5ac2ab20eff734874563be",
+    "packs/victframework-mastra-0.4.0-rc.1-q4-007.1.tgz": "9f75998297af4755bfa1abe567f198c7b0731dd304fca1c6c06163f480e03184",
+    "packs/mastra-memory-1.28.2-q4-007.1.tgz": "ed2e8db8e55c60afe1dd4eb3b93b3c5308f35d7accaeff939d488724339c0ea6"
+  },
+  "sourceDigests": {
+    "src/lib/server/memory/foreground.ts": "4ab846afd0848dc4f14c5bec4dd2213be3ab873872cb74877a24513863dd1e9e",
+    "src/lib/server/memory/worker.ts": "bfbd70a8dbd00e9c548e4ff22460fe113b47e57834e57e48bda0f12a5825972f",
+    "src/lib/server/room-learning/worker.ts": "2fcc66f09eee569d01496e0a5a29e9ecbff76892c7c35f1bc81b184442d4c311",
+    "src/lib/server/prompts/conversation-context.json": "09bc49bff0fcf403c0474c163f9e68d66af80573992bf70d575b1f01b942f794",
+    "node_modules/@victframework/mastra/dist/native-memory.js": "3a2f10ba0741e82a570f3dfbb958a33a8d6322a62745adb390d1a5cc8b8780e2"
+  },
+  "passed": true
+}

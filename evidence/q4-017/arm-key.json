@@ -1,0 +1,135 @@
+{
+  "packetSha256": "321bab6930b0e580148004718a4e43aaca7b2029c5c999f1e2514fdcc1b1f114",
+  "tasksSha256": "8e45f6ff45bd510841797a436e0f588a7c5800de70ea256cb177b702df2f4b70",
+  "randomizationSeed": "902d22266318d1d991df876d57f3e9f732fc4b40a8aff5d01a405592f9a099bb",
+  "mapping": [
+    {
+      "artifactId": "b1751aeb13bda3301e14cf7b",
+      "pairId": "30de255188fc346a4e7950cf",
+      "caseId": "h1",
+      "repeat": 2,
+      "arm": "off",
+      "measuredPairId": "a4365d1cec0a2268d7f41d14"
+    },
+    {
+      "artifactId": "da618823c3c97b553d7b4f94",
+      "pairId": "30de255188fc346a4e7950cf",
+      "caseId": "h1",
+      "repeat": 2,
+      "arm": "on",
+      "measuredPairId": "a4365d1cec0a2268d7f41d14"
+    },
+    {
+      "artifactId": "7d930dc73ab4f70c89938d39",
+      "pairId": "a86d449e808345b16605c701",
+      "caseId": "b1",
+      "repeat": 2,
+      "arm": "on",
+      "measuredPairId": "baa9a3cabf11d97e27119625"
+    },
+    {
+      "artifactId": "485c50c5769171c0c56e1292",
+      "pairId": "a86d449e808345b16605c701",
+      "caseId": "b1",
+      "repeat": 2,
+      "arm": "off",
+      "measuredPairId": "baa9a3cabf11d97e27119625"
+    },
+    {
+      "artifactId": "76de252fb2720fb08fb41e16",
+      "pairId": "bc22744ac4778bb1afc8b72d",
+      "caseId": "b1",
+      "repeat": 1,
+      "arm": "off",
+      "measuredPairId": "5a96c3eb81c364e4ddb4a48a"
+    },
+    {
+      "artifactId": "39b2a654e3e7d50b7510bc0e",
+      "pairId": "bc22744ac4778bb1afc8b72d",
+      "caseId": "b1",
+      "repeat": 1,
+      "arm": "on",
+      "measuredPairId": "5a96c3eb81c364e4ddb4a48a"
+    },
+    {
+      "artifactId": "45c7d12a4829968b293fb538",
+      "pairId": "326ad823bac55298a897c643",
+      "caseId": "h2",
+      "repeat": 2,
+      "arm": "on",
+      "measuredPairId": "7ef024115c39931c376af32d"
+    },
+    {
+      "artifactId": "7ae02d7a158c1bb12edbd9f6",
+      "pairId": "326ad823bac55298a897c643",
+      "caseId": "h2",
+      "repeat": 2,
+      "arm": "off",
+      "measuredPairId": "7ef024115c39931c376af32d"
+    },
+    {
+      "artifactId": "12518fb80d7d2a3e5063ad76",
+      "pairId": "473fcbfedc241ef51bf5f3cf",
+      "caseId": "h2",
+      "repeat": 1,
+      "arm": "off",
+      "measuredPairId": "88c047278bd4601355e8a10d"
+    },
+    {
+      "artifactId": "d89f0c4ff1d7f9249a944d2a",
+      "pairId": "473fcbfedc241ef51bf5f3cf",
+      "caseId": "h2",
+      "repeat": 1,
+      "arm": "on",
+      "measuredPairId": "88c047278bd4601355e8a10d"
+    },
+    {
+      "artifactId": "43960cdac0b7c38fe00d714a",
+      "pairId": "3c2dc0aa91cd9f1b6e61712e",
+      "caseId": "h1",
+      "repeat": 1,
+      "arm": "on",
+      "measuredPairId": "f68a6ff3fab6be6f77b2ad39"
+    },
+    {
+      "artifactId": "be22c09fd9db98d691617206",
+      "pairId": "3c2dc0aa91cd9f1b6e61712e",
+      "caseId": "h1",
+      "repeat": 1,
+      "arm": "off",
+      "measuredPairId": "f68a6ff3fab6be6f77b2ad39"
+    },
+    {
+      "artifactId": "83f77ba552eba122d67d7a1f",
+      "pairId": "429cce027bd2bd398fd9984c",
+      "caseId": "e1",
+      "repeat": 1,
+      "arm": "off",
+      "measuredPairId": "95fe4dc73d2665c36f5a4881"
+    },
+    {
+      "artifactId": "4d54c5332ca23d097961108c",
+      "pairId": "429cce027bd2bd398fd9984c",
+      "caseId": "e1",
+      "repeat": 1,
+      "arm": "on",
+      "measuredPairId": "95fe4dc73d2665c36f5a4881"
+    },
+    {
+      "artifactId": "9f416e7f5d8a364e434bdc31",
+      "pairId": "60376eefd5ad0e3b9dc05f27",
+      "caseId": "e1",
+      "repeat": 2,
+      "arm": "on",
+      "measuredPairId": "df545754241be2abf563dd10"
+    },
+    {
+      "artifactId": "c4330f3507505868aa2ce632",
+      "pairId": "60376eefd5ad0e3b9dc05f27",
+      "caseId": "e1",
+      "repeat": 2,
+      "arm": "off",
+      "measuredPairId": "df545754241be2abf563dd10"
+    }
+  ]
+}

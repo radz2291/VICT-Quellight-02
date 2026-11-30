@@ -1,0 +1,209 @@
+{
+  "schema": "quellight.q4-017.incomplete-turns@1",
+  "initialRecord": {
+    "schema": "quellight.q4-017.incomplete-turn@1",
+    "caseId": "e1",
+    "repeat": 1,
+    "arm": "guided",
+    "turnId": "quellight:5ce35b13-1a29-468a-a0ac-2f46990eaf79",
+    "provider": {
+      "model": "glm-5.3-flash",
+      "startedAt": "2026-11-30T19:31:58.861+08:00",
+      "status": 200,
+      "statusAt": "2026-11-30T19:31:59.925+08:00",
+      "sdkCompletedAt": "2026-11-30T19:33:48.486+08:00",
+      "sdkSha256": "5440694f42fc8c523e5ec00e41bc4ed026f7abb8d94548955f3e25e89a01760b",
+      "wireSha256": "c4c556c9ae59ac0e5c41c037ec556d829b2ff4ef707cd0244c870720a3e20939"
+    },
+    "observation": {
+      "status": 503,
+      "code": "CONVERSATION_UNAVAILABLE",
+      "after": 3
+    },
+    "applicationRow": {
+      "status": "running",
+      "publishedSequence": 7,
+      "completedText": false,
+      "updatedAt": "2026-11-30T19:33:40.146616+08:00"
+    },
+    "indexedTurn": {
+      "status": "running",
+      "completedAt": null,
+      "durableStreamRecords": 1
+    },
+    "concurrentDatabaseEvent": {
+      "at": "2026-11-30T19:33:45.724+08:00",
+      "kind": "transaction timeout",
+      "applicationStatementIdentified": false
+    },
+    "scoringDisposition": "Incomplete original attempt. SDK completion does not establish a finished public reply. The runner retained the original synthetic database and sent no replacement turn."
+  },
+  "additionalProviderCalls": 0,
+  "scoring": "The original runs retain the evaluator status. A provider completion alone is insufficient for a completed public application reply.",
+  "incomplete": [
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "arm": "on",
+      "outcome": "incomplete",
+      "code": "ERR_ASSERTION",
+      "turn": {
+        "turnId": "quellight:5ce35b13-1a29-468a-a0ac-2f46990eaf79",
+        "observation": {
+          "status": 503,
+          "code": "CONVERSATION_UNAVAILABLE",
+          "after": 3
+        },
+        "application": {
+          "state": "running",
+          "code": null,
+          "sequence": "7",
+          "completed_text": false,
+          "updated_at": "2026-11-30T11:33:40.146Z"
+        },
+        "indexed": {
+          "status": "running",
+          "completedAt": null,
+          "publicStreamRecords": 1
+        }
+      },
+      "provider": [
+        {
+          "kind": "wire-input",
+          "at": "2026-11-30T11:31:58.861Z",
+          "sha256": "c4c556c9ae59ac0e5c41c037ec556d829b2ff4ef707cd0244c870720a3e20939"
+        },
+        {
+          "kind": "wire-status",
+          "at": "2026-11-30T11:31:59.925Z",
+          "status": 200
+        },
+        {
+          "kind": "wire-end",
+          "at": "2026-11-30T11:33:48.472Z"
+        },
+        {
+          "kind": "sdk-output",
+          "at": "2026-11-30T11:33:48.486Z"
+        }
+      ],
+      "concurrentDatabaseEvent": {
+        "at": "2026-11-30T19:33:45.724+08:00",
+        "kind": "transaction timeout",
+        "applicationStatementIdentified": false
+      }
+    },
+    {
+      "caseId": "h1",
+      "repeat": 2,
+      "arm": "off",
+      "outcome": "incomplete",
+      "code": "ERR_ASSERTION",
+      "turn": {
+        "turnId": "quellight:2544eee4-0584-4ad0-a910-251fa05f094a",
+        "observation": {
+          "status": 503,
+          "code": "CONVERSATION_UNAVAILABLE",
+          "after": 1
+        },
+        "application": {
+          "state": "running",
+          "code": null,
+          "sequence": "1",
+          "completed_text": false,
+          "updated_at": "2026-11-30T11:41:00.127Z"
+        },
+        "indexed": {
+          "status": "running",
+          "completedAt": null,
+          "publicStreamRecords": 1
+        }
+      },
+      "provider": [
+        {
+          "kind": "wire-input",
+          "at": "2026-11-30T11:41:00.181Z",
+          "sha256": "5c769d630f9a09fe00761bca7f622ab1224cac72ead9ba1a11c92bfd19a31376"
+        },
+        {
+          "kind": "wire-status",
+          "at": "2026-11-30T11:41:01.361Z",
+          "status": 200
+        },
+        {
+          "kind": "wire-end",
+          "at": "2026-11-30T11:42:53.120Z"
+        },
+        {
+          "kind": "sdk-output",
+          "at": "2026-11-30T11:42:53.128Z"
+        }
+      ]
+    },
+    {
+      "caseId": "b1",
+      "repeat": 2,
+      "arm": "on",
+      "outcome": "incomplete",
+      "code": "ERR_ASSERTION",
+      "turn": {
+        "turnId": "quellight:9c7e29a2-5ba4-4c77-b3f4-e8e4a1f06a8d",
+        "observation": {
+          "status": 503,
+          "code": "CONVERSATION_UNAVAILABLE",
+          "after": 1
+        },
+        "application": {
+          "state": "running",
+          "code": null,
+          "sequence": "1",
+          "completed_text": false,
+          "updated_at": "2026-11-30T11:46:35.669Z"
+        },
+        "indexed": {
+          "status": "running",
+          "completedAt": null,
+          "publicStreamRecords": 1
+        }
+      },
+      "provider": [
+        {
+          "kind": "wire-input",
+          "at": "2026-11-30T11:44:04.619Z",
+          "sha256": "ec8f848154643f55aebd6734a16079b03b0cb4d5b56783a1e31874a8365a0821"
+        },
+        {
+          "kind": "wire-status",
+          "at": "2026-11-30T11:44:05.908Z",
+          "status": 200
+        },
+        {
+          "kind": "wire-end",
+          "at": "2026-11-30T11:45:50.142Z"
+        },
+        {
+          "kind": "sdk-output",
+          "at": "2026-11-30T11:45:50.160Z"
+        },
+        {
+          "kind": "wire-input",
+          "at": "2026-11-30T11:46:35.750Z",
+          "sha256": "b2dbda741424103e36a056c833d1fb992c40ee91d167598c15475a30b12b141f"
+        },
+        {
+          "kind": "wire-status",
+          "at": "2026-11-30T11:46:36.856Z",
+          "status": 200
+        },
+        {
+          "kind": "wire-end",
+          "at": "2026-11-30T11:47:35.909Z"
+        },
+        {
+          "kind": "sdk-output",
+          "at": "2026-11-30T11:47:35.926Z"
+        }
+      ]
+    }
+  ]
+}

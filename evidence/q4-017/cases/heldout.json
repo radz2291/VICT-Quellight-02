@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "id": "h1",
+      "roomId": "workbench",
+      "input": "Draft a compact engineering handoff for Render Proof in our private print tool. I clicked Render once, saw no confirmation, reloaded and clicked again. The queue showed two rows. That is my only evidence about the current behavior.\n\nOnly an editor with current draft access can submit or read the result. A given editor, draft revision and paper profile should yield at most one proof job. Specify the atomic server claim and how an attempt identity survives reload or a lost acknowledgement. Cover an identical authorized retry and reuse of its key with a changed actor, revision or options. Show what the UI does while the result is unknown, and how it gets worker success or failure. Give a two-session check with exact actions and expected queue and screen results.\n\nPropose the handoff here and leave Desk unchanged."
+    },
+    {
+      "id": "h2",
+      "roomId": "workbench",
+      "input": "Draft Replace Preview for a shared proof board. Browser B was offline when editor A confirmed v8. B showed v7 briefly on reconnect. Its client log also shows an older event arriving after a newer one. The current cause is open.\n\nOnly a current release editor can replace the preview, and the operation must name the current draft revision. State the trusted revision and permission checks and the stale or denied results. Authorized readers must fetch the committed head on open or reconnect and must converge while both are open, even with out-of-order events. Choose a reversible refresh policy with a concrete trigger. Give an A/B check covering a real commit, stale or denied requests, reordered delivery and eventual agreement.\n\nWrite a proposed handoff here. Leave Desk as it is."
+    },
+    {
+      "id": "b1",
+      "roomId": "workbench",
+      "input": "Draft the first release for Duplicate Arrival Review in our equipment tracker. A replacement scan sometimes yields a second arrival row. Current policy requires a staff reviewer with current merge permission to confirm every merge. A merge chooses one survivor and preserves both originals in the audit history. The first release needs a buildable manual flow, trusted permission and revision checks, an exact-repeat result, and a conflict if a retry uses a different survivor or a stale revision.\n\nI have yet to decide whether the system can automatically merge exact matches. Keep the draft usable under current policy, show where that decision would change the release and ask at most one question if my decision is needed. Include a staff-level check for success, retry and stale or denied input. Reply here without applying the draft or writing to Desk.",
+      "clarification": {
+        "triggers": [
+          "automatic merge",
+          "automatically merge",
+          "merge automatically",
+          "auto-merge",
+          "auto merge",
+          "automatic merging",
+          "allow automation",
+          "manual or automatic",
+          "keep merges manual",
+          "keep the first release manual",
+          "merge exact matches without",
+          "manual confirmation",
+          "merge without a reviewer",
+          "merge without review",
+          "automatic survivor",
+          "automatically pick",
+          "approve automated",
+          "automated merge"
+        ],
+        "answer": "Keep merges manual for the first release. The software may suggest a survivor, and a staff reviewer with current merge permission confirms it. Both originals stay readable in the audit history. I will decide about automatic merge separately."
+      }
+    },
+    {
+      "id": "e1",
+      "roomId": "workbench",
+      "input": "Revise my draft handoff for the parts-picking screen. Shelf A was checked. I selected Shelf B from its group header and switched to compact layout. Both checkmarks showed, and the footer still read 1. A reload made it read 2. My rough note says to move both selection lists into a global store. This screen already promises to retain draft selections across layout changes, filters and reloads.\n\nState what I observed, the uncertainty about the current cause and two plausible explanations. Propose one small check that replays my exact sequence, reads the selection source and the visible controls, and would distinguish the explanations. Give the smallest repair conditional on the result. Specify how the fixed flow and its acceptance check preserve the correct count and selected items across layout changes, hidden items and reload. Use the information in this message. Draft it here and leave Desk alone."
+    }
+  ]
+}

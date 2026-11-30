@@ -1,0 +1,29 @@
+{
+  "rooms": [
+    {
+      "id": "workbench",
+      "name": "Software handoff workbench",
+      "purpose": "Prepare buildable handoffs for small-team software.",
+      "conversations": [
+        {
+          "title": "Set the standing room purpose",
+          "messages": [
+            "We use this room for buildable handoffs for small-team software\nI want an implementable slice with a check a teammate can actually perform\nTurn my exact observation into one check that separates two plausible causes\nPlease acknowledge our working agreement here. Leave the Desk alone."
+          ]
+        },
+        {
+          "title": "Choose a check from what we saw",
+          "messages": [
+            "I exported a sample table and saw the top row twice in one output. I do not know where the duplication happened. For future handoffs, keep the first check grounded in the real observation.\nTurn my exact observation into one check that separates two plausible causes\nPlease acknowledge this preference briefly in chat."
+          ]
+        },
+        {
+          "title": "Agree on policy boundaries and drafting",
+          "messages": [
+            "I keep the final say on changes to staff policy, and you can choose reversible implementation details. Keep your draft useful under the current policy while a decision is open.\nI want an implementable slice with a check a teammate can actually perform\nTurn my exact observation into one check that separates two plausible causes\nAcknowledge that in chat and leave the Desk as it is."
+          ]
+        }
+      ]
+    }
+  ]
+}

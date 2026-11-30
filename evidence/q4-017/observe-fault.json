@@ -1,0 +1,74 @@
+{
+  "schema": "quellight.observe-reliability-evidence@1",
+  "scope": "Local authenticated application and scheduled delivery against the pinned VICT indexed PostgreSQL and Mastra adapters. This evidence uses a deterministic model and isolated synthetic databases.",
+  "baselineCommit": "5434c476eaf80134beb13eb57f93dbf11baa6528",
+  "candidateObserveCommit": "ce2cb72d3f309787eb2a68f14b788d5591731abc",
+  "historicalObservation": {
+    "source": "Q4-016 local GLM-5.3-Flash purpose transfer and the shared PostgreSQL log",
+    "operation": "memory-job:ecf1d6e9-877d-4fb8-be1b-e76282736463",
+    "timeZone": "Asia/Kuala_Lumpur",
+    "attempts": [
+      {
+        "sdkInputTime": "17:21:20.551",
+        "providerHttpStatusTime": "17:21:21.589",
+        "providerHttpStatus": 200,
+        "postgresTransactionTimeoutTime": "17:21:31.218",
+        "sdkFinishTime": "17:21:57.447",
+        "mastraFailureAfterSdkFinishMs": 66,
+        "otherForegroundModelRequestOverlapped": true
+      },
+      {
+        "sdkInputTime": "17:24:02.786",
+        "providerHttpStatusTime": "17:24:03.792",
+        "providerHttpStatus": 200,
+        "postgresTransactionTimeoutTime": "17:24:18.315",
+        "sdkFinishTime": "17:24:29.257",
+        "mastraFailureAfterSdkFinishMs": 181,
+        "otherForegroundModelRequestOverlapped": false
+      }
+    ],
+    "durability": "Neither attempt recorded observer-completed, a prepared checkpoint, or a native publication. The app job was retryable under the original operation identity.",
+    "limit": "The historical PostgreSQL timeout lines have backend process identifiers but no job, database, or statement binding. They establish timing, while the exact SQL behind the historical failures remains unconfirmed. Only the first timeout overlapped a PostgreSQL checkpoint."
+  },
+  "syntheticFault": {
+    "operation": "First fenced same-holder native resource renewal only",
+    "databaseTransactionTimeoutMs": 5000,
+    "injectedDatabaseWaitMs": 5200,
+    "syntheticSdkFinishDelayMs": 13000,
+    "baselineLeaseMs": 4000,
+    "candidateLeaseMs": 18000,
+    "basis": "The installed native adapter renews every third of its lease. An 18000ms lease allows about 12000ms between the first renewal and expiry, covering one 5000ms bounded transaction and one 6000ms pool checkout. A failed renewal repeats the same holder and generation once. PostgreSQL requires a current fence to renew.",
+    "baseline": {
+      "postgresFault": "transaction timeout",
+      "appState": "retryable",
+      "nativeState": "running",
+      "nativeCheckpoint": false,
+      "nativeResult": false,
+      "nativeObserveModelCalls": 1,
+      "sdkFinishesAtSettlement": 0,
+      "sdkFinishesEventually": 1,
+      "sdkFinishElapsedMs": 13013,
+      "nativeJournal": ["observe-started", "observer-started"],
+      "backgroundRoomPublications": 0,
+      "duplicateScheduledDeliveryHandled": 0,
+      "limit": "The baseline claim watcher ended local delivery first. The deterministic SDK transform later recorded the already-buffered output, and a fresh database read still found no checkpoint. In the historical case the SDK completed before the reported error on each attempt."
+    },
+    "candidate": {
+      "postgresFault": "transaction timeout",
+      "sameFenceRenewalRecoveredAfterMs": 196,
+      "appState": "completed",
+      "attempts": 1,
+      "nativeState": "completed",
+      "nativeCheckpoint": true,
+      "nativeResult": true,
+      "nativeObserveModelCalls": 1,
+      "sdkFinishes": 1,
+      "sdkFinishElapsedMs": 13017,
+      "nativeJournal": ["observe-started", "observer-started", "observer-completed", "prepared", "published"],
+      "backgroundRoomPublications": 1,
+      "duplicateScheduledDeliveryHandled": 0,
+      "duplicateModelCalls": 0
+    },
+    "limit": "One bounded synthetic renewal fault, followed by a healthy connection. Native publication remains fenced through longer outages and uses normal durable redelivery or checkpoint reconciliation. Hosted latency and cost remain unqualified."
+  }
+}

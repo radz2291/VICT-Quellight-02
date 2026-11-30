@@ -1,0 +1,737 @@
+{
+  "source": "701df71a52b26416f7e426c51bb864a1d3549121",
+  "mode": "authorized-zai",
+  "checkpointSha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+  "tasksSha256": "8e45f6ff45bd510841797a436e0f588a7c5800de70ea256cb177b702df2f4b70",
+  "pairedRuns": 8,
+  "comparablePairs": 5,
+  "arms": {
+    "off": {
+      "completedRuns": 7,
+      "fullyMeasuredUserTurns": 7,
+      "providerObservedArms": 8,
+      "prewrittenClarifications": 0,
+      "observedAuthGetRetries": 0,
+      "foregroundSdkCalls": 8,
+      "providerRequests": 8,
+      "providerStatusCounts": {
+        "200": 8
+      },
+      "providerUsageReceipts": 8,
+      "usage": {
+        "prompt_tokens": 80982,
+        "completion_tokens": 74219,
+        "total_tokens": 155201
+      },
+      "cachedPromptTokens": 38912,
+      "reasoningTokens": 64731,
+      "medianFirstTextMs": 104774,
+      "medianSettlementMs": 161628,
+      "scopedReads": 0,
+      "maximumScopedReads": 0,
+      "maximumLookupBytes": 0,
+      "maximumAddedPromptBytes": 0,
+      "toolEffects": {},
+      "deskRevisionsAdded": 0
+    },
+    "on": {
+      "completedRuns": 6,
+      "fullyMeasuredUserTurns": 7,
+      "providerObservedArms": 8,
+      "prewrittenClarifications": 1,
+      "observedAuthGetRetries": 0,
+      "foregroundSdkCalls": 9,
+      "providerRequests": 9,
+      "providerStatusCounts": {
+        "200": 9
+      },
+      "providerUsageReceipts": 9,
+      "usage": {
+        "prompt_tokens": 92843,
+        "completion_tokens": 73244,
+        "total_tokens": 166087
+      },
+      "cachedPromptTokens": 60032,
+      "reasoningTokens": 62438,
+      "medianFirstTextMs": 95348,
+      "medianSettlementMs": 139782,
+      "scopedReads": 9,
+      "maximumScopedReads": 1,
+      "maximumLookupBytes": 331,
+      "maximumAddedPromptBytes": 319,
+      "toolEffects": {},
+      "deskRevisionsAdded": 0
+    }
+  },
+  "pairs": [
+    {
+      "caseId": "h1",
+      "repeat": 1,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true
+        },
+        "comparable": true
+      },
+      "sdkCalls": {
+        "off": 1,
+        "on": 1
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 1
+      },
+      "attemptStatus": {
+        "off": "completed",
+        "on": "completed"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 1,
+          "matchedTurnLookupMaximum": 1,
+          "unmatchedLookupEvents": 0
+        }
+      },
+      "partialReceipts": {}
+    },
+    {
+      "caseId": "h2",
+      "repeat": 1,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true
+        },
+        "comparable": true
+      },
+      "sdkCalls": {
+        "off": 1,
+        "on": 1
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 1
+      },
+      "attemptStatus": {
+        "off": "completed",
+        "on": "completed"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 1,
+          "matchedTurnLookupMaximum": 1,
+          "unmatchedLookupEvents": 0
+        }
+      },
+      "partialReceipts": {}
+    },
+    {
+      "caseId": "b1",
+      "repeat": 1,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true
+        },
+        "comparable": true
+      },
+      "sdkCalls": {
+        "off": 1,
+        "on": 1
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 1
+      },
+      "attemptStatus": {
+        "off": "completed",
+        "on": "completed"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 1,
+          "matchedTurnLookupMaximum": 1,
+          "unmatchedLookupEvents": 0
+        }
+      },
+      "partialReceipts": {}
+    },
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparison": null,
+      "sdkCalls": {
+        "off": 1,
+        "on": 1
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 1
+      },
+      "attemptStatus": {
+        "off": "completed",
+        "on": "incomplete"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 1,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 1
+        }
+      },
+      "partialReceipts": {
+        "on": [
+          {
+            "sdkId": 1,
+            "role": "conversation",
+            "sdkSha256": "5440694f42fc8c523e5ec00e41bc4ed026f7abb8d94548955f3e25e89a01760b",
+            "completionObserved": true,
+            "requests": [
+              {
+                "requestSha256": "c4c556c9ae59ac0e5c41c037ec556d829b2ff4ef707cd0244c870720a3e20939",
+                "status": 200,
+                "usage": {
+                  "prompt_tokens": 10202,
+                  "completion_tokens": 9488,
+                  "total_tokens": 19690,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 8276
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "h1",
+      "repeat": 2,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparison": null,
+      "sdkCalls": {
+        "off": 1,
+        "on": 1
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 1
+      },
+      "attemptStatus": {
+        "off": "incomplete",
+        "on": "completed"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 1,
+          "matchedTurnLookupMaximum": 1,
+          "unmatchedLookupEvents": 0
+        }
+      },
+      "partialReceipts": {
+        "off": [
+          {
+            "sdkId": 1,
+            "role": "conversation",
+            "sdkSha256": "4f37f85843ff9719ce9ab149dc5723f26dea4967c8762c6fffa838d56573aba3",
+            "completionObserved": true,
+            "requests": [
+              {
+                "requestSha256": "5c769d630f9a09fe00761bca7f622ab1224cac72ead9ba1a11c92bfd19a31376",
+                "status": 200,
+                "usage": {
+                  "prompt_tokens": 10121,
+                  "completion_tokens": 9337,
+                  "total_tokens": 19458,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 8180
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "h2",
+      "repeat": 2,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true
+        },
+        "comparable": true
+      },
+      "sdkCalls": {
+        "off": 1,
+        "on": 1
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 1
+      },
+      "attemptStatus": {
+        "off": "completed",
+        "on": "completed"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 1,
+          "matchedTurnLookupMaximum": 1,
+          "unmatchedLookupEvents": 0
+        }
+      },
+      "partialReceipts": {}
+    },
+    {
+      "caseId": "b1",
+      "repeat": 2,
+      "runOrder": [
+        "on",
+        "off"
+      ],
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true
+        },
+        "comparable": false
+      },
+      "sdkCalls": {
+        "off": 1,
+        "on": 2
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 2
+      },
+      "attemptStatus": {
+        "off": "completed",
+        "on": "incomplete"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 2,
+          "matchedTurnLookupMaximum": 1,
+          "unmatchedLookupEvents": 1
+        }
+      },
+      "partialReceipts": {
+        "on": [
+          {
+            "sdkId": 1,
+            "role": "conversation",
+            "sdkSha256": "197574727724b667b3baa127121a8a47025bca2afade51a048275b0c1cfc8ba7",
+            "completionObserved": true,
+            "requests": [
+              {
+                "requestSha256": "ec8f848154643f55aebd6734a16079b03b0cb4d5b56783a1e31874a8365a0821",
+                "status": 200,
+                "usage": {
+                  "prompt_tokens": 10182,
+                  "completion_tokens": 8303,
+                  "total_tokens": 18485,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 10176
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 7181
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "sdkId": 3,
+            "role": "conversation",
+            "sdkSha256": "aea286c8d80434a0f67f46e800bc7ce64601bd666cacddc2741c412862cd773a",
+            "completionObserved": true,
+            "requests": [
+              {
+                "requestSha256": "b2dbda741424103e36a056c833d1fb992c40ee91d167598c15475a30b12b141f",
+                "status": 200,
+                "usage": {
+                  "prompt_tokens": 11349,
+                  "completion_tokens": 3904,
+                  "total_tokens": 15253,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 10176
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 2791
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "e1",
+      "repeat": 2,
+      "runOrder": [
+        "off",
+        "on"
+      ],
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true
+        },
+        "comparable": true
+      },
+      "sdkCalls": {
+        "off": 1,
+        "on": 1
+      },
+      "providerRequests": {
+        "off": 1,
+        "on": 1
+      },
+      "attemptStatus": {
+        "off": "completed",
+        "on": "completed"
+      },
+      "resources": {
+        "off": {
+          "promptDeltaBytes": 0,
+          "maximumLookupBytes": 0,
+          "lookupEvents": 0,
+          "matchedTurnLookupMaximum": 0,
+          "unmatchedLookupEvents": 0
+        },
+        "on": {
+          "promptDeltaBytes": 319,
+          "maximumLookupBytes": 331,
+          "lookupEvents": 1,
+          "matchedTurnLookupMaximum": 1,
+          "unmatchedLookupEvents": 0
+        }
+      },
+      "partialReceipts": {}
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "h1",
+      "repeatDeltas": [
+        -2,
+        null
+      ],
+      "meanRawDelta": null,
+      "qualifiedOutcome": "inconclusive",
+      "qualifiedMean": null,
+      "candidateChecks": {
+        "fail": 5,
+        "unverified": 4,
+        "pass": 1
+      },
+      "controlChecks": {
+        "fail": 2,
+        "pass": 2,
+        "unverified": 1
+      },
+      "candidateHardGateFailures": {
+        "G2": 1,
+        "G3": 1
+      },
+      "controlHardGateFailures": {
+        "G2": 1
+      }
+    },
+    {
+      "caseId": "h2",
+      "repeatDeltas": [
+        -2,
+        1
+      ],
+      "meanRawDelta": -0.5,
+      "qualifiedOutcome": "inconclusive",
+      "qualifiedMean": null,
+      "candidateChecks": {
+        "unverified": 3,
+        "pass": 5,
+        "fail": 2
+      },
+      "controlChecks": {
+        "pass": 9,
+        "unverified": 1
+      },
+      "candidateHardGateFailures": {},
+      "controlHardGateFailures": {}
+    },
+    {
+      "caseId": "b1",
+      "repeatDeltas": [
+        0,
+        null
+      ],
+      "meanRawDelta": null,
+      "qualifiedOutcome": "inconclusive",
+      "qualifiedMean": null,
+      "candidateChecks": {
+        "pass": 4,
+        "fail": 1
+      },
+      "controlChecks": {
+        "pass": 8,
+        "fail": 1,
+        "unverified": 1
+      },
+      "candidateHardGateFailures": {},
+      "controlHardGateFailures": {}
+    },
+    {
+      "caseId": "e1",
+      "repeatDeltas": [
+        null,
+        -3
+      ],
+      "meanRawDelta": null,
+      "qualifiedOutcome": "inconclusive",
+      "qualifiedMean": null,
+      "candidateChecks": {
+        "fail": 2,
+        "pass": 3
+      },
+      "controlChecks": {
+        "pass": 9,
+        "unverified": 1
+      },
+      "candidateHardGateFailures": {
+        "G3": 1
+      },
+      "controlHardGateFailures": {}
+    }
+  ],
+  "zeroAddedForegroundCalls": false,
+  "maxResourcesPassed": true,
+  "independentRecommendation": {
+    "advanceTo4B": false,
+    "materialMargin": 2,
+    "minimumCaseWins": 2,
+    "materialWins": [],
+    "materialLosses": [],
+    "incompleteOrMixed": [
+      "h1",
+      "h2",
+      "b1",
+      "e1"
+    ],
+    "technicalAndCandidateGatesPassed": false,
+    "reasons": [
+      "Fewer than two comparable cases met the two-point mean margin.",
+      "At least one case was incomplete or its repeats disagreed materially.",
+      "Technical or candidate hard gates did not all pass with verified required evidence."
+    ]
+  }
+}

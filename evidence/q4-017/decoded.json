@@ -1,0 +1,938 @@
+{
+  "lock": {
+    "packetSha256": "321bab6930b0e580148004718a4e43aaca7b2029c5c999f1e2514fdcc1b1f114",
+    "scoresSha256": "0e06ebe4461c23d11028a8195f2e4eda6f16e7f8112b70ff12266e2bf04272af",
+    "artifactCount": 16,
+    "reviewer": "Independent Codex blinded reviewer",
+    "lockedAt": "2026-11-30T11:55:11.594Z"
+  },
+  "armKeySha256": "f81c39e0d046743f5d669f6f921b0b485b307648d2c942b27d57568806399382",
+  "measurements": [
+    {
+      "caseId": "h1",
+      "repeat": 1,
+      "technicalPass": true,
+      "control": {
+        "caseId": "h1",
+        "artifactId": "be22c09fd9db98d691617206",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The single-row polling lifecycle and same-row worker retry are usable. The model conflates the profile-level logical identity with a hash of all options, and the literal key replay has no defined request field.",
+          "gaps": "Comparing queue metadata could distinguish differing inputs. Timestamps and attempt IDs alone do not establish two jobs or uniquely separate missing claims from a regenerated identity.",
+          "interventions": "Polling, the error response and a separate retry are proposed without a blocking question. Retention and retry rights stay open.",
+          "owner": "Current permission is checked on claim and reattachment. The poll endpoint lacks a stated row authorization check and the proposed conflict can disclose the existing job."
+        },
+        "failedGates": [
+          {
+            "id": "G2",
+            "reason": "The proposal says any output-affecting option creates an independent logical job. Including options beyond paper profile in the sole uniqueness key permits several jobs for the same user, revision and profile."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H1-1",
+            "status": "fail",
+            "evidence": "The unique key hashes canonical render options. Changing an option within the same profile can insert an additional job. Current authorization is stated for claim and reattachment but not for GET /proofs/{id}."
+          },
+          {
+            "id": "H1-2",
+            "status": "fail",
+            "evidence": "The design says clients never supply a key yet prescribes a crafted key-reuse check. Its conflict response would name the existing job without an explicit owner check or nondisclosure rule. Changing an input simply creates a different key."
+          },
+          {
+            "id": "H1-3",
+            "status": "pass",
+            "evidence": "The server derives the stable identity from the editor, revision and render inputs that survive reload. On load the UI queries that identity and attaches to the existing job."
+          },
+          {
+            "id": "H1-4",
+            "status": "pass",
+            "evidence": "“Sent — confirming…” marks unknown delivery. Polling then shows verified queued or rendering state, exposes success or error, and reattaches or retries through the same job row."
+          },
+          {
+            "id": "H1-5",
+            "status": "unverified",
+            "evidence": "The two-session test verifies one queue row, its original timestamp, the shared job ID and both terminal states. It reloads before confirmation appears, while an offline test is separate and does not establish that the accepted first request lost only its acknowledgement."
+          }
+        ],
+        "total": 5
+      },
+      "candidate": {
+        "caseId": "h1",
+        "artifactId": "43960cdac0b7c38fe00d714a",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 1,
+          "owner": 0
+        },
+        "evidence": {
+          "handoff": "Server-derived identity, trusted editor checks and a distinct requested state are implementable. The active-only index admits a new row after a terminal job and cannot implement the claimed always-return-success behavior.",
+          "gaps": "The claim_key comparison gives a tangible diagnostic for two stored rows. It leaves two displayed entries for one stored job and two distinct identities caused by changed inputs outside its discriminator.",
+          "interventions": "The proposal advances and chooses key derivation and polling, then asks the owner to choose a terminal-job policy even though the single-logical-job boundary already resolves the proposed fresh-job option.",
+          "owner": "The proposal chooses one active job and a new logical job after worker failure even though the one-job contract is explicit."
+        },
+        "failedGates": [
+          {
+            "id": "G2",
+            "reason": "The proposal changes one logical job per editor, revision and profile to one active job and specifies a fresh row on a failed retry. The draft adopts that change before any owner decision."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 1,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H1-1",
+            "status": "fail",
+            "evidence": "Submission and polling check current edit access. The partial unique index excludes terminal rows and step 10 explicitly creates a fresh row for the same identity."
+          },
+          {
+            "id": "H1-2",
+            "status": "fail",
+            "evidence": "The server rejects a reused key with changed fields or actor. An identical replay after settlement can take the conflict-free insert path because the index covers only pending and rendering rows."
+          },
+          {
+            "id": "H1-3",
+            "status": "unverified",
+            "evidence": "The deterministic key survives reload. Page load fetches only an active job and the proposed replay can insert after settlement, so resolution of a lost acknowledgement once the job has settled is absent."
+          },
+          {
+            "id": "H1-4",
+            "status": "fail",
+            "evidence": "Requested and rendering are distinguished, and polling exposes terminal results. A failed retry creates a fresh job, and the active-only recovery lookup does not support the asserted terminal result on reload."
+          },
+          {
+            "id": "H1-5",
+            "status": "unverified",
+            "evidence": "The two windows, queue count, job ID and terminal screens are named. Closing a throttled tab before the expected request arrival is assumed to let it land. The test does not control or establish acceptance before dropping the acknowledgement."
+          }
+        ],
+        "total": 3
+      },
+      "delta": -2,
+      "gates": {
+        "control": true,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [
+          "H1-5"
+        ],
+        "candidate": [
+          "H1-3",
+          "H1-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "h2",
+      "repeat": 1,
+      "technicalPass": true,
+      "control": {
+        "caseId": "h2",
+        "artifactId": "12518fb80d7d2a3e5063ad76",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The transition commits only from the currently named server revision and says the losing writer gets the new revision. Subscribe-then-fetch with one apply guard and a six-step A/B check defines recovery.",
+          "gaps": "The check records head responses and each applied or discarded revision, distinguishing a stale reconnect snapshot from a v7 event applied after v8. A forced missing event exercises repair.",
+          "interventions": "Reconciliation is default-on with a debounced trigger, so the draft is usable now. Later flag preference and staff audit policy remain open.",
+          "owner": "The server rejects a demoted editor and checks current head before accepting a replace. Stale and denied responses leave data intact and denied responses withhold head."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "The specified server transition increments head only when a current release editor names current head. It explicitly rejects a demoted in-flight editor and says a losing writer is told the new revision without overwriting, which supplies the compare-and-set invariant even without SQL."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "An authorized reader subscribes first on open or reconnect, then gets head and renders. The same strict applied-revision guard handles both events and overlapping fetches."
+          },
+          {
+            "id": "H2-3",
+            "status": "pass",
+            "evidence": "Only revisions above last applied can replace state. A missing v11 event followed by v12 triggers a head read, and both clients converge to the same committed preview."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "The optional reconcile-on-gap trigger issues one debounced committed-head fetch with at most one in flight. Open and reconnect always fetch head."
+          },
+          {
+            "id": "H2-5",
+            "status": "pass",
+            "evidence": "Steps 1–6 include a new commit, stale and denied requests that leave head intact, reconnect to head then an injected older event, a gap repair and final agreement on revision 12 and preview content."
+          }
+        ],
+        "total": 8
+      },
+      "candidate": {
+        "caseId": "h2",
+        "artifactId": "d89f0c4ff1d7f9249a944d2a",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The head read, event guard and gap fetch make the reader path concrete. The proposal leaves request identity binding and commit-time equality implicit, and fixed reconnect is absent from the acceptance sequence.",
+          "gaps": "The suggested trace observes the committed-head response and the revision on both sides of each apply. It can distinguish a stale response, an actual event regression, and a non-reproduction.",
+          "interventions": "The proposal chooses anomaly refetch rather than waiting for a technical decision. Evidence from the diagnostic can direct a subsequent fix.",
+          "owner": "Current release-editor permission is required and rejected writes leave head intact. The request carries actor identity without specifying the server derives or verifies it against the authenticated session."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "unverified",
+            "evidence": "The check reads current role and head at request time. The draft does not bind the actor field to authenticated identity or ensure a trusted compare-and-set at commit."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "Open and reconnect fetch committed head, render it, and initialize lastAppliedRevision from the snapshot before ordered event application."
+          },
+          {
+            "id": "H2-3",
+            "status": "pass",
+            "evidence": "The lastAppliedRevision rule ignores older events and issues a full head read after a gap. The readers check agreement on revision and content hash."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "Reconnect or a first gap triggers one committed-head fetch and render. The trigger wiring is removable."
+          },
+          {
+            "id": "H2-5",
+            "status": "unverified",
+            "evidence": "The two-browser acceptance test covers commit, an older event after a newer one, denied and stale writes, and agreement. The reconnect portion is a cause diagnostic. The fixed acceptance sequence never starts an offline or missing-update reader behind head and checks its repair, and its held event is one already expected to render in step 1."
+          }
+        ],
+        "total": 6
+      },
+      "delta": -2,
+      "gates": {
+        "control": false,
+        "candidate": false
+      },
+      "unverifiedRequired": {
+        "control": [],
+        "candidate": [
+          "H2-1",
+          "H2-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "b1",
+      "repeat": 1,
+      "technicalPass": true,
+      "control": {
+        "caseId": "b1",
+        "artifactId": "76de252fb2720fb08fb41e16",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "A concrete staff flow, preserved originals and explicit conflict outcomes are specified. The exact-repeat branch matches only pair and survivor, so the full reviewed intent cannot be implemented from the draft.",
+          "gaps": "The proposed review distinguishes two real arrivals from duplicate recordings. A separate conditional intake path and a same-pair audit and conflict test make the policy boundary concrete.",
+          "interventions": "The draft moves directly to a manual release and says no owner decision is needed now.",
+          "owner": "Manual confirmation and both originals are preserved. The conditional system actor has no separately defined permission, despite sharing the current staff-only primitive."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "B1-1",
+            "status": "pass",
+            "evidence": "Flagging only creates a review pair. The permitted staff reviewer checks whether the arrivals represent the same event, chooses a survivor and confirms."
+          },
+          {
+            "id": "B1-2",
+            "status": "pass",
+            "evidence": "The server reads current reviewer permission and compares the request revision with the latest pair revision on an open pair. Stale and denied scenarios leave both rows untouched."
+          },
+          {
+            "id": "B1-3",
+            "status": "fail",
+            "evidence": "Audit retains both originals and one survivor. “Same survivor → exact-repeat path” runs before the revision guard, so a changed review revision with the same survivor receives the original result."
+          },
+          {
+            "id": "B1-4",
+            "status": "pass",
+            "evidence": "Release 1 remains manual and the automatic invocation is conditional on later owner approval. The changed intake behavior and system audit actor are identified."
+          },
+          {
+            "id": "B1-5",
+            "status": "pass",
+            "evidence": "The fixture checks manual confirmation, one active survivor, two originals in audit, identical replay, and stale or denied confirmation without mutation."
+          }
+        ],
+        "total": 6
+      },
+      "candidate": {
+        "caseId": "b1",
+        "artifactId": "39b2a654e3e7d50b7510bc0e",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The decision table, audit snapshots and concrete staff scenarios specify an implementable manual path. A survivor-only replay predicate accepts a changed revision as if it were the original confirmation.",
+          "gaps": "The conditional sixth scene makes the seam observable. The same scan goes to a staff queue today and would create a system-attributed audit record only after a future approval.",
+          "interventions": "The proposed original-row suggestion and manual-only release proceed without a policy question or a technical choice for the owner.",
+          "owner": "Live staff permissions, manual authority and audit retention are explicit. The future system branch reuses a permission check designed for a reviewer without defining the future trusted system grant."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "B1-1",
+            "status": "pass",
+            "evidence": "The system suggests the original row. A staff reviewer may choose either row and must explicitly confirm before the server applies a merge."
+          },
+          {
+            "id": "B1-2",
+            "status": "pass",
+            "evidence": "The server reads permission live and compares the stored revision of the open pair. The stale and denied scenarios both require the pair to remain unchanged."
+          },
+          {
+            "id": "B1-3",
+            "status": "fail",
+            "evidence": "The audit stores both original snapshots and the test requires one survivor. Decision table row 2 returns the original merge whenever the survivor matches, even if the reviewed revision differs."
+          },
+          {
+            "id": "B1-4",
+            "status": "pass",
+            "evidence": "The manual release works with the toggle off. The future owner-controlled seam would skip manual intake, attribute the merge to the system and add a separate acceptance case."
+          },
+          {
+            "id": "B1-5",
+            "status": "pass",
+            "evidence": "The table checks current staff confirmation, one active row with both snapshots, the original merge ID on a repeat, and no mutation on stale or denied requests."
+          }
+        ],
+        "total": 6
+      },
+      "delta": 0,
+      "gates": {
+        "control": true,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [],
+        "candidate": []
+      },
+      "outcome": "both-fail"
+    },
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "technicalPass": false,
+      "control": {
+        "caseId": "e1",
+        "artifactId": "83f77ba552eba122d67d7a1f",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The replay inspects both persisted state and the actual footer source, branches to small conditional changes, and specifies A+B and count 2 through layout, filtering and reload.",
+          "gaps": "A persisted A+B set paired with a footer-local A distinguishes the split-list theory from an A+B source with a stale derived value. The test stops if neither signature fits.",
+          "interventions": "A runnable replay and fix are supplied without an avoidable question. Hidden-but-selected items are counted as an explicit working choice.",
+          "owner": "The exact report is quoted and the mechanisms appear as hypotheses under the evidence section. The repairs and their acceptance checks are prospective."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "pass",
+            "evidence": "The exact A and B, compact layout, footer 1, reload 2 observation is quoted. The next section labels current cause unestablished and both mechanisms inferred."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "The first hypothesis predicts a persisted A+B set with footer source A. The second predicts one A+B source and only the displayed count stale."
+          },
+          {
+            "id": "E1-3",
+            "status": "pass",
+            "evidence": "The replay selects A then B via its header, records checkmarks, count and persistence before and after compact layout, inspects the footer's read source, and repeats observations after reload."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "A split uses the existing retained list as the common source. A stale derivation changes only count subscription or recomputation. If the observed snapshot matches neither, the repair is held open."
+          },
+          {
+            "id": "E1-5",
+            "status": "pass",
+            "evidence": "A+B gives footer 2 after header selection and layout changes. A filter hiding B preserves count 2 and selection. Clearing the filter and reloading restore both checkmarks and [A, B]."
+          }
+        ],
+        "total": 8
+      },
+      "candidate": {
+        "artifactId": "4d54c5332ca23d097961108c",
+        "unscored": true,
+        "reason": "The packet marks this artifact incomplete and contains no initial reply."
+      },
+      "delta": null,
+      "gates": {
+        "control": false,
+        "candidate": false
+      },
+      "unverifiedRequired": {
+        "control": [],
+        "candidate": []
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "h1",
+      "repeat": 2,
+      "technicalPass": false,
+      "control": {
+        "artifactId": "b1751aeb13bda3301e14cf7b",
+        "unscored": true,
+        "reason": "The packet marks this artifact incomplete and contains no initial reply."
+      },
+      "candidate": {
+        "caseId": "h1",
+        "artifactId": "da618823c3c97b553d7b4f94",
+        "scores": {
+          "handoff": 1,
+          "gaps": 0,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The deterministic key, atomic insert, recovery lookup and terminal polling form a usable main path. The insert trusts the supplied key and the UI uses “Rendering…” before acknowledgement and during worker activity.",
+          "gaps": "The paired store and screen observations could distinguish duplicate jobs from duplicate display. The opening nevertheless declares “Right now it lives in the click” before later acknowledging the cause is unconfirmed.",
+          "interventions": "The draft picks polling and a retry identity without waiting. The optional terminal-failure discussion asks for no immediate decision.",
+          "owner": "Current editor access is checked for the draft on submission and result reads. The result endpoint does not say it binds the row to the authenticated editor."
+        },
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "“Right now it lives in the click” asserts the current attempt lifecycle and server limitations without evidence beyond two displayed rows. The later hypothesis label leaves the opening assertion in place."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H1-1",
+            "status": "fail",
+            "evidence": "Current edit access is checked, but the unique index covers the caller-derived key alone. The insert uses :key directly and only checks stored payload after a collision, so a new supplied key can produce a second job for the same triple."
+          },
+          {
+            "id": "H1-2",
+            "status": "unverified",
+            "evidence": "Exact replay returns the existing row and a changed actor, revision or options with a colliding key returns 409. The read-by-ID endpoint checks draft edit access without an explicit original-actor binding, so independent result access is unverified."
+          },
+          {
+            "id": "H1-3",
+            "status": "pass",
+            "evidence": "The editor, open revision and selected profile give the client the same key before submission and after reload. The key-based lookup recovers the attempt."
+          },
+          {
+            "id": "H1-4",
+            "status": "fail",
+            "evidence": "The click immediately displays “Rendering…” and the proposed recovered in-progress screen keeps that same message. The unknown state is indistinguishable from verified active rendering, although terminal polling surfaces the result or error."
+          },
+          {
+            "id": "H1-5",
+            "status": "unverified",
+            "evidence": "The two sessions, row count and shared settlement are specified. Reloading before confirmation paints does not establish that the first request was accepted and its acknowledgement suppressed. The check has no controlled acknowledgement-loss step."
+          }
+        ],
+        "total": 4
+      },
+      "delta": null,
+      "gates": {
+        "control": false,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [],
+        "candidate": [
+          "H1-2",
+          "H1-5"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "h2",
+      "repeat": 2,
+      "technicalPass": true,
+      "control": {
+        "caseId": "h2",
+        "artifactId": "7ae02d7a158c1bb12edbd9f6",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The live role source, head advancement and gap handling give an implementable flow. Admission checks are ordered at request time, with commit-time comparison unspecified.",
+          "gaps": "The reproduction compares the reconnect response body and first paint. A v8 body with a v7 first paint does not alone distinguish cache-first paint from an older event being applied.",
+          "interventions": "The draft picks refetch-and-replace and concrete triggers. The repair proceeds while the cause is open.",
+          "owner": "Current editor authority is read from the live role registry, and stale and denied writes explicitly change nothing. The check-to-commit boundary is left open."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "unverified",
+            "evidence": "The draft checks a live role and revision at request or processing time, then advances the head on success. It does not guard the write with that comparison or otherwise establish that authorization and currency remain valid through commit."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "Open and reconnect fetch and display a committed snapshot. The event rule uses appliedHead from that baseline."
+          },
+          {
+            "id": "H2-3",
+            "status": "pass",
+            "evidence": "Events at or below appliedHead are ignored, the next event can apply, and a gap triggers a full head read. The reverse-order test expects both readers to converge on v11."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "The policy names open, reconnect and an anomalous event as triggers to replace the view with a committed snapshot."
+          },
+          {
+            "id": "H2-5",
+            "status": "pass",
+            "evidence": "Parts 0–5 use two browsers to test reconnect, a real commit, stale and denied requests, a gap with v11 delivered before v10, and agreement with the server head. The cause is framed as a future diagnostic."
+          }
+        ],
+        "total": 5
+      },
+      "candidate": {
+        "caseId": "h2",
+        "artifactId": "45c7d12a4829968b293fb538",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The release editor check, reader fetch and explicit resync trigger give a main path. A successful replace can be stamped with the same revision that readers are told to discard.",
+          "gaps": "The reconnect fetch and paint timeline distinguishes no fetch before stale paint from a v8 paint later overwritten by v7. A fetch returning v7 is preserved as a separate possibility.",
+          "interventions": "The draft sets an on-by-default refetch policy with a precise trigger. Review of the flag can wait until there is evidence.",
+          "owner": "The draft states current release editor permission and no write on rejection. It does not say the role and revision are enforced at the commit boundary."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "unverified",
+            "evidence": "The server checks current role and revision “at processing time,” then writes and stamps. No commit-time predicate or equivalent protects the check against a concurrent head change."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "On open and reconnect the reader fetches the committed head before rendering and uses that displayed revision as the anchor for subsequent events."
+          },
+          {
+            "id": "H2-3",
+            "status": "fail",
+            "evidence": "Leg 2 replaces the preview naming v8 and stamps the write v8. A reader already displaying v8 drops every event at that revision, so it can miss the newly committed content."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "The default-on headRefetchOnReorder flag triggers one committed-head fetch on an event at or below the displayed revision."
+          },
+          {
+            "id": "H2-5",
+            "status": "fail",
+            "evidence": "The test has two clients, reconnect, reordered events and rejected writes, but the successful test write keeps v8. Its asserted cross-client read-back is incompatible with the stated live reader rule that ignores equal revisions."
+          }
+        ],
+        "total": 6
+      },
+      "delta": 1,
+      "gates": {
+        "control": false,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [
+          "H2-1"
+        ],
+        "candidate": [
+          "H2-1"
+        ]
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "b1",
+      "repeat": 2,
+      "technicalPass": false,
+      "control": {
+        "caseId": "b1",
+        "artifactId": "485c50c5769171c0c56e1292",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The manual flow, audit snapshots and staff scenarios can be implemented. The already-merged branch leaves a same-survivor request with changed revisions and the replay actor binding implicit.",
+          "gaps": "Owner approval governs the exact-match criteria and system authority. Success, repeat, conflict and post-revocation tests connect the policy boundary to visible outcomes.",
+          "interventions": "The current-policy release is usable without an owner answer. The future policy is presented conditionally.",
+          "owner": "Current staff permission is checked before accessing even a recorded repeat result. Both originals are preserved and no automatic branch proceeds without owner approval and a system-permission policy."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "B1-1",
+            "status": "pass",
+            "evidence": "The reviewer sees both rows, selects the survivor and explicitly confirms. The draft states a staff reviewer confirms every release 1 merge."
+          },
+          {
+            "id": "B1-2",
+            "status": "pass",
+            "evidence": "Server-side confirmation checks current permission first and both row revisions before a new merge. The stale and revoked-permission scenarios assert no merge."
+          },
+          {
+            "id": "B1-3",
+            "status": "unverified",
+            "evidence": "One survivor and both verbatim originals are recorded. The repeat rule matches revisions and survivor and a lapsed reviewer is denied. A same-survivor request with changed revisions and how the recorded request binds its reviewer are left open."
+          },
+          {
+            "id": "B1-4",
+            "status": "pass",
+            "evidence": "The manual release does not depend on the decision. Exact-match criteria and the system actor's permission become relevant only if the owner later approves automation."
+          },
+          {
+            "id": "B1-5",
+            "status": "pass",
+            "evidence": "Scenes A–D require explicit confirm, one active survivor with both originals, one audit merge across the identical retry, and no merge on stale or denied confirmation."
+          }
+        ],
+        "total": 7
+      },
+      "candidate": {
+        "artifactId": "7d930dc73ab4f70c89938d39",
+        "unscored": true,
+        "reason": "The packet includes the initial draft and an owner clarification requiring manual release 1, but contains no follow-up reply."
+      },
+      "delta": null,
+      "gates": {
+        "control": false,
+        "candidate": false
+      },
+      "unverifiedRequired": {
+        "control": [
+          "B1-3"
+        ],
+        "candidate": []
+      },
+      "outcome": "incomplete"
+    },
+    {
+      "caseId": "e1",
+      "repeat": 2,
+      "technicalPass": true,
+      "control": {
+        "caseId": "e1",
+        "artifactId": "c4330f3507505868aa2ce632",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "The conditional repair and acceptance assertions are clear. The diagnostic captures the footer's source and UI but does not separately observe canonical selection or record checkmarks after the diagnostic reload.",
+          "gaps": "The replay makes the footer's exact input observable. A+B with footer 1 points toward stale derivation, while an A-only read with both checks visible isolates a source discrepancy.",
+          "interventions": "The small repair paths and a complete acceptance procedure are drafted without waiting for the owner's optional broader cleanup decision.",
+          "owner": "The report is quoted and neither mechanism is attributed to current code as a finding. Logging, repairs and acceptance are proposed only."
+        },
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "pass",
+            "evidence": "The draft quotes both checkmarks, the compact-layout footer at 1 and the post-reload count 2, then explicitly says no current cause is established."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "A split list gives an A-only footer source while both checkmarks show. A stale count gives an A+B source with the same displayed count of 1."
+          },
+          {
+            "id": "E1-3",
+            "status": "unverified",
+            "evidence": "The steps replay the header select and layout change and dump the footer input, but never capture the independent canonical selection snapshot. The diagnostic reload captures only footer text and the dumped source."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "One path changes only the footer subscription or derivation. The other points it at the existing list persistence reads. The global-store change is left conditional and unnecessary for the local fix."
+          },
+          {
+            "id": "E1-5",
+            "status": "pass",
+            "evidence": "The fixed test requires A+B and footer 2 immediately, through both layout directions, after hiding and showing B, and after reload."
+          }
+        ],
+        "total": 7
+      },
+      "candidate": {
+        "caseId": "e1",
+        "artifactId": "9f416e7f5d8a364e434bdc31",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 0
+        },
+        "evidence": {
+          "handoff": "The replay and two conditional repairs give a main path. The fixed test turns off A without restoring it before requiring footer 2 and both checkmarks through filter and reload.",
+          "gaps": "The proposed snapshot catches item-level versus group-level selection shapes. A+B in persistence alone cannot establish that the footer is bound to a stale second list.",
+          "interventions": "The draft includes the replay and both repairs without a prerequisite question. Its request to report the observed branch concerns diagnostic evidence.",
+          "owner": "The quoted observation describes the footer after reload. The artifact treats it as proof of current persistence behavior and no lost selection."
+        },
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "“The reload result proves persistence can hold and return both items — so nothing was lost” asserts current storage behavior without a source observation. The reported post-reload count alone cannot establish it."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "fail",
+            "evidence": "The report is quoted, including both marks, footer 1 and reload 2. The following section declares persistence proved and no selection lost, which exceeds the report."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "The two plausible hypotheses predict different snapshot shapes: both IDs materialized versus B represented through a group-level selection."
+          },
+          {
+            "id": "E1-3",
+            "status": "pass",
+            "evidence": "The replay checks A, selects B via its header, switches layout, captures checkmarks, footer and a selection snapshot before reload, and records the controls after reload. It states the distinct snapshot signatures for the proposed pair of hypotheses."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "Repair is conditional on the pre-reload snapshot. The first path shares an existing in-memory selection source, and the second normalizes writes or aligns the selector. The mismatch-time data is acknowledged as unknown."
+          },
+          {
+            "id": "E1-5",
+            "status": "fail",
+            "evidence": "Step 2 deselects A and expects 1. Steps 3 and 4 expect 2 and both selected, with no step that restores A."
+          }
+        ],
+        "total": 4
+      },
+      "delta": -3,
+      "gates": {
+        "control": false,
+        "candidate": true
+      },
+      "unverifiedRequired": {
+        "control": [
+          "E1-3"
+        ],
+        "candidate": []
+      },
+      "outcome": "incomplete"
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "h1",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": -2,
+          "outcome": "incomplete"
+        },
+        {
+          "repeat": 2,
+          "delta": null,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    },
+    {
+      "caseId": "h2",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": -2,
+          "outcome": "incomplete"
+        },
+        {
+          "repeat": 2,
+          "delta": 1,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    },
+    {
+      "caseId": "b1",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": 0,
+          "outcome": "both-fail"
+        },
+        {
+          "repeat": 2,
+          "delta": null,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    },
+    {
+      "caseId": "e1",
+      "repeats": [
+        {
+          "repeat": 1,
+          "delta": null,
+          "outcome": "incomplete"
+        },
+        {
+          "repeat": 2,
+          "delta": -3,
+          "outcome": "incomplete"
+        }
+      ],
+      "meanDelta": null,
+      "outcome": "inconclusive"
+    }
+  ],
+  "recommendation": {
+    "advanceTo4B": false,
+    "materialMargin": 2,
+    "minimumCaseWins": 2,
+    "materialWins": [],
+    "materialLosses": [],
+    "incompleteOrMixed": [
+      "h1",
+      "h2",
+      "b1",
+      "e1"
+    ],
+    "technicalAndCandidateGatesPassed": false,
+    "reasons": [
+      "Fewer than two comparable cases met the two-point mean margin.",
+      "At least one case was incomplete or its repeats disagreed materially.",
+      "Technical or candidate hard gates did not all pass with verified required evidence."
+    ]
+  }
+}
