@@ -1,5 +1,9 @@
 # Quellight implementation state
 
+## Current production · Q4-019
+
+On 30 November 2026, the approved eight-file speaking identity went live at [quellight.com](https://quellight.com) on Vercel deployment `dpl_GSNS1KvXvGhamR6XGGdEQmQVFKJF`, source `7f099818773aa07b2ba96e04954b5c497fab92cf`, writer epoch 2. The release starts from the owner-reviewed live UI commit `14b6ccaf6f409eac3e041dc3d9abd0bb9f875344`. Protected Preview desktop/phone parity, actual provider input and production chat with reload passed. The [release receipt](evidence/q4-019/README.md) records the verified artifacts, the approved identity hash and rollback target. Rolladice Work Q4-019 carries the owner review.
+
 ## VHOST-026 performance candidate
 
 The review branch starts from exact VHOST-025 source `579b2199f63eb42bf4a1bfb85574d3131c57a6ca`. New conversations open a device-local composer immediately and reconcile the governed create receipt. Chat navigation stays available during unrelated requests. Automatic Memory cooperatively yields to foreground turns and rechecks its current claim, policy and native authority before publication.
