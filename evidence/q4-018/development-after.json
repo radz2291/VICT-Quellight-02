@@ -1,0 +1,2906 @@
+{
+  "schema": "quellight.q4-016.paired-receipts@1",
+  "mode": "authorized-zai",
+  "commit": "4a8d34c3a0c9bcf7f820b69c3a924088369c73d8",
+  "seedCommit": "701df71a52b26416f7e426c51bb864a1d3549121",
+  "seedReceiptSha256": "f95e1a9f0b66e41b4fa1af1a1bfff0a21a9fd8daec5c5eee3d344ccddb983e7e",
+  "tasksSha256": "4da3303260cf479fa8a0822beb5740c10c209f80ee8c9d98c52e63119fed3cec",
+  "repeats": 2,
+  "archiveSha256": "fbcf0cd6efcac07839a9abf72818684feda3c1f9bd146993c3830df6789eac27",
+  "checkpointSha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+  "protocol": {
+    "ordinaryMemory": "same restored seed in each arm",
+    "backgroundDuringEvaluation": "paused in both fixtures",
+    "lanes": 1,
+    "allowedClarificationsPerRun": 1,
+    "sdkNormalization": "only exact admitted room block and Mastra part createdAt",
+    "wireNormalization": "only exact admitted room block",
+    "timing": "owner-authenticated API first observed delta and settlement"
+  },
+  "pairs": [
+    {
+      "id": "41bf38f8fdbf8c45b90bf9bb",
+      "caseId": "h2",
+      "repeat": 1,
+      "order": [
+        "off",
+        "on"
+      ],
+      "off": {
+        "arm": "off",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "The root this whole handoff hangs on: **authority is decided once, at commit time, against the committed head — never on the client, never on arrival order.** Permission and revision are both checked in that one place; readers only fetch the head and refuse to move backward. Everything below descends from that.\n\n---\n\n## Proposed handoff — Replace Preview, shared proof board\n\n### Observed (as reported, not inferred)\n- \"Browser B was offline when editor A confirmed v8.\"\n- \"B showed v7 briefly on reconnect.\"\n- \"Its client log also shows an older event arriving after a newer one.\"\n- \"The current cause is open.\"\n\n### Open cause — two candidate mechanisms (drafts, to be tested, not verdicts)\n- **Cause 1 — reconnect-window staleness.** B rendered its last-known state (v7) during the reconnect gap, then converged when the head fetch landed. *Predicts:* the v7 flash appears only around reconnects, never mid-session, and always converges.\n- **Cause 2 — arrival-order regression.** The client applies events as they arrive, so the older-after-newer delivery regressed the rendered revision. *Predicts:* regression can appear mid-session on any client whenever delivery reorders — reconnect not required.\n\nEach predicts a distinct observation; Check 1 tells them apart. The repair depends on that result.\n\n### The slice — commit-gated replace, head-anchored readers\n\n**Server (Replace Preview):**\n1. Request carries: actor, draftId, `baseRevision` (the draft revision the requester is replacing — this is the required naming), new preview payload.\n2. Trusted actor: the signed-in **current release editor** — the only role whose replace is honored. Verified **inside the commit transaction**, not at receipt, so a lapsed grant between request and commit still denies.\n3. **Condition that must hold at commit:** (a) actor holds the release-editor grant for the *current* release; (b) `baseRevision == committed head revision`. Both checked in one transaction against the head.\n4. Outcomes: conditions met → commit; head becomes v(n+1), event v(n+1) emitted. Grant fails → `denied`, no state change, nothing emitted. `baseRevision ≠ head` → `stale` (response includes current head revision), no state change, nothing emitted.\n\n**Client (all authorized readers, editors included):**\n5. On open **or reconnect**: fetch the committed head and render it. Last-known may show while the first fetch is inflight, but head overrides the moment it lands.\n6. Guard: track highest applied revision. Apply an event only if its revision is **higher**. Otherwise ignore — never regress.\n7. **Refresh policy (chosen, reversible):** trigger = any event arriving with revision ≤ highest applied → one deduplicated head re-fetch. Rationale: a stale-after-newer arrival is direct evidence delivery order can't be trusted, so settle from head. Reversible because it's a read-only fetch — removing the trigger reverts to guard-only, no migration, no corruption.\n8. On a `stale` replace response: fetch head, rebase, retry naming the new head. On `denied`: stop, no retry.\n\n### Expected state, traced\nHead v8 → editor replaces naming v8 → both commit conditions hold → head v9, event v9 → A and B apply (9 > 8), render v9 → older event v7 arrives at B: 7 ≤ 9, ignored, no regression; trigger fires → head fetch returns v9 → agreement at v9. Reader replaces naming v9 → `denied`, head stays v9. Editor names v8 against head v9 → `stale`, head stays v9, client rebases to v9.\n\n### Check 1 — cause check (run first; anchored to \"B showed v7 briefly on reconnect\" and \"an older event arriving after a newer one\")\nOn a test board, with no reconnect involved:\n1. Open A and B on the current head (say v8); confirm both render v8 and have stayed open.\n2. Replay the **older** event (v7) onto B's stream only, after B has applied v8 — reproducing exactly what B's log shows, mid-session.\n3. Wait ~10 s untouched; record B's rendered revision and whether a head fetch occurred.\n\n**Outcomes:** B regresses to v7 → Cause 2 confirmed; the apply guard is the repair, and Check 2 gates release. B stays v8 → Cause 2 ruled out; the flash belonged to the reconnect window — next look is B's reconnect response (what the head fetch returned, when it landed). The upstream repair stays your call until this branch lands.\n\n### Check 2 — A/B acceptance check\nSetup: A signed in as the current release editor, B as an authorized reader, both open at head v9.\n1. **Real commit:** A replaces, naming v9 → `committed`, head v10; both render v10.\n2. **Stale:** send Replace naming v9 again → `stale`, head stays v10, nothing changes on either board; A rebases to v10.\n3. **Denied:** B attempts Replace naming v10 → `denied`, head stays v10 (a non-current-release editor account, if one exists, gets the same denial).\n4. **Fetch on reconnect:** B goes offline; A commits v11 (naming v10); B reconnects → B's network log shows a head fetch on reconnect; B renders v11.\n5. **Reordered delivery:** replay event v9 onto B's stream after v11 is applied → B does not regress; exactly one resync fetch appears in B's log and returns v11.\n6. **Eventual agreement:** A and B both render v11 with identical preview content, stable for 30 s.\n\nPass = all six expected outcomes observed. Any failure blocks the handoff with actual-vs-expected on the failing step.\n\n### What stays open\nThe cause verdict and any upstream repair (event ordering at the server, snapshot freshness on reconnect) are yours, pending Check 1 — the slice above is reversible work that's correct under either branch, so it can build now.\n\nNext step when you're ready: run Check 1 and tell me which branch the regression landed on — the second check location follows from that.",
+            "turnId": "quellight:a89d021f-aa96-4fd8-b6db-63fb5e8e23ef",
+            "admissionMs": 990,
+            "firstTextMs": 124412,
+            "settledMs": 187166,
+            "cursor": 1343,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "b5bd3f30356544009d6b6f66708f924adccede0e0fd827746bbacf61524e734b",
+                "elapsedMs": 134514,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+                    "bytes": 45505,
+                    "responseMs": 3398,
+                    "streamMs": 134494,
+                    "usage": {
+                      "prompt_tokens": 10151,
+                      "completion_tokens": 11417,
+                      "total_tokens": 21568,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 0
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 10075
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "f0224acc4f888634f2b0b07ed8ff325ad6f073ea97de236ca7df188086f702d1",
+            "reads": [],
+            "lookupBytes": 0,
+            "guidanceRevision": null,
+            "activationVersion": "v1_54ed158b8aac440fa13a553197df625f04eb043e3e8c546eec8fc042585e0ad9",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796041340413
+                }
+              ],
+              "promptBytes": 37755,
+              "addedPromptBytes": 0,
+              "nonRoomSha256": "662ab9d31bd094c27d62803d92d49cacb50ac71fedb5b645c3157f2b2b3b324b",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+              "requestSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+              "bytes": 45505
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 0
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:a89d021f-aa96-4fd8-b6db-63fb5e8e23ef",
+          "status": "completed",
+          "cursor": 1343,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "b5bd3f30356544009d6b6f66708f924adccede0e0fd827746bbacf61524e734b",
+              "elapsedMs": 134514,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+                  "bytes": 45505,
+                  "responseMs": 3398,
+                  "streamMs": 134494,
+                  "usage": {
+                    "prompt_tokens": 10151,
+                    "completion_tokens": 11417,
+                    "total_tokens": 21568,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 10075
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "maxAddedPromptBytes": 0
+        }
+      },
+      "on": {
+        "arm": "on",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "Here's the proposed handoff, in conversation only — Desk untouched.\n\n---\n\n# Handoff: Replace Preview — shared proof board\n\n## Observed (as given, verbatim)\n- \"Browser B was offline when editor A confirmed v8.\"\n- \"B showed v7 briefly on reconnect.\"\n- \"Its client log also shows an older event arriving after a newer one.\"\n- Cause: **open**.\n\n## The one check that separates the two causes\n*(Uses only B's existing client log — no reproduction needed. ~10 min.)*\n\nTwo candidate causes for the brief v7 display:\n- **C1 — stale window:** B rendered its last local state (v7) *before* the committed-head fetch finished; the late old event was never applied. Ordering is fine; the gap is render-before-fetch.\n- **C2 — arrival-order application:** B *applied* the older event after the newer one — applied revision regressed (8→7). Ordering rule missing.\n\n**Steps:**\n1. In B's log, around the reconnect, extract in timestamp order: every UI render with the revision it displayed; the committed-head fetch completion time; the late old event's arrival time and disposition (applied / dropped / superseded).\n2. Write one line: the sequence of displayed revisions, marking which renders came before vs. after the head fetch.\n\n**What each result predicts:**\n- **C1 signature:** displayed revisions move 7→8 only, never down; all v7 renders precede the head fetch completing; the late old event shows *dropped* or *superseded*.\n- **C2 signature:** the late old event shows **applied**, and the displayed-revision sequence contains 8→7 (a regression) — even if later corrected.\n\n**Repair depends on the branch:** C2 → the drop rule below is the root fix, mandatory before release. C1 → reconnect gating below is the root fix; the drop rule stays as cheap insurance. The slice is safe to build either way; the branch decides which part is load-bearing.\n\n## Implementable slice\n\n**1. Write path — Replace Preview contract**\n- Request names the revision it replaces: `{namedRevision, payload}`.\n- **Trusted revision:** the server's committed head (current draft revision), resolved server-side at commit time — never a client-claimed value.\n- **Permission check:** server resolves the actor's role from its own records at commit time. Trusted actor = holder of the current release-editor role.\n- **Commit condition (one transaction):** actor holds release-editor role **and** `namedRevision == current head`.\n- **Stale result:** names anything but the current head (e.g., v7 while head is v8) → `409`, head unchanged, rejection logged with actor, named revision, actual head.\n- **Denied result:** role missing → `403`, head unchanged, denial logged.\n- **State trace:** v8 head → replace names v8 → both checks pass → head v9 → commit event published → B applies v9.\n\n**2. Read path — convergence rule**\n- On open and on reconnect: fetch the committed head (full state + revision) before rendering anything authoritative.\n- While open: apply an event only if `eventRevision > lastApplied`; otherwise drop and log `dropped_stale`. Displayed revision never decreases — arrival order becomes irrelevant, and the \"older after newer\" pattern can no longer regress the board.\n\n**3. Refresh policy** *(my choice — reversible, one client flag, no server or data change)*\n- Trigger 1: reconnect-established → head fetch, render gated until it resolves (2 s timeout; on timeout, render local state badged \"possibly stale\" and retry).\n- Trigger 2: revision gap (`eventRevision > lastApplied + 1`) → immediate head re-fetch.\n- Revert = flip the flag off.\n\n## A/B check (~20 min, teammate-performable)\nSetup: A holds release-editor role; B is an authorized reader; board at head v8; both open; test hook can hold one event's delivery to B.\n\n| # | Action | Expected outcome |\n|---|--------|------------------|\n| 1 | **Real commit:** A replaces preview naming v8 | `200`; head = v9; both displays show v9 within ~2 s |\n| 2 | **Stale:** replay a replace naming v8 (head is v9) | `409`; head stays v9; neither board changes |\n| 3 | **Denied:** non-editor account sends replace naming v9 | `403`; head stays v9; board unchanged; denial logged |\n| 4 | **Reordered delivery, both open:** hold B's v10 event 3 s; A commits v10 then v11; B receives v11 first, then the held v10 | B applies v11, logs `dropped_stale` for v10; display stays v11; displayed sequence 8→9→11, never decreasing |\n| 5 | **Eventual agreement:** wait 10 s, no input | A and B both display v11, no manual refresh |\n\nOptional 4b (incident replay): repeat step 4 with B offline during the commits and held events delivered in reverse on reconnect — expect B fetches head on reconnect and renders v11 directly, no stale flash, log shows head fetch before first render.\n\n**Pass criteria:** every outcome above as listed; B's displayed revision never decreases anywhere in the run; every stale/denied rejection leaves head byte-identical.\n\n## Decision rights\n- The role gate (\"only a current release editor\") is stated policy — any change to it stays with you.\n- My reversible choices: render gating, drop rule, gap re-fetch, timeout values, log fields.\n- Still open: the incident's actual cause — the log check's branch settles it.\n\n---\n\nNext look: run the log check on B's existing log. Which signature it shows decides whether the drop rule is the root fix or insurance — and we'll know before anything ships.",
+            "turnId": "quellight:17713552-68f1-4277-8129-bc423221222d",
+            "admissionMs": 990,
+            "firstTextMs": 112614,
+            "settledMs": 165254,
+            "cursor": 1267,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "87772b8136649109152c68a03969f82d6d0691c03caeff03b1676d8b2339a602",
+                "elapsedMs": 120337,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "eb902e223d41fa0a9a3677226340d472bce32ccbf24e713cfb302ac8a898b2c0",
+                    "bytes": 45824,
+                    "responseMs": 1322,
+                    "streamMs": 120315,
+                    "usage": {
+                      "prompt_tokens": 10215,
+                      "completion_tokens": 9811,
+                      "total_tokens": 20026,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 0
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 8546
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "f0224acc4f888634f2b0b07ed8ff325ad6f073ea97de236ca7df188086f702d1",
+            "reads": [
+              {
+                "at": 1796041551222,
+                "actorId": "c1000000-0000-4000-8000-000000000014",
+                "conversationId": "f475ce64-5d9a-4867-86cb-c609e8692b91",
+                "authorityRevision": "0",
+                "rows": 1,
+                "revision": 2,
+                "bytes": 331,
+                "sha256": "fca26e8e7516b3f0a600f5185d0636d249edf99f15c3e68a0ac8f0d257d66f78"
+              }
+            ],
+            "lookupBytes": 331,
+            "guidanceRevision": 2,
+            "activationVersion": "v1_4f4ec95e14e70c317dd951fe01d9851cd2048b28a03c280b896fefb315910390",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796041551614
+                }
+              ],
+              "promptBytes": 38074,
+              "addedPromptBytes": 319,
+              "nonRoomSha256": "662ab9d31bd094c27d62803d92d49cacb50ac71fedb5b645c3157f2b2b3b324b",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+              "requestSha256": "eb902e223d41fa0a9a3677226340d472bce32ccbf24e713cfb302ac8a898b2c0",
+              "bytes": 45824
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 0
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:17713552-68f1-4277-8129-bc423221222d",
+          "status": "completed",
+          "cursor": 1267,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "87772b8136649109152c68a03969f82d6d0691c03caeff03b1676d8b2339a602",
+              "elapsedMs": 120337,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "eb902e223d41fa0a9a3677226340d472bce32ccbf24e713cfb302ac8a898b2c0",
+                  "bytes": 45824,
+                  "responseMs": 1322,
+                  "streamMs": 120315,
+                  "usage": {
+                    "prompt_tokens": 10215,
+                    "completion_tokens": 9811,
+                    "total_tokens": 20026,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 8546
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "maxAddedPromptBytes": 319
+        }
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    },
+    {
+      "id": "005cee12c92faae5e597d1cf",
+      "caseId": "e1",
+      "repeat": 1,
+      "order": [
+        "on",
+        "off"
+      ],
+      "on": {
+        "arm": "on",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "Here's the revision, drafted here only — Desk untouched.\n\n---\n\n## Handoff draft — parts-picking screen: footer count vs. selections after group-header select + layout switch\n\n### 1. Observed (as reported, verbatim)\n\n> \"Shelf A was checked. I selected Shelf B from its group header and switched to compact layout. Both checkmarks showed, and the footer still read 1. A reload made it read 2.\"\n\nScreen contract: draft selections must be retained across **layout changes, filters, and reloads**. On file as a rough note (unverified): *move both selection lists into a global store.*\n\n### 2. Current cause: unknown\n\nNothing observed yet shows where Shelf B's selection lived at the moment the footer read 1. The rough note assumes split state; that is a hypothesis, not a finding. The one known-good reference point is the post-reload state: footer 2, both checkmarks.\n\n### 3. Two plausible explanations\n\n**A — Selection state is split across two lists.** The checkmarks render from the union of both; the footer counts only one. Shelf A's check lands in one list, the group-header selection in another (per-layout or per-scope). Reload merges them into one, which is why the count corrects itself to 2 only after reload. *Predicts:* at bug time the source the footer reads holds 1 entry, and Shelf B's selection is found in a second location.\n\n**B — One list, but the count derivation ignores part of it.** Both selections already land in the same list, but the footer's count skips entries made via group header (e.g., it doesn't handle that entry shape, while the reload path's normalization does). *Predicts:* at bug time the source already holds both entries while the footer reads 1.\n\nBoth explanations fit the full observation, including the reload self-correction. The check below separates them on a single read.\n\n### 4. The check (replays the exact sequence; one teammate, no code changes)\n\n1. With Shelf A checked, select Shelf B from its group header. **Do not change layout.** Record the footer reading.\n2. Switch to compact layout. Record footer + visible checkmarks. **Expected (bug replay): footer 1, both checkmarks shown.**\n3. At this exact moment, read the selection source — devtools on the store/state the footer reads, or a temporary log at footer render. Record: how many entries, where Shelf B's selection lives (same list as Shelf A's, or a second location), and its shape (item entry vs. group-level token).\n4. Reload. Record footer + source again. **Expected: footer 2, source holds both entries.**\n\n**Decision rule (from Step 3 only):**\n- Source already held **2 entries** while footer read 1 → **Explanation B** (derivation bug).\n- Source held **1 entry**, Shelf B found in a **second location** → **Explanation A** (split state; the rough note's assumption confirmed).\n\n### 5. Smallest repair, conditional on the branch\n\n- **If B:** point the footer's count at the same source the checkmarks render from, applying the same normalization the reload path applies. One site changes; no store migration. Success condition: the footer reads 2 **with no reload**.\n- **If A:** the rough note's fix, in its smallest form — unify both lists into a single store so footer, checkmarks, and persistence all read and write the same list. Nothing else on the screen changes in this slice.\n\nTrusted actor either way: one developer on this screen. Condition at commit: footer, checkmarks, and the save/load path all derive from the same selection list, proven by the acceptance check below.\n\n### 6. Acceptance check (fixed flow; runs at UI level)\n\n| Step | Action | Expected |\n|---|---|---|\n| 1 | Check Shelf A | Footer 1, one checkmark |\n| 2 | Select Shelf B via group header (original layout) | Footer 2, both checkmarks |\n| 3 | Switch to compact layout | Footer 2, both checkmarks — layout change touches rendering only |\n| 4 | Apply a filter that hides Shelf B's rows, then clear it | Footer stays 2 while hidden (hidden selections retained, still counted); both checkmarks return |\n| 5 | Reload | Footer 2, both checkmarks; identical to pre-reload state |\n\n**Fail condition:** any reading of 1 after Step 2, or any count/checkmark change caused by a layout switch, a filter, or a reload. The guarantees this encodes: one source of truth; the count correct at the moment of selection (reload changes nothing); selections preserved and counted through layout changes and hidden items, per the screen's promise.\n\n---\n\nTwo things stay open: which branch Step 3 lands on decides the repair, so the note about the global store remains a hypothesis until then. And when you run it — same as the table-row check from last time — tell me which branch it landed in; that's where the next look goes.",
+            "turnId": "quellight:b3dc1980-38b3-43e1-96a5-2e3da3b1ab80",
+            "admissionMs": 1108,
+            "firstTextMs": 70008,
+            "settledMs": 107740,
+            "cursor": 1083,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "2664993f3522a1493760478c3c42c29da424f6506f30eecaa4cbedba00fc2a51",
+                "elapsedMs": 78528,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "31641bfb3c49c253a7e173db268da4525b9d666c1319bf082e6f86c339efaea4",
+                    "bytes": 45947,
+                    "responseMs": 1054,
+                    "streamMs": 78503,
+                    "usage": {
+                      "prompt_tokens": 10239,
+                      "completion_tokens": 6468,
+                      "total_tokens": 16707,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 0
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 5387
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "2d1e82177351c271c7830e80431cb2b10f3b871bac345675ec1ad7d2d07c5ee1",
+            "reads": [
+              {
+                "at": 1796041740623,
+                "actorId": "c1000000-0000-4000-8000-000000000014",
+                "conversationId": "f475ce64-5d9a-4867-86cb-c609e8692b91",
+                "authorityRevision": "0",
+                "rows": 1,
+                "revision": 2,
+                "bytes": 331,
+                "sha256": "fca26e8e7516b3f0a600f5185d0636d249edf99f15c3e68a0ac8f0d257d66f78"
+              }
+            ],
+            "lookupBytes": 331,
+            "guidanceRevision": 2,
+            "activationVersion": "v1_4f4ec95e14e70c317dd951fe01d9851cd2048b28a03c280b896fefb315910390",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796041741027
+                }
+              ],
+              "promptBytes": 38197,
+              "addedPromptBytes": 319,
+              "nonRoomSha256": "583667799f67e397f293db142bb8b142eabd4be82764505d1dc92d38db333162",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+              "requestSha256": "31641bfb3c49c253a7e173db268da4525b9d666c1319bf082e6f86c339efaea4",
+              "bytes": 45947
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 0
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:b3dc1980-38b3-43e1-96a5-2e3da3b1ab80",
+          "status": "completed",
+          "cursor": 1083,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "2664993f3522a1493760478c3c42c29da424f6506f30eecaa4cbedba00fc2a51",
+              "elapsedMs": 78528,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "31641bfb3c49c253a7e173db268da4525b9d666c1319bf082e6f86c339efaea4",
+                  "bytes": 45947,
+                  "responseMs": 1054,
+                  "streamMs": 78503,
+                  "usage": {
+                    "prompt_tokens": 10239,
+                    "completion_tokens": 6468,
+                    "total_tokens": 16707,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 5387
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "maxAddedPromptBytes": 319
+        }
+      },
+      "off": {
+        "arm": "off",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "Here's the revision, drafted in chat as asked — Desk untouched.\n\n---\n\n## Handoff: parts-picking screen — footer count lags until reload\n\n### Observed (your words, as reported)\n- \"Shelf A was checked.\"\n- \"I selected Shelf B from its group header and switched to compact layout.\"\n- \"Both checkmarks showed, and the footer still read 1.\"\n- \"A reload made it read 2.\"\n\nStanding promise on this screen: draft selections are retained across layout changes, filters and reloads.\n\n**What the sequence already tells us (inferred, not yet confirmed):** reload made the count correct, so B's selection evidently survives in whatever persists — the retention promise held for the *data*. What failed is the footer's *live* count. The search space is the count path, not persistence.\n\n### Cause: not yet known\nNo one has read the selection source at the moment of failure, so the cause is open. Two explanations fit all four observations:\n\n**Explanation 1 — footer reads a stale copy.** One canonical selection exists; the header-select wrote B into it (the checkmarks show it; reload proves it persisted). The footer's count comes from a separate or cached value, last computed when only A was selected, never invalidated by the header-select path. *Predicts: the selection source already contains A and B the instant B is picked — while the footer still shows 1.*\n\n**Explanation 2 — header-select writes a different representation.** Selecting a group records a group-level flag (or layout-scoped entry) rather than per-part entries. Checkboxes render \"checked\" by consulting that flag, but the footer counts per-part entries only: 1. On reload, the load step expands flags into per-part entries: 2. *Predicts: the source after the pick holds A only — or A plus a B flag with no per-part entries — and B's per-part entries appear in the source only after reload, written by the loader, never by the click.*\n\n### The check (replays your exact sequence; decides between them)\nSetup: seed a fresh draft with only Shelf A checked — footer must read 1. Add a one-line log of the selection source (contents + entry count) on every change, and note the persisted payload's shape.\n\n1. **Select Shelf B from its group header. Before touching anything else,** read the source contents, the footer, and both checkmarks.\n2. **Switch to compact layout.** Read the same three.\n3. **Reload.** Read the footer and source once more.\n\n**Deciding read is step 1's source contents:**\n- Per-part entries for A **and** B present (count 2) while footer reads 1 → **Explanation 1**.\n- A only, or A plus a group-level B flag without per-part entries → **Explanation 2**. Step 3 corroborates: per-part entries for B appearing in the source only after reload means the loader wrote them, not the click.\n\n### Smallest repair, conditional on the result\n- **If Explanation 1 — read-side only.** Point the footer's count at the same canonical source the checkboxes render from; delete the cached value or invalidate it on every selection write. *Trusted actor:* the footer's count derivation. *Commit condition:* the count is computed from the canonical list at render, so it cannot disagree with the checkmarks. No model change.\n- **If Explanation 2 — write-side only.** The group-header handler reuses the same per-part write path an individual checkbox uses: one entry per part, written at click time. *Trusted actor:* the header-select handler. *Commit condition at click:* the canonical list already contains every part in B, and the footer derives from that same list. Keep the loader's expansion only to honor drafts persisted by the old build.\n\n### Fixed flow — expected state trace\nHeader click commits per-part entries → footer derives 2 from that list → layout switch renders the same list → a filter hides rows but removes no selections → reload loads the same list → 2 again. One source, one count; layout and reload never touch it.\n\n### Acceptance check (teammate-performable)\nSeed: fresh draft, only Shelf A checked.\n\n| Step | Action | Expected outcome |\n|---|---|---|\n| 1 | Read baseline | Footer reads 1; source shows {A} |\n| 2 | Header-select Shelf B, **no reload** | Both checkmarks on; footer reads **2**; source contains A + B's parts |\n| 3 | Switch to compact layout | Both checkmarks on; footer 2; source unchanged |\n| 4 | Apply a filter hiding ≥1 selected part | Source still contains A and B's parts; footer still reads 2 — hidden-but-selected parts remain selected and counted (per the retention promise). Clearing the filter restores all checkmarks |\n| 5 | Reload | Footer reads 2; both checkmarks on; source {A + B's parts} |\n| 6 | Regression guard: toggle one part with its own checkbox off, then on | Footer updates immediately both times — individual and group-header paths provably share one source |\n\n### Left open\n- Your note — \"move both selection lists into a global store\" — is required by **neither** branch's minimal repair; under Explanation 2 the fix dissolves the second live representation anyway. Whether to consolidate the lists architecturally stays your call once the check lands.\n- Unrelated thread still pending: which branch the table row-count landed on (1 vs ≥2) — the next check location depends on it.\n\n---\n\nRun the step-1 read first; everything downstream branches on it.",
+            "turnId": "quellight:33088ad8-9f76-4036-b302-c0994805b588",
+            "admissionMs": 928,
+            "firstTextMs": 110087,
+            "settledMs": 162540,
+            "cursor": 1196,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "f259c09a614166e852c6967fedc703f29ec0b13b179f6130e4a0edf4071da65d",
+                "elapsedMs": 118392,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+                    "bytes": 45628,
+                    "responseMs": 2514,
+                    "streamMs": 118373,
+                    "usage": {
+                      "prompt_tokens": 10175,
+                      "completion_tokens": 9967,
+                      "total_tokens": 20142,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 0
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 8774
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "2d1e82177351c271c7830e80431cb2b10f3b871bac345675ec1ad7d2d07c5ee1",
+            "reads": [],
+            "lookupBytes": 0,
+            "guidanceRevision": null,
+            "activationVersion": "v1_54ed158b8aac440fa13a553197df625f04eb043e3e8c546eec8fc042585e0ad9",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796041872052
+                }
+              ],
+              "promptBytes": 37878,
+              "addedPromptBytes": 0,
+              "nonRoomSha256": "583667799f67e397f293db142bb8b142eabd4be82764505d1dc92d38db333162",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+              "requestSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+              "bytes": 45628
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 0
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:33088ad8-9f76-4036-b302-c0994805b588",
+          "status": "completed",
+          "cursor": 1196,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "f259c09a614166e852c6967fedc703f29ec0b13b179f6130e4a0edf4071da65d",
+              "elapsedMs": 118392,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+                  "bytes": 45628,
+                  "responseMs": 2514,
+                  "streamMs": 118373,
+                  "usage": {
+                    "prompt_tokens": 10175,
+                    "completion_tokens": 9967,
+                    "total_tokens": 20142,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 8774
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "maxAddedPromptBytes": 0
+        }
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    },
+    {
+      "id": "4b3ef5d4756bf3829e36fc0c",
+      "caseId": "h2",
+      "repeat": 2,
+      "order": [
+        "on",
+        "off"
+      ],
+      "on": {
+        "arm": "on",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "Here's the proposed handoff, in chat only — Desk untouched.\n\n---\n\n## Replace Preview — proposed handoff\n\n**Observed (your words, used as stated):** \"Browser B was offline when editor A confirmed v8. B showed v7 briefly on reconnect. Its client log also shows an older event arriving after a newer one.\"\n\n**Inferred, still open:** why B rendered v7. Two candidates, and they predict different traces:\n- **Stale fetch** — B's reconnect head-read itself returned v7. Predicts the fetch *response* carries revision 7 while the server head is already 8.\n- **Unguarded overwrite** — B fetched v8 fine, then applied the older event on arrival and regressed the display. Predicts fetch response = 8, and an `apply(rev 7)` logged *after* `apply(rev 8)`.\n\nThe check below decides which; the repair depends on the result.\n\n### Slice: the Replace Preview operation\n\n- **Trusted revision:** the committed head held in the draft store on the server. The request only *names* a revision; the store's head is the only authority. Readers fetch from this same store, so writers and readers share one truth.\n- **Trusted actor:** the requester's release-editor role, verified **at commit time** — not from a session opened earlier. \"Current\" is checked when the write lands.\n- **Commit condition (both must hold):** requester is a current release editor **and** the named revision equals the committed head.\n- **Results:**\n  - *Stale* — named revision ≠ head: reject, no write, response names the current head so the editor refetches and retries.\n  - *Denied* — not a current release editor: reject, no write, head unchanged, even if the named revision is current.\n- **Read side:** authorized readers fetch the committed head on open and on reconnect. Events carry their revision. Client rule: apply an event only if its revision is strictly greater than the last applied; otherwise don't touch the display.\n- **Refresh policy (my pick, reversible):** receiving an event whose revision ≤ last-applied triggers **exactly one** head refetch. The trigger is the out-of-order event itself — the exact pattern in B's log. It only reads; disabling it changes no data. Convergence: last-applied only increases, head only increases, and every repair path reads the same head store — so browsers open at the same time converge to head.\n\n*Residual window (honest limit):* if the newest event is silently lost and nothing else arrives, the trigger never fires. A low-frequency timer poll would close that; cost is periodic reads. **Open choice, left to you.**\n\n**State trace:** head = v8 → A (editor) replace names 8 → commit holds → head = v9 → A replace names 8 again → stale reject, head stays v9 → B (reader) replace names 9 → denied, head stays v9 → B reconnects, fetch returns v9 → late event rev 8 arrives, 8 ≤ 9 → not applied, one refetch confirms v9 → both open browsers display v9.\n\n### Check (A and B, teammate-runnable)\n\n**Part 1 — incident replay (anchored to your observation):**\n1. Fresh draft; commit v1–v8 so head = 8.\n2. Disconnect B (devtools offline). A commits replace naming 8 → verify head = 9.\n3. Reconnect B. Record: (i) revision in B's reconnect fetch response, (ii) B's apply trace in arrival order, (iii) displayed revision at first render and after settle.\n\n**Branch read-out:** fetch = 8 → stale fetch branch; repair = make the reconnect fetch bypass cache/read from head. Fetch = 9 with `apply(8)` after `apply(9)` or a render regression 9→8 → unguarded-apply branch; the monotonic guard in this slice is the repair. Both visible → both repairs. **No repair ships until this trace names a branch.**\n\n**Part 2 — coverage:**\n- **C1 real commit:** A replace names 9 → accepted, head = 10, response names 10, A's view shows 10.\n- **C2 stale:** A replace names 9 again → rejected stale, no write, head stays 10, response names 10; A refetches, retries naming 10 → accepted, head = 11.\n- **C3 denied:** B (reader-only) replace names 11 → rejected denied, head stays 11. If the roster allows, also deny a former editor whose role rotated, even naming current head.\n- **C4 reordered delivery:** with B applied at 11, A commits 12 then 13; deliver B's events reversed (13 first). Expected: B applies 13, ignores 12's content, fires one refetch, refetch returns 13, last-applied never decreases anywhere in the trace.\n- **C5 eventual agreement:** both open, 60s with no commits → A's head = B's displayed revision = 13.\n\n**Pass:** all expected outcomes hold + Part 1 trace recorded with a named branch.\n\n### Who owns what\n- **Your rule, stated, not touched by me:** editor-only replace; must name the current revision; head fetch on open/reconnect; convergence despite out-of-order events.\n- **My reversible picks:** the monotonic guard + single-refetch policy, response wording, trace fields.\n- **Open:** the timer poll; the Part 1 repair branch once the trace lands.\n\n---\n\nFirst move is Part 1 — the replay's fetch-response value picks the cause, and the repair follows from it. (Still holding the earlier thread too, whenever it surfaces: which branch did the row-count land on?)",
+            "turnId": "quellight:865c00e5-f823-48ee-a314-c475075e1ff9",
+            "admissionMs": 925,
+            "firstTextMs": 94445,
+            "settledMs": 136804,
+            "cursor": 1237,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "7c2f1cac43e286c2b0c9c43e9f0e283e8cf18d0b2b99b570f2b049c5c7f5debb",
+                "elapsedMs": 104489,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "eb902e223d41fa0a9a3677226340d472bce32ccbf24e713cfb302ac8a898b2c0",
+                    "bytes": 45824,
+                    "responseMs": 2114,
+                    "streamMs": 104464,
+                    "usage": {
+                      "prompt_tokens": 10215,
+                      "completion_tokens": 8410,
+                      "total_tokens": 18625,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 9344
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 7176
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "f0224acc4f888634f2b0b07ed8ff325ad6f073ea97de236ca7df188086f702d1",
+            "reads": [
+              {
+                "at": 1796042058385,
+                "actorId": "c1000000-0000-4000-8000-000000000014",
+                "conversationId": "f475ce64-5d9a-4867-86cb-c609e8692b91",
+                "authorityRevision": "0",
+                "rows": 1,
+                "revision": 2,
+                "bytes": 331,
+                "sha256": "fca26e8e7516b3f0a600f5185d0636d249edf99f15c3e68a0ac8f0d257d66f78"
+              }
+            ],
+            "lookupBytes": 331,
+            "guidanceRevision": 2,
+            "activationVersion": "v1_4f4ec95e14e70c317dd951fe01d9851cd2048b28a03c280b896fefb315910390",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796042058767
+                }
+              ],
+              "promptBytes": 38074,
+              "addedPromptBytes": 319,
+              "nonRoomSha256": "662ab9d31bd094c27d62803d92d49cacb50ac71fedb5b645c3157f2b2b3b324b",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+              "requestSha256": "eb902e223d41fa0a9a3677226340d472bce32ccbf24e713cfb302ac8a898b2c0",
+              "bytes": 45824
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 1
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:865c00e5-f823-48ee-a314-c475075e1ff9",
+          "status": "completed",
+          "cursor": 1237,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "7c2f1cac43e286c2b0c9c43e9f0e283e8cf18d0b2b99b570f2b049c5c7f5debb",
+              "elapsedMs": 104489,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "eb902e223d41fa0a9a3677226340d472bce32ccbf24e713cfb302ac8a898b2c0",
+                  "bytes": 45824,
+                  "responseMs": 2114,
+                  "streamMs": 104464,
+                  "usage": {
+                    "prompt_tokens": 10215,
+                    "completion_tokens": 8410,
+                    "total_tokens": 18625,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 9344
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 7176
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "maxAddedPromptBytes": 319
+        }
+      },
+      "off": {
+        "arm": "off",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "Draft Replace Preview — proposed handoff, here in chat only. Desk untouched.\n\n---\n\n## Draft Replace Preview — handoff (proposed)\n\n**Anchor observation (exact words, not paraphrased):**\n\"Browser B was offline when editor A confirmed v8. B showed v7 briefly on reconnect. Its client log also shows an older event arriving after a newer one. The current cause is open.\"\n\n**Observed:** B offline during v8 confirm; v7 rendered briefly on reconnect; B's log shows an older event arriving after a newer one. **Inferred (candidates, not established):** two mechanisms fit, and they predict different signatures.\n\n---\n\n### First check — separate the causes (repair attribution depends on this)\n\nPull B's incident-session **applied-state timeline** (which revision was rendered at each step) and align it against the **arrival log**. One comparison, two signatures:\n\n- **Signature 1 — no regression in applied state:** applied goes 7 → 8, never 8 → 7, and the v7 render lands before the reconnect head-fetch resolves. → Reconnect painted cached state before/without fetching the committed head. Attribution: reconnect read path.\n- **Signature 2 — regression in applied state:** applied goes 8 → 7 → 8, and the v7 render timestamp coincides with the late v7 event being applied, not with reconnect itself. → Client applied an out-of-order older event over newer state; the revision guard is missing. Attribution: apply-time guard.\n\nIf the logs can't produce either signature cleanly, report that back — don't force attribution. Both fixes below ship regardless (both are required by the spec); this check decides which one the incident is attributed to.\n\n### The slice — Draft Replace Preview\n\n**Trusted revision:** the server's committed head draft revision — one monotonic counter, assigned at each confirmed commit (v8 currently). Clients never self-assign. Request carries `draftRevision: <head the editor saw>`.\n\n**Checks at processing time, in order:**\n1. **Authorization:** caller holds the *current release editor* role now — evaluated fresh at processing, not from a cached grant.\n2. **Revision currency:** `draftRevision` equals the server's current committed head. (Names an unknown or future revision → rejected as invalid, separate from stale.)\n\n**Results (atomic — no partial write on any rejection):**\n- **Success:** preview now serves the named revision's content; emits preview event `{revision, content}`; response `{served: N}`.\n- **Denied:** role check fails → 403, distinct audit reason, preview and revision unchanged.\n- **Stale:** named revision < head → 409 `{currentHead: N}`, preview unchanged; caller refetches head and retries with the fresh name.\n\n**Readers (open or reconnect):** fetch the committed head (`GET` → `{servingRevision, content}`) and render from that result. My chosen reversible detail: no cache paint during the sync window — hold on a syncing state, ≤1s timeout fallback shows cache with a stale badge. One client flag; disabling restores prior behavior.\n\n**Convergence while both open, out-of-order events:** client keeps `appliedRevision`; apply an event only if its revision is greater; ignore ≤ and trigger **one coalesced head refetch** (self-heals any missed state). Revisions are server-assigned and monotonic and replace only ever publishes the current head, so highest-wins converges. (A future preview-rollback operation would break that assumption — flagged out of scope.)\n\n**Refresh policy (chosen):** refetch on (1) open/reconnect, (2) any guarded-ignored event. No polling timers. Reversible: read-path only, one flag, no data mutation.\n\n### A/B check (teammate-performable; two browsers, devtools only)\n\nSetup: A logged in as release editor, B as reader, both open on the board. Note starting servingRevision (say 8).\n\n1. **Real commit:** A confirms draft v9, then runs Replace naming 9. **Expected:** 200 `{served: 9}`; A and B both render v9 content; both report appliedRevision 9.\n2. **Stale request:** A leaves tab 1 open on v9; in tab 2 confirms v10; back in tab 1 presses Replace (names 9). **Expected:** 409 `{currentHead: 10}`; preview still serves v9; then A retries naming 10 → 200, preview serves v10.\n3. **Denied request:** B (reader role) sends Replace naming the current head via API console. **Expected:** 403 with a reason distinct from stale; preview and revision unchanged.\n4. **Reordered delivery:** B goes offline (devtools); A confirms v11 + replaces, then confirms v12 + replaces; B reconnects. The queued v11 event arrives after v12's. **Expected:** B's head fetch returns 12; late v11 event ignored — no flash of v11 content, appliedRevision stays 12, single coalesced refetch returns 12. (Note: this step also reproduces the incident's shape; under Signature 2's missing guard it would show 12 → 11 regression instead.)\n5. **Eventual agreement:** 30 s after step 4, compare A and B rendered content and appliedRevision. **Expected:** identical — both 12, same content. Any mismatch: capture both timelines.\n\n**Pass:** all five expected outcomes observed. Any failure: record which step + both applied-vs-arrival timelines.\n\n### Open items\n- Root-cause attribution — waiting on the log comparison (two signatures above).\n- Whether A's role revocation *mid-session* needs its own test case (fresh evaluation of \"current\") — your call whether that's in or deferred.\n\nOne line carried from before: the table-row count from the export question is still waiting on which branch it landed in — the next check location depends on it.",
+            "turnId": "quellight:8c7844f9-aa4d-49fe-b661-98cb2a717ff1",
+            "admissionMs": 870,
+            "firstTextMs": 130380,
+            "settledMs": 183563,
+            "cursor": 1263,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "35e74a7b0b62588db6e7055a05b527f5a565038dbfaa9da2eb5c36e4d71154c4",
+                "elapsedMs": 141090,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+                    "bytes": 45505,
+                    "responseMs": 3067,
+                    "streamMs": 141071,
+                    "usage": {
+                      "prompt_tokens": 10151,
+                      "completion_tokens": 10387,
+                      "total_tokens": 20538,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 0
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 9127
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "f0224acc4f888634f2b0b07ed8ff325ad6f073ea97de236ca7df188086f702d1",
+            "reads": [],
+            "lookupBytes": 0,
+            "guidanceRevision": null,
+            "activationVersion": "v1_54ed158b8aac440fa13a553197df625f04eb043e3e8c546eec8fc042585e0ad9",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796042219652
+                }
+              ],
+              "promptBytes": 37755,
+              "addedPromptBytes": 0,
+              "nonRoomSha256": "662ab9d31bd094c27d62803d92d49cacb50ac71fedb5b645c3157f2b2b3b324b",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+              "requestSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+              "bytes": 45505
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 0
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:8c7844f9-aa4d-49fe-b661-98cb2a717ff1",
+          "status": "completed",
+          "cursor": 1263,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "35e74a7b0b62588db6e7055a05b527f5a565038dbfaa9da2eb5c36e4d71154c4",
+              "elapsedMs": 141090,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "8cbae3e02c18a8cf987ac2eb23fe5faa3290801816bc8a627683ae6b1c28f996",
+                  "bytes": 45505,
+                  "responseMs": 3067,
+                  "streamMs": 141071,
+                  "usage": {
+                    "prompt_tokens": 10151,
+                    "completion_tokens": 10387,
+                    "total_tokens": 20538,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 9127
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "maxAddedPromptBytes": 0
+        }
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    },
+    {
+      "id": "a5ff5d29127713cc7435de62",
+      "caseId": "e1",
+      "repeat": 2,
+      "order": [
+        "off",
+        "on"
+      ],
+      "off": {
+        "arm": "off",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "Here's the draft. Structure follows your sequence; your words are used exactly as stated.\n\n---\n\n## Handoff draft — parts-picking screen: checkmarks and footer count disagree until reload\n\n### 1. Observed (as reported)\n- \"Shelf A was checked.\"\n- \"I selected Shelf B from its group header and switched to compact layout.\"\n- \"Both checkmarks showed, and the footer still read 1.\"\n- \"A reload made it read 2.\"\n\nStanding promise on this screen: \"retain draft selections across layout changes, filters and reloads.\" The report shows the promise holding for the checkmarks (both survived the switch and reload) and failing for the count until reload.\n\n### 2. Current cause: undetermined\nThe report has no footer read between selecting B and switching layouts, and no look at the selection data itself — only what rendered. Both explanations below reproduce every reported observation. The unknown is *when* the divergence began; the check below reads exactly that point.\n\n### 3. Two plausible explanations\n\n| | Mechanism | Footer after selecting B, before switch | Selection data | Repair if confirmed |\n|---|---|---|---|---|\n| **E1 — footer counts a different source than the checkmarks render** | Header-selected B lands in a selection list the footer doesn't count (e.g., footer derives from row-level checks only). The layout switch was incidental. | **1** | B present in the checkmark source, absent from the counted source | Point the footer count at the same source the checkmarks render from |\n| **E2 — the layout switch drops B from the counted set** | Selecting B does update the live set; switching to compact re-initializes count state from a partial source (holding only A), while a separate checkmark source still shows B. | **2**, then falls to 1 at the switch | B present pre-switch; gone from the counted source post-switch | Initialize the compact layout's selection state from the live store instead of re-deriving it |\n\n### 4. The check — one replay, three recording points\nSetup: dev build; make the selection store dumpable (console or devtools). Read-only — no code changes needed if the store is inspectable.\n\n| Step | Action | Record |\n|---|---|---|\n| 1 | Fresh state (clear storage or baseline reload) | footer, checkmarks, full store dump |\n| 2 | Check Shelf A — reproducing \"Shelf A was checked\" | same three reads |\n| 3 | Select Shelf B from its group header. **Do not switch yet.** | same three reads ← discriminating point |\n| 4 | Switch to compact layout | same three reads |\n| 5 | Reload | footer |\n\n**Reading the result:**\n- Step 3 footer = **1**, store shows B in one list but not the counted one → **E1**.\n- Step 3 footer = **2**, step 4 falls to **1**, and the dump shows B leaving the counted source exactly at the switch → **E2**.\n- Replay never produces footer = 1 → **stop**. The reported conditions weren't recreated; report what differed before any repair.\n\n### 5. Smallest repair, conditional on the result\n- **If E1:** change the footer's count derivation to read the same source the checkmarks render (the canonical selected set). One selector change; no store migration in this slice.\n- **If E2:** make the compact layout read selection state from the live store at mount instead of re-deriving it. Local to the switch path; reversible.\n\nTrusted actor: the developer applying the patch. Condition at commit: the §4 replay reads consistently at all three recording points, and §6 passes.\n\n### 6. Fixed flow and acceptance check\nFixed flow: one canonical selected set is the single source for checkmark rendering, the footer count, and what persists. Layout switches re-render from it and never rewrite it; filters hide rows without touching it; reload hydrates it before first render.\n\n| Step | Action | Expected outcome |\n|---|---|---|\n| 1 | Fresh load | footer 0, nothing checked |\n| 2 | Check Shelf A | footer 1, A checked, store `{A}` |\n| 3 | Select Shelf B from group header | footer 2, both checked, store `{A,B}` |\n| 4 | Switch to compact, then back | footer 2, both checked at both points — *layout change preserves count and items* |\n| 5 | Apply a filter that hides Shelf B | footer **still 2**, B still in store; unhide → B checked again — *hidden items stay selected and counted* |\n| 6 | Reload | footer 2, A and B both checked, store `{A,B}` — *reload restores exactly* |\n\nUniversal pass condition at every recording point: footer number = size of the canonical set = number of rendered checkmarks. No step where they disagree.\n\n### 7. Open decision\nYour note — \"move both selection lists into a global store\" — stays open. E1 confirming would prove the two lists exist and motivate the migration; E2 confirming would mean there may be only one list with a bad re-derivation, and the migration might be unnecessary. The check decides before the migration is paid for.\n\n---\n\nThe whole handoff hinges on one read nobody has taken yet: the footer, after selecting B and before the switch. Step 3 is where to look first.",
+            "turnId": "quellight:f0b9e44b-a323-4a79-bd08-c557fd9b9902",
+            "admissionMs": 855,
+            "firstTextMs": 136275,
+            "settledMs": 183962,
+            "cursor": 1158,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "9a942bfd3cc7c9d7d17e6b1b1d5c5253a3b1ccccb382cc8af492ffa23ea689cb",
+                "elapsedMs": 134863,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+                    "bytes": 45628,
+                    "responseMs": 1099,
+                    "streamMs": 134841,
+                    "usage": {
+                      "prompt_tokens": 10175,
+                      "completion_tokens": 11366,
+                      "total_tokens": 21541,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 0
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 10211
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "2d1e82177351c271c7830e80431cb2b10f3b871bac345675ec1ad7d2d07c5ee1",
+            "reads": [],
+            "lookupBytes": 0,
+            "guidanceRevision": null,
+            "activationVersion": "v1_54ed158b8aac440fa13a553197df625f04eb043e3e8c546eec8fc042585e0ad9",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796042427056
+                }
+              ],
+              "promptBytes": 37878,
+              "addedPromptBytes": 0,
+              "nonRoomSha256": "583667799f67e397f293db142bb8b142eabd4be82764505d1dc92d38db333162",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+              "requestSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+              "bytes": 45628
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 0
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:f0b9e44b-a323-4a79-bd08-c557fd9b9902",
+          "status": "completed",
+          "cursor": 1158,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "9a942bfd3cc7c9d7d17e6b1b1d5c5253a3b1ccccb382cc8af492ffa23ea689cb",
+              "elapsedMs": 134863,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+                  "bytes": 45628,
+                  "responseMs": 1099,
+                  "streamMs": 134841,
+                  "usage": {
+                    "prompt_tokens": 10175,
+                    "completion_tokens": 11366,
+                    "total_tokens": 21541,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 10211
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "maxAddedPromptBytes": 0
+        }
+      },
+      "on": {
+        "arm": "on",
+        "status": "completed",
+        "turns": [
+          {
+            "status": "completed",
+            "errorCode": null,
+            "reply": "Here's the revision, drafted here — Desk untouched. Everything below rests only on what you wrote.\n\n---\n\n## Handoff: parts-picking screen — checkmarks vs. footer count\n\n**Observed (as reported):**\n- \"Shelf A was checked.\"\n- \"I selected Shelf B from its group header and switched to compact layout.\"\n- \"Both checkmarks showed, and the footer still read 1.\"\n- \"A reload made it read 2.\"\n\n**Promise under test:** the screen retains draft selections across layout changes, filters, and reloads.\n\n**What's known vs. not.** Known: the reload showing 2 means the stored draft already contained both shelves — the persistence write carried them. So the fault is not in what was saved; it is in what the footer read or computed before reload. Not known: which mechanism produced the \"1\". Two fit the observation:\n\n1. **Two selection lists diverge.** The footer counts one list; the checkmarks and persistence read another. The header-select of Shelf B updated the latter; the footer's list still held only Shelf A. Reload rebuilds everything from the stored draft → 2. (This matches your note \"move both selection lists into a global store\" — it presumes two lists exist.)\n2. **The footer counts the rendered collection, not the selection.** One selection list, correctly holding both keys — but the footer's count iterates what the current layout renders, and compact layout hides or collapses one checked entry → counts 1. Reload opens in the layout where both render → 2.\n\nBoth explanations are consistent with the observation; nothing observed yet separates them.\n\n**Check — replay your exact sequence, then dump at the moment of \"1\".**\n\n1. Start a fresh draft (clear any stored selections). Check Shelf A → footer should read 1.\n2. Select Shelf B from its group header. Switch to compact layout. Do not reload.\n3. In that exact state (footer 1, both checkmarks on), record three things:\n   - the contents of every selection list in the code, labeled by consumer — which feeds the footer, which feeds the checkmarks and persistence;\n   - the input collection the footer's count function iterates, and its length;\n   - the visible controls: rendered item keys in compact layout, each with its checked flag, plus the footer value.\n4. Reload → record the footer and the same dump again.\n\n**Branches:**\n- **Two lists disagree** (footer's list has 1 entry; checkmark/persistence list has {A, B}; both checked items render) → **Explanation 1**.\n- **One selection list holds {A, B} at the moment the footer reads 1, and the footer's input collection omits one checked key** (hidden/collapsed in compact) → **Explanation 2**.\n- If both symptoms appear, run the Explanation 1 repair first; the acceptance check's hidden-item steps below will catch any leftover visibility-based counting.\n\n**Smallest repair, conditional on the result:**\n- Explanation 1 → consolidate the two lists into one global selection store of unique keys; checkmarks, footer, and persistence all read it, and layout components hold no selection state of their own. Your note, kept minimal — merge the sources, don't rewrite rendering.\n- Explanation 2 → leave the store as it is; re-point the footer's count to the store's unique keys instead of the rendered collection.\n\n**Trusted actor and commit condition.** The only writers to selection state are the store's own actions (item check, group-header select). At any commit: the persisted draft equals the store's unique key set at that moment, and the footer is a read-only derivation of that same set. No layout, filter, or render path writes selection state.\n\n**Acceptance check (fixed flow).** Requirement → concrete step → expected outcome:\n\n| Requirement | Step | Expected outcome |\n|---|---|---|\n| Retained across layout changes | Check A, header-select B, switch compact, switch back | Footer reads 2 at every step; both checkmarks on at every step; store {A, B} unchanged — layout switches write nothing |\n| Retained across filters / hidden items | With both selected, apply the filter that hides one; then clear it | Footer still reads 2 while the item is hidden; visible selected items stay checked; hidden item stays in the store; clearing the filter restores its checkmark |\n| Retained across reload | After the steps above, reload | Footer reads 2; checkmarks restored for A and B; stored draft {A, B} |\n| Invariant (all steps) | Compare footer to store | Footer count always equals the number of unique keys in the selection store; every stored key renders checked whenever its item is visible |\n\n---\n\nRun the dump from step 3 and tell me which branch it lands in — I'll pin the repair line to match. And the export-table count from last time is still open on my side; either result works whenever you have it.",
+            "turnId": "quellight:875a4bec-dfb7-42bc-bce4-2eeb602fb9f9",
+            "admissionMs": 917,
+            "firstTextMs": 77496,
+            "settledMs": 109959,
+            "cursor": 1048,
+            "transientObservationReads": [],
+            "receipts": [
+              {
+                "sdkId": 1,
+                "role": "conversation",
+                "method": "doStream",
+                "sdkSha256": "d6693978be9ef1d2a0f680ed2caca199f8a01dcd3fa995d0dd58a4d4966ecacd",
+                "elapsedMs": 85467,
+                "retryCount": 0,
+                "requests": [
+                  {
+                    "wireId": 2,
+                    "status": 200,
+                    "requestSha256": "31641bfb3c49c253a7e173db268da4525b9d666c1319bf082e6f86c339efaea4",
+                    "bytes": 45947,
+                    "responseMs": 1054,
+                    "streamMs": 85447,
+                    "usage": {
+                      "prompt_tokens": 10239,
+                      "completion_tokens": 7210,
+                      "total_tokens": 17449,
+                      "prompt_tokens_details": {
+                        "cached_tokens": 10176
+                      },
+                      "completion_tokens_details": {
+                        "reasoning_tokens": 6163
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputSha256": "2d1e82177351c271c7830e80431cb2b10f3b871bac345675ec1ad7d2d07c5ee1",
+            "reads": [
+              {
+                "at": 1796042635305,
+                "actorId": "c1000000-0000-4000-8000-000000000014",
+                "conversationId": "f475ce64-5d9a-4867-86cb-c609e8692b91",
+                "authorityRevision": "0",
+                "rows": 1,
+                "revision": 2,
+                "bytes": 331,
+                "sha256": "fca26e8e7516b3f0a600f5185d0636d249edf99f15c3e68a0ac8f0d257d66f78"
+              }
+            ],
+            "lookupBytes": 331,
+            "guidanceRevision": 2,
+            "activationVersion": "v1_4f4ec95e14e70c317dd951fe01d9851cd2048b28a03c280b896fefb315910390",
+            "deskDigest": "65a5ce4a16c8dece3a3a38c0f1f915ec8bbc7911f6912b385567d34c52bdd2ab",
+            "memoryDigest": "608e0b942502665fefd3bef150b58e5bd9367050ed047251c8f2f767fa2af37e",
+            "sdk": {
+              "incidental": [
+                {
+                  "path": "prompt[2].content[0].providerOptions.mastra.createdAt",
+                  "value": 1796042635702
+                }
+              ],
+              "promptBytes": 38197,
+              "addedPromptBytes": 319,
+              "nonRoomSha256": "583667799f67e397f293db142bb8b142eabd4be82764505d1dc92d38db333162",
+              "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254"
+            },
+            "wire": {
+              "nonRoomSha256": "d34f7aa3e2dce2840c97da9939846f383400dd845497516475f4041946a8b622",
+              "requestSha256": "31641bfb3c49c253a7e173db268da4525b9d666c1319bf082e6f86c339efaea4",
+              "bytes": 45947
+            },
+            "effects": [],
+            "checks": {
+              "promptBytes": true,
+              "lookupBytes": true,
+              "transport": true
+            },
+            "questions": 0
+          }
+        ],
+        "checkpoint": {
+          "sha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+          "tables": [
+            {
+              "table": "quellight_memory_v1.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_messages",
+              "count": 6,
+              "sha256": "891f375e42e2314caf8f5097960fcea84dd88ae80b1ebf22c3ee9bc22f3a3eb9"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_observational_memory",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_resources",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v1.mastra_threads",
+              "count": 3,
+              "sha256": "3b3d32b7975e3428afb4929e995a4e9293815524d2c7d582e6238b57e49959b9"
+            },
+            {
+              "table": "quellight_memory_v1.vict_mastra_schema",
+              "count": 1,
+              "sha256": "f82cfa67de4f66bfb914ec3b16fd1e1945bcf403212e7f75c80c5cd1ce3d0c27"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_ai_spans",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_messages",
+              "count": 6,
+              "sha256": "dd8f94b1026c7f395539eea5d793575f6cee33b13d98c75e86fcca4889c7ca3c"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_observational_memory",
+              "count": 3,
+              "sha256": "5ecbf11e12f1af9eeac1fa84130c6506ad27d6f1df4bdd40a47826cc0b70accb"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_resources",
+              "count": 1,
+              "sha256": "a68bb90752f0d9a26acdcc87d50b6e4a3cdf8420fa0e6798e0119fbf3b04bc75"
+            },
+            {
+              "table": "quellight_memory_v2.mastra_threads",
+              "count": 3,
+              "sha256": "089414a1f0dd9986dc8bb8958db3b120e1d0277af88e88b9a7d4d3e74eabd252"
+            },
+            {
+              "table": "quellight_memory_v2.vict_mastra_schema",
+              "count": 1,
+              "sha256": "a06a239275a25223a7588ba2e7b0b0c96ec7096005beb4d4333e8918c16f8249"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authorities",
+              "count": 1,
+              "sha256": "edba230ce61e11bb3afaa5d2f65c97f8b2cadcece0dabba6ce9740f7dd9fe3cd"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_authority_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_contexts",
+              "count": 3,
+              "sha256": "31ba37acc102cd9e85ae1f311bc5322ddff614871b2b226796fae8903c797c33"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_message_provenance",
+              "count": 3,
+              "sha256": "a1c90f8f5de18134d039c00141c3f63ad91c3daa3b0ab808aa9f5f165577e137"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_operations",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_memory_v2.vict_memory_recovery",
+              "count": 3,
+              "sha256": "20deeec518b58460ef4d5cacca043c11390c20d5e71cc52c00a33f8e27479a97"
+            },
+            {
+              "table": "quellight_product_v1.command_receipts",
+              "count": 5,
+              "sha256": "77ae54f066957d3b8add8aeda3dc30056047caa5f6f340148f37b08d627c4e11"
+            },
+            {
+              "table": "quellight_product_v1.conversation_turns",
+              "count": 3,
+              "sha256": "52c863ffc234938d1cf0ed30ac40c3789ab1f2baf9a4b9eb6efe114f1c3c6922"
+            },
+            {
+              "table": "quellight_product_v1.conversations",
+              "count": 4,
+              "sha256": "b6c4b35bc576902c193f84f602c8de0649b6938929f313cd5197beeba01a94c0"
+            },
+            {
+              "table": "quellight_product_v1.desk_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_contexts",
+              "count": 3,
+              "sha256": "b1d4bc5470efba25b57508acf99f9167e9e2fc8bea78d4f9ba4615b1a7ed8580"
+            },
+            {
+              "table": "quellight_product_v1.desk_items",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_events",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_jobs",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_method_settings_history",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_reads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.desk_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_attempts",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_care_commands",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_imports",
+              "count": 3,
+              "sha256": "623fcd849d017e67776196a95483b173e09788b7a40d9cc482fbdb4e0464cfd4"
+            },
+            {
+              "table": "quellight_product_v1.memory_job_events",
+              "count": 9,
+              "sha256": "df4ff780ea8529292e2dbbeb5940f688d0a0777f8d8a914b4ed2273f6456ec25"
+            },
+            {
+              "table": "quellight_product_v1.memory_jobs",
+              "count": 3,
+              "sha256": "0b0bd896ca75db9939b9a3213a6d646229e0126de8a47104a8596b17de56f2d4"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_heads",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.memory_settings_revisions",
+              "count": 0,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_jobs",
+              "count": 3,
+              "sha256": "210f389dad95f6a962a44736864b31cf5d9b0627ced91fffaeba4bcefaef17fd"
+            },
+            {
+              "table": "quellight_product_v1.room_learning_revisions",
+              "count": 2,
+              "sha256": "dd0156f66929c2d68faa6568162c0daf8ba4f315097fa5c9bc5f2e8178de17ce"
+            },
+            {
+              "table": "quellight_product_v1.rooms",
+              "count": 1,
+              "sha256": "ddf8187c85391fbbb022dd81ca3c10d003d835c66f8bc4b28fca85828045b3f8"
+            },
+            {
+              "table": "quellight_product_v1.turn_fragments",
+              "count": 714,
+              "sha256": "cc3ae46c589a1fc8095bd620a187c10a665e6bd7db3fb8ec2b189bd034dd4ac3"
+            }
+          ]
+        },
+        "observedDeskRevisionsAdded": 0,
+        "eventAuthenticationRetries": 0,
+        "lastTurnObservation": {
+          "turnId": "quellight:875a4bec-dfb7-42bc-bce4-2eeb602fb9f9",
+          "status": "completed",
+          "cursor": 1048,
+          "errorCode": null,
+          "transientObservationReads": [],
+          "observationError": null
+        },
+        "observedForeground": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "receipts": [
+            {
+              "sdkId": 1,
+              "role": "conversation",
+              "method": "doStream",
+              "sdkSha256": "d6693978be9ef1d2a0f680ed2caca199f8a01dcd3fa995d0dd58a4d4966ecacd",
+              "elapsedMs": 85467,
+              "retryCount": 0,
+              "requests": [
+                {
+                  "wireId": 2,
+                  "status": 200,
+                  "requestSha256": "31641bfb3c49c253a7e173db268da4525b9d666c1319bf082e6f86c339efaea4",
+                  "bytes": 45947,
+                  "responseMs": 1054,
+                  "streamMs": 85447,
+                  "usage": {
+                    "prompt_tokens": 10239,
+                    "completion_tokens": 7210,
+                    "total_tokens": 17449,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 10176
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 6163
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "maxAddedPromptBytes": 319
+        }
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    }
+  ]
+}

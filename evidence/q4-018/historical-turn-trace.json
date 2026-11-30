@@ -1,0 +1,299 @@
+{
+  "schema": "quellight.q4-018.historical-turn-trace@1",
+  "application": "701df71a52b26416f7e426c51bb864a1d3549121",
+  "providerRequestsIssuedByTrace": 0,
+  "databaseWritesIssuedByTrace": 0,
+  "results": [
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "arm": "on",
+      "stage": "initial",
+      "turnId": "quellight:5ce35b13-1a29-468a-a0ac-2f46990eaf79",
+      "authenticatedObservation": {
+        "status": 503,
+        "code": "CONVERSATION_UNAVAILABLE",
+        "after": 3,
+        "exactTimeRecorded": false
+      },
+      "provider": {
+        "model": "glm-5.3-flash",
+        "http": 200,
+        "wireInputAt": "2026-11-30T11:31:58.861Z",
+        "responseAt": "2026-11-30T11:31:59.925Z",
+        "wireEndAt": "2026-11-30T11:33:48.472Z",
+        "sdkFinishAt": "2026-11-30T11:33:48.486Z",
+        "elapsedMs": 109625,
+        "sdkPublicTextBytes": 5542,
+        "sdkPublicTextSha256": "783f65e41f9c237713c958371ded66fa9232c77359606e99d631defb7ff7e418"
+      },
+      "databaseTimeoutsDuringRequest": [
+        {
+          "at": "2026-11-30T11:33:45.724Z",
+          "backendPid": 27272,
+          "reason": "transaction timeout",
+          "beforeSdkFinishMs": 2762,
+          "attribution": "shared local log, backend only"
+        }
+      ],
+      "product": {
+        "state": "running",
+        "errorCode": null,
+        "admittedAt": "2026-11-30T11:31:58.348Z",
+        "lastWriteAt": "2026-11-30T11:33:40.146Z",
+        "publishedSequence": 7,
+        "terminalTextBytes": null,
+        "terminalTextMatchesSdk": false,
+        "textFragments": 6,
+        "fragmentSequenceRange": [
+          2,
+          7
+        ],
+        "fragmentTextBytes": 20,
+        "fragmentTextSha256": "b8b44adc2c84ce3226dc11008ab438b100dec68f8262ebff46eedc968ec44be5",
+        "nonemptyFragmentTextIsSdkPrefix": true
+      },
+      "indexed": {
+        "state": "running",
+        "isOpen": true,
+        "lastWriteAt": "2026-11-30T11:31:58.405Z",
+        "terminalAt": null,
+        "streamClock": 8,
+        "durableMilestones": [
+          {
+            "sequence": 1,
+            "kind": "response.started",
+            "at": "2026-11-30T11:31:58.751Z"
+          }
+        ]
+      },
+      "native": {
+        "inputWitnesses": 0,
+        "matchingAssistantWitnesses": 0
+      },
+      "conversationRecovery": {
+        "eligibleAtAudit": true,
+        "lease": {
+          "fence": 1,
+          "expiresAt": "2026-11-30T11:36:57.999Z",
+          "ownerRecorded": true
+        }
+      },
+      "previousSettledTurn": null
+    },
+    {
+      "caseId": "h1",
+      "repeat": 2,
+      "arm": "off",
+      "stage": "initial",
+      "turnId": "quellight:2544eee4-0584-4ad0-a910-251fa05f094a",
+      "authenticatedObservation": {
+        "status": 503,
+        "code": "CONVERSATION_UNAVAILABLE",
+        "after": 1,
+        "exactTimeRecorded": false
+      },
+      "provider": {
+        "model": "glm-5.3-flash",
+        "http": 200,
+        "wireInputAt": "2026-11-30T11:41:00.181Z",
+        "responseAt": "2026-11-30T11:41:01.361Z",
+        "wireEndAt": "2026-11-30T11:42:53.120Z",
+        "sdkFinishAt": "2026-11-30T11:42:53.128Z",
+        "elapsedMs": 112947,
+        "sdkPublicTextBytes": 4910,
+        "sdkPublicTextSha256": "4c30a25507c3147a2736e16fda6b155189c33eb8fe359d22f19ae8302ddca7a7"
+      },
+      "databaseTimeoutsDuringRequest": [
+        {
+          "at": "2026-11-30T11:42:33.842Z",
+          "backendPid": 30556,
+          "reason": "transaction timeout",
+          "beforeSdkFinishMs": 19286,
+          "attribution": "shared local log, backend only"
+        }
+      ],
+      "product": {
+        "state": "running",
+        "errorCode": null,
+        "admittedAt": "2026-11-30T11:40:59.061Z",
+        "lastWriteAt": "2026-11-30T11:41:00.127Z",
+        "publishedSequence": 1,
+        "terminalTextBytes": null,
+        "terminalTextMatchesSdk": false,
+        "textFragments": 0,
+        "fragmentSequenceRange": null,
+        "fragmentTextBytes": 0,
+        "fragmentTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "nonemptyFragmentTextIsSdkPrefix": null
+      },
+      "indexed": {
+        "state": "running",
+        "isOpen": true,
+        "lastWriteAt": "2026-11-30T11:40:59.424Z",
+        "terminalAt": null,
+        "streamClock": 1,
+        "durableMilestones": [
+          {
+            "sequence": 1,
+            "kind": "response.started",
+            "at": "2026-11-30T11:41:00.023Z"
+          }
+        ]
+      },
+      "native": {
+        "inputWitnesses": 0,
+        "matchingAssistantWitnesses": 0
+      },
+      "conversationRecovery": {
+        "eligibleAtAudit": true,
+        "lease": {
+          "fence": 1,
+          "expiresAt": "2026-11-30T11:45:58.586Z",
+          "ownerRecorded": true
+        }
+      },
+      "previousSettledTurn": null
+    },
+    {
+      "caseId": "b1",
+      "repeat": 2,
+      "arm": "on",
+      "stage": "clarification-continuation",
+      "turnId": "quellight:9c7e29a2-5ba4-4c77-b3f4-e8e4a1f06a8d",
+      "authenticatedObservation": {
+        "status": 503,
+        "code": "CONVERSATION_UNAVAILABLE",
+        "after": 1,
+        "exactTimeRecorded": false
+      },
+      "provider": {
+        "model": "glm-5.3-flash",
+        "http": 200,
+        "wireInputAt": "2026-11-30T11:46:35.750Z",
+        "responseAt": "2026-11-30T11:46:36.856Z",
+        "wireEndAt": "2026-11-30T11:47:35.909Z",
+        "sdkFinishAt": "2026-11-30T11:47:35.926Z",
+        "elapsedMs": 60176,
+        "sdkPublicTextBytes": 4833,
+        "sdkPublicTextSha256": "2daffa733fdc5db617a7e5b5a6691f324870cb0b18d81041dbb76128b26f9465"
+      },
+      "databaseTimeoutsDuringRequest": [
+        {
+          "at": "2026-11-30T11:46:51.892Z",
+          "backendPid": 21320,
+          "reason": "idle-in-transaction timeout",
+          "beforeSdkFinishMs": 44034,
+          "attribution": "shared local log, backend only"
+        }
+      ],
+      "product": {
+        "state": "running",
+        "errorCode": null,
+        "admittedAt": "2026-11-30T11:46:34.825Z",
+        "lastWriteAt": "2026-11-30T11:46:35.669Z",
+        "publishedSequence": 1,
+        "terminalTextBytes": null,
+        "terminalTextMatchesSdk": false,
+        "textFragments": 0,
+        "fragmentSequenceRange": null,
+        "fragmentTextBytes": 0,
+        "fragmentTextSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "nonemptyFragmentTextIsSdkPrefix": null
+      },
+      "indexed": {
+        "state": "running",
+        "isOpen": true,
+        "lastWriteAt": "2026-11-30T11:46:34.935Z",
+        "terminalAt": null,
+        "streamClock": 1,
+        "durableMilestones": [
+          {
+            "sequence": 1,
+            "kind": "response.started",
+            "at": "2026-11-30T11:46:35.602Z"
+          }
+        ]
+      },
+      "native": {
+        "inputWitnesses": 0,
+        "matchingAssistantWitnesses": 0
+      },
+      "conversationRecovery": {
+        "eligibleAtAudit": true,
+        "lease": {
+          "fence": 3,
+          "expiresAt": "2026-11-30T11:51:34.537Z",
+          "ownerRecorded": true
+        }
+      },
+      "previousSettledTurn": {
+        "turnId": "quellight:c09e00c7-0904-44e4-9147-a84c5eef255f",
+        "sdkFinishAt": "2026-11-30T11:45:50.160Z",
+        "product": {
+          "state": "settled",
+          "errorCode": null,
+          "admittedAt": "2026-11-30T11:44:04.087Z",
+          "lastWriteAt": "2026-11-30T11:46:33.930Z",
+          "publishedSequence": 1125,
+          "terminalTextBytes": 4912,
+          "terminalTextMatchesSdk": true,
+          "textFragments": 1120,
+          "fragmentSequenceRange": [
+            2,
+            1121
+          ],
+          "fragmentTextBytes": 4912,
+          "fragmentTextSha256": "637a0b1ea1957ef9f1971127926e9bab9d8a57ea27a6b269ade114147bca6a96",
+          "nonemptyFragmentTextIsSdkPrefix": true
+        },
+        "indexed": {
+          "state": "completed",
+          "isOpen": false,
+          "lastWriteAt": "2026-11-30T11:46:33.911Z",
+          "terminalAt": "2026-11-30T11:46:33.911Z",
+          "streamClock": 1125,
+          "durableMilestones": [
+            {
+              "sequence": 1,
+              "kind": "response.started",
+              "at": "2026-11-30T11:44:04.513Z"
+            },
+            {
+              "sequence": 1122,
+              "kind": "usage.updated",
+              "at": "2026-11-30T11:46:33.672Z"
+            },
+            {
+              "sequence": 1123,
+              "kind": "memory.updated",
+              "at": "2026-11-30T11:46:33.755Z"
+            },
+            {
+              "sequence": 1124,
+              "kind": "content.completed",
+              "at": "2026-11-30T11:46:33.808Z"
+            },
+            {
+              "sequence": 1125,
+              "kind": "response.completed",
+              "at": "2026-11-30T11:46:33.850Z"
+            }
+          ]
+        },
+        "native": {
+          "inputWitnesses": 1,
+          "matchingAssistantWitnesses": 1
+        },
+        "conversationRecovery": {
+          "eligibleAtAudit": true,
+          "lease": {
+            "fence": 3,
+            "expiresAt": "2026-11-30T11:51:34.537Z",
+            "ownerRecorded": true
+          }
+        }
+      }
+    }
+  ]
+}

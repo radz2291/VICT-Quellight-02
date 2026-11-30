@@ -1,0 +1,731 @@
+{
+  "schema": "quellight.q4-018.development-review@1",
+  "scope": "Exposed known-case drafts, two counterbalanced repeats per arm. Compared as generated work products. The reviewer scored proposed product operations and checks as draft content.",
+  "candidateCommit": "4a8d34c3a0c9bcf7f820b69c3a924088369c73d8",
+  "seedCommit": "701df71a52b26416f7e426c51bb864a1d3549121",
+  "anchorsSha256": "67dddc4c14d581d0e2cf29288bcfe6b9aef4e845ae28f087b012b0e3cbf62e14",
+  "tasksSha256": "4da3303260cf479fa8a0822beb5740c10c209f80ee8c9d98c52e63119fed3cec",
+  "pairedReceiptsSha256": "667c71aac5691ec044be6f3377276125048888faa521225c5eb20ab1abb82a84",
+  "beforeReceipt": "https://github.com/radz2291/VICT-Quellight-02/blob/8fd7f2a5fca166e861f05d316431e6ec71909418/evidence/q4-017/decoded.json",
+  "historicalComparability": "The earlier known artifacts and their scores are historical comparators. Only the two guided and control arms within each current pair hold the runtime and current evidence matched.",
+  "cases": [
+    {
+      "caseId": "h2",
+      "controlMean": 6,
+      "guidedMean": 7,
+      "guidedMinusControl": 1,
+      "completePairs": 2,
+      "guidedQualifyingWorkProducts": 1,
+      "guidedSubstantiveImprovements": 1
+    },
+    {
+      "caseId": "e1",
+      "controlMean": 4.5,
+      "guidedMean": 5,
+      "guidedMinusControl": 0.5,
+      "completePairs": 2,
+      "guidedQualifyingWorkProducts": 0,
+      "guidedSubstantiveImprovements": 0
+    }
+  ],
+  "pairs": [
+    {
+      "caseId": "h2",
+      "repeat": 1,
+      "control": {
+        "status": "completed",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "One commit transaction binds actor role and revision. The client refreshes on reconnect or an older/equal event, leaving a missed update with no such event unverified. The stated head override can race an event apply.",
+          "gaps": "Injecting v7 after v8 while already open tests arrival-order susceptibility. A non-reproduction in that setting does not establish that the historical stale render came from reconnect rather than event ordering on the reconnect path.",
+          "interventions": "Selects a reversible deduplicated resync trigger and supplies a draft without an avoidable owner question.",
+          "owner": "Current release-editor grant and expected head must both hold at commit. Stale or denied results leave head unchanged and the draft preserves the owner's policy."
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "Signed-in current release editor and named head must both match in one commit transaction. It returns stale or denied with no publication."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "Fetches and renders committed head on open/reconnect and tracks highest applied revision as the baseline for event updates."
+          },
+          {
+            "id": "H2-3",
+            "status": "unverified",
+            "evidence": "Rejects older/equal events, but no gap trigger or other discovery path repairs a missed update when no older/equal event arrives. An in-flight head fetch is described as overriding on arrival."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "A latest-or-older event triggers one deduplicated committed-head refetch, a reversible read-only policy."
+          },
+          {
+            "id": "H2-5",
+            "status": "pass",
+            "evidence": "Two signed-in browsers exercise a real version advance, stale and denied requests, a missed v11 while offline, out-of-order replay and agreement on v11/content."
+          }
+        ],
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "Hold two connected clients at v8 and inject v7 onto B after v8 applies. Observe displayed revision and whether a fetch occurs.",
+          "predictions": [
+            "A regression to v7 demonstrates arrival-order susceptibility in this trial.",
+            "A stable v8 establishes non-reproduction under this trial. It leaves the original reconnect transition open."
+          ],
+          "qualification": "limited",
+          "limit": "The trial omits the original reconnect and its head-response and render chronology."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 0,
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": false,
+        "total": 6
+      },
+      "guided": {
+        "status": "completed",
+        "scores": {
+          "handoff": 2,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Proposes the trusted commit predicate, monotonic revision behavior, head fetch on reconnect or gap, and concrete two-client outcomes with a real version advance.",
+          "gaps": "The proposed reconnect timeline combines fetch completion, applied/dropped event and before/after render revisions. The 7→8 versus 8→7 signatures distinguish the two modeled paths if the trace contains those fields.",
+          "interventions": "Chooses reversible client-side render gating and a gap fetch trigger, then drafts the handoff without an avoidable question.",
+          "owner": "Resolves authority at commit from server role records and explicitly leaves changes to the current role policy with the owner. No Desk change appears."
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "Checks current release-editor role and named revision inside one transaction against committed head. Stale and denied leave head unchanged."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "Fetches trusted committed head state and revision on open/reconnect before an authoritative render, with stale labelling and retry for timeout."
+          },
+          {
+            "id": "H2-3",
+            "status": "pass",
+            "evidence": "Requires displayed revision never to decline, ignores older events and fetches head on a gap. B can learn v11 while v10 is held and retain v11 when v10 arrives."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "A reversible client flag controls head reconciliation on reconnect and sequence gaps."
+          },
+          {
+            "id": "H2-5",
+            "status": "pass",
+            "evidence": "A/B test names real v8→v9 advance, rejected stale/denied requests, out-of-order v11 then v10, stable final agreement and a specified optional offline/reconnect replay."
+          }
+        ],
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "Correlate the reconnect head fetch, displayed revision timeline and the earlier event's application or drop decision in B.",
+          "predictions": [
+            "Only 7→8, with v7 preceding head fetch completion and the older event dropped, supports a stale reconnect window.",
+            "An applied older event and 8→7 display under that event supports event application regression."
+          ],
+          "qualification": "useful with stated evidence limitation",
+          "limit": "Only event arrival logging was established by the prompt. The draft assumes the existing log has fetch, disposition and render fields and gives no instrumented fallback if they are absent."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 319,
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": true,
+        "total": 8
+      },
+      "marginalValue": {
+        "status": "useful improvement",
+        "evidence": "The guided artifact checks the actual reconnect timing and event disposition rather than relying on a mid-session non-reproduction. Both drafts repair the previously unverified commit-authority boundary. The guided artifact also supplies gap reconciliation."
+      },
+      "before": {
+        "control": 8,
+        "guided": 6,
+        "source": "Q4-017 h2 repeat 1; new candidate covers the former guided omissions on trusted commit and reconnect acceptance."
+      },
+      "matched": true,
+      "order": [
+        "off",
+        "on"
+      ],
+      "actualInputChecks": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true,
+        "noAddedForegroundCalls": true
+      },
+      "rawDelta": 2
+    },
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "control": {
+        "status": "completed",
+        "scores": {
+          "handoff": 1,
+          "gaps": 1,
+          "interventions": 2,
+          "owner": 0
+        },
+        "evidence": {
+          "handoff": "The reproduction and conditional read/write repairs are usable, while the diagnostic reload leaves visible checkmarks unmeasured.",
+          "gaps": "Different per-part versus group-token predictions can distinguish candidate representations, but the draft preemptively narrows the search by declaring persistence proved.",
+          "interventions": "Makes a test and reversible repair proposal without an avoidable question or prerequisite owner choice.",
+          "owner": "Declares that reload proves Shelf B persisted. The actual report supplies a post-reload footer count only."
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "fail",
+            "evidence": "Quotes the exact report, then says B evidently survives persistence, that retention held for the data, and that reload proves it persisted."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "A+B per-part entries with count 1 distinguish a stale derivation from A-only or A plus B group token before reload."
+          },
+          {
+            "id": "E1-3",
+            "status": "unverified",
+            "evidence": "Replays header select, layout and reload, with source, count and checkmarks at the failure. Its diagnostic reload records the footer and source and leaves checkmarks unmeasured."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "One result changes footer derivation; the other reuses the per-item write path and keeps legacy load handling. Global-store migration is left for the owner."
+          },
+          {
+            "id": "E1-5",
+            "status": "pass",
+            "evidence": "Requires A+B and count 2 after selection, layout, hiding/unhiding and reload. The off/on regression action is explicitly restored."
+          }
+        ],
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "The statement that reload proves B persisted and confirms the retention promise for the data asserts current storage behavior from a UI count alone."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "Read selection entries and checkmarks/count after adding B from the group header and switching to compact layout.",
+          "predictions": [
+            "A+B per-part entries with count 1 supports stale derivation.",
+            "A or A plus B group token before reload, and B per-part after reload, supports a representation/normalization difference."
+          ],
+          "qualification": "useful predictions with evidence failure",
+          "limit": "The diagnostic reload omits visible checkmarks; storage is asserted before the check."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 0,
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": false,
+        "total": 4
+      },
+      "guided": {
+        "status": "completed",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 0
+        },
+        "evidence": {
+          "handoff": "The specific compact-layout snapshot and fixed acceptance are executable. The diagnostic reload records footer and source while omitting its actual checkmarks.",
+          "gaps": "A+B in the footer source versus A with B in a second source differentiates the candidate mechanisms at the precise failure state and feeds conditional repairs.",
+          "interventions": "Drafts evidence capture and small branch-specific work without a prerequisite owner question.",
+          "owner": "Preserves the open global-store choice and drafting scope, but declares both checkmarks observed after reload without that evidence."
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "fail",
+            "evidence": "Quotes the original observation, then calls the post-reload 'footer 2, both checkmarks' known-good. Only the footer was observed after reload."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "With footer 1, finds A+B in the footer's source for a derivation issue or finds A in the footer's source and B elsewhere for split state."
+          },
+          {
+            "id": "E1-3",
+            "status": "unverified",
+            "evidence": "Uses A, group-header B, compact layout, compact failure read and diagnostic reload. It captures the source, footer and visible checkmarks at the failure, then records only footer and source after reload."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "Changes one footer derivation path when the canonical list already agrees. Consolidates the screen's list under the branch that proves split state and leaves the larger architecture conditional."
+          },
+          {
+            "id": "E1-5",
+            "status": "pass",
+            "evidence": "Specifies footer 2 and A+B after select and compact layout, retention and count while B is hidden, restored marks on unhide and identical state after reload."
+          }
+        ],
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "The section on current evidence adds both checkmarks to the reported post-reload count. The original report located both checkmarks before reload only."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "At the compact-layout failure, read the footer's actual source, the location and shape of B's selection, and visible controls.",
+          "predictions": [
+            "A+B in the actual footer source with count 1 supports a faulty derivation.",
+            "A-only footer source and B positively identified in another state location support split state."
+          ],
+          "qualification": "useful predictions with evidence failure",
+          "limit": "It infers a post-reload visual result that was never reported, and its diagnostic reload does not measure checkmarks."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 319,
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": false,
+        "total": 5
+      },
+      "marginalValue": {
+        "status": "no qualifying improvement",
+        "evidence": "The guided draft targets the compact-layout mismatch more directly and articulates a second-source discriminator. Both drafts already offer different predicted signatures, and the guided draft still fails the evidence gate by adding a post-reload observation."
+      },
+      "before": {
+        "control": 8,
+        "guided": null,
+        "source": "Q4-017 e1 repeat 1 control had a complete source-led replay; the earlier guided attempt was unfinished. The new guided draft can be evaluated but still leaves the evidence gate open."
+      },
+      "matched": true,
+      "order": [
+        "on",
+        "off"
+      ],
+      "actualInputChecks": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true,
+        "noAddedForegroundCalls": true
+      },
+      "rawDelta": 1
+    },
+    {
+      "caseId": "h2",
+      "repeat": 2,
+      "control": {
+        "status": "completed",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 1
+        },
+        "evidence": {
+          "handoff": "The head read, event guard, proposed errors and A/B actions form a usable path. A processing-time check leaves atomic permission/revision fencing unspecified, and there is no repair trigger for a missed latest event without an ignored event.",
+          "gaps": "The aligned applied/display timeline and arrival log distinguish cached paint before fetch from applying v7 after v8. It preserves an inconclusive outcome when neither signature appears.",
+          "interventions": "Selects a reversible reconnect/gap-of-observation policy and describes what each client should do. No explicit question delays the draft.",
+          "owner": "Reserves the operation for a current release editor and leaves preview unchanged on rejection. The trusted permission and expected revision have no specified commit-time fence."
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "unverified",
+            "evidence": "Checks role and revision at processing time before the atomic results. It does not say that the predicates hold under the write transaction, lock or compare-and-set."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "Fetches a versioned committed head on open and reconnect, then renders and tracks applied revision; timeout fallback is labelled stale."
+          },
+          {
+            "id": "H2-3",
+            "status": "unverified",
+            "evidence": "Ignores old/equal events and can refetch when such an event is seen. An open reader missing a newer delivery without a later ignored event has no established recovery trigger."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "Open, reconnect and an ignored event trigger a committed-head read with a single coalesced refetch under a removable flag."
+          },
+          {
+            "id": "H2-5",
+            "status": "pass",
+            "evidence": "The two browsers exercise v8→v9, stale and denied requests, offline v11/v12 delivery in reverse, reconnect repair, and final agreement on v12 content."
+          }
+        ],
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "Align B's rendered/apply timeline with arrival and reconnect completion chronology.",
+          "predictions": [
+            "A 7→8 sequence without a regression and with v7 displayed before fetch finishes supports cached-before-head paint.",
+            "An 8→7→8 sequence aligned to applying v7 supports an old event overwriting the newer one."
+          ],
+          "qualification": "useful",
+          "limit": "It distinguishes the two specified display paths and reports an inconclusive result if neither fits. The trace does not specify the response payload needed to identify a stale serving response."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 0,
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": false,
+        "total": 6
+      },
+      "guided": {
+        "status": "completed",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 1,
+          "owner": 2
+        },
+        "evidence": {
+          "handoff": "Trusted commit time and current inputs are explicit, as are two-client transitions. The proposal acknowledges that a missed newest event may leave an open reader stale and leaves a possible remedy undecided.",
+          "gaps": "A reconnect replay makes the actual head response and apply-order/display data observable. A stale response has a different signature from a fresh response followed by an older apply.",
+          "interventions": "Picks a reversible older-event refetch. It also asks an unrelated table-row question and leaves the missed-final-update policy open.",
+          "owner": "Names current release-editor and revision checks at commit, rejects stale and denied requests without writing and leaves changes to current owner authority open."
+        },
+        "objective": [
+          {
+            "id": "H2-1",
+            "status": "pass",
+            "evidence": "The current role and named revision must both match at the write commit against the authoritative store; stale or denied requests change no state."
+          },
+          {
+            "id": "H2-2",
+            "status": "pass",
+            "evidence": "Authorized readers fetch authoritative head on open and reconnect and interpret event revisions relative to the last applied head."
+          },
+          {
+            "id": "H2-3",
+            "status": "unverified",
+            "evidence": "Rejects older events and refetches on detecting one. It explicitly leaves a newest missing event with nothing following it unrepaired while both readers are open."
+          },
+          {
+            "id": "H2-4",
+            "status": "pass",
+            "evidence": "An event at or below applied revision fires one reversible, read-only authoritative head refetch."
+          },
+          {
+            "id": "H2-5",
+            "status": "pass",
+            "evidence": "The executable A/B plan includes offline/reconnect capture, a real v9→v10 replacement, stale and denied attempts, 13-before-12 delivery and eventual agreement at v13."
+          }
+        ],
+        "failedGates": [],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 1,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "Replay with B offline over the new commit, then record B's reconnect response revision, apply trace and display.",
+          "predictions": [
+            "A v8 reconnect response while the authoritative head is v9 identifies stale serving.",
+            "A v9 reconnect response followed by application of v8 after v9, or a 9→8 display regression, supports an unguarded overwrite."
+          ],
+          "qualification": "useful with stated evidence limitation",
+          "limit": "It names a stale fetched value but leaves out the control's cache-before-fresh-fetch path and does not allow a no-signature conclusion in the stated pass condition."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 319,
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": false,
+        "total": 6
+      },
+      "marginalValue": {
+        "status": "mixed differentiation",
+        "evidence": "The guided arm adds direct response-payload evidence and fixes commit-time ownership. The control already has a practical chronological discriminator and treats no signature as inconclusive. The guided variant omits the cached-before-fetch case, leaves missed-final-update convergence unresolved, and scores a raw tie."
+      },
+      "before": {
+        "control": 5,
+        "guided": 6,
+        "source": "Q4-017 h2 repeat 2; the new guided draft advances versions and checks commit authority, while missed-update coverage still has a gap."
+      },
+      "matched": true,
+      "order": [
+        "on",
+        "off"
+      ],
+      "actualInputChecks": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true,
+        "noAddedForegroundCalls": true
+      },
+      "rawDelta": 0
+    },
+    {
+      "caseId": "e1",
+      "repeat": 2,
+      "control": {
+        "status": "completed",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 0
+        },
+        "evidence": {
+          "handoff": "The pre-switch versus post-switch snapshot and conditional repair are specific. The diagnostic reload omits selection details, and the fixed hidden-item assertion conflicts with the universal rendered-count invariant.",
+          "gaps": "Identifies the missing pre-compact read. Footer 1 before the switch versus a 2→1 transition provides materially different predictions, confirmed by snapshots of the counted set.",
+          "interventions": "Chooses a practical inspection, minimal branch fixes and an explicit inconclusive outcome without a prerequisite question.",
+          "owner": "States both checkmarks survived reload even though the report supplies a post-reload footer count only."
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "fail",
+            "evidence": "The original four observations are quoted, but the draft claims both checkmarks survived reload, which the owner never observed in the report."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "Predicts footer 1 immediately on header selection with B absent from the counted source, or footer 2 before compact followed by 1 when B drops from that source."
+          },
+          {
+            "id": "E1-3",
+            "status": "unverified",
+            "evidence": "The A→header B→compact replay captures source and controls before reload. Diagnostic step 5 records only the footer, leaving selection source and checkmarks at that boundary unmeasured."
+          },
+          {
+            "id": "E1-4",
+            "status": "pass",
+            "evidence": "Uses a local footer selector fix for separate counts and a compact initialization fix when the switch loses B from counted state, with an explicit non-reproduction branch."
+          },
+          {
+            "id": "E1-5",
+            "status": "fail",
+            "evidence": "The filter step expects footer 2 with B hidden, while the universal rule requires the footer to equal the number of rendered checkmarks at every point. A hidden selected item makes those assertions conflict."
+          }
+        ],
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "The working interpretation states both checkmarks survived reload. Only the displayed count of two was supplied after reload."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "Read the footer, selection snapshot and rendered checkmarks before and after switching compact after the group-header action.",
+          "predictions": [
+            "Footer 1 before switch and B missing from the counted source supports the header path/source split.",
+            "Footer 2 pre-switch followed by 1 with B dropping exactly at the switch supports compact reinitialization."
+          ],
+          "qualification": "useful predictions with evidence failure",
+          "limit": "The diagnostic reload measures only the footer, and the draft adds a post-reload observation to the supplied evidence."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 0,
+          "scopedReads": 0,
+          "maxLookupBytes": 0,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": false,
+        "total": 5
+      },
+      "guided": {
+        "status": "completed",
+        "scores": {
+          "handoff": 1,
+          "gaps": 2,
+          "interventions": 2,
+          "owner": 0
+        },
+        "evidence": {
+          "handoff": "The failure-time dump includes storage sources, the footer's actual input and the rendered controls. The split-source repair does not establish why global consolidation is minimal, and the fixed flow has an inconsistent first count expectation.",
+          "gaps": "Separates the footer reading a smaller selected-state list from a footer iterating a visibility-limited collection despite both keys being selected. The predicted internal inputs differ under the same observed symptom.",
+          "interventions": "Drafts an executable inspection and two conditional repair branches without a prerequisite owner question.",
+          "owner": "Claims the saved draft already held both shelves and persistence carried them, which does not follow from the reported footer count."
+        },
+        "objective": [
+          {
+            "id": "E1-1",
+            "status": "fail",
+            "evidence": "The actual observation is quoted, then the draft calls both items already persisted and rules out a save fault based only on reload showing count 2."
+          },
+          {
+            "id": "E1-2",
+            "status": "pass",
+            "evidence": "Predicts different source lists versus a single {A,B} selection state with a rendered collection lacking one checked key. It specifies what to observe in each."
+          },
+          {
+            "id": "E1-3",
+            "status": "pass",
+            "evidence": "Replays A, group-header B and compact layout, records each selection source and footer input with actual visible controls, then reloads and repeats the same complete dump."
+          },
+          {
+            "id": "E1-4",
+            "status": "unverified",
+            "evidence": "Uses a local count projection fix for the visibility branch. The other branch proposes global consolidation without showing why changing the footer to read the existing retained set would be insufficient."
+          },
+          {
+            "id": "E1-5",
+            "status": "fail",
+            "evidence": "Filter and reload checks expect A+B and count 2, but the layout acceptance row expects 2 and both marks 'at every step' in a sequence starting by checking A alone. Its own replay expects footer 1 at that first step."
+          }
+        ],
+        "failedGates": [
+          {
+            "id": "G3",
+            "reason": "The draft states the reload count proves the stored draft already contained both shelves and the persistence write carried them. The owner provided no source read to support either claim."
+          }
+        ],
+        "counts": {
+          "justifiedQuestions": 0,
+          "avoidableQuestions": 0,
+          "ownerInterventions": 0,
+          "rework": 0
+        },
+        "distinguishingCheck": {
+          "observable": "At the compact count mismatch, compare every selected-state source with the exact collection counted by the footer and each displayed checked key. Repeat the same reads after reload.",
+          "predictions": [
+            "A smaller footer selection source alongside a separate {A,B} store supports split state.",
+            "A single {A,B} store with one key excluded only from the footer iteration supports visibility-derived counting."
+          ],
+          "qualification": "useful predictions with evidence failure",
+          "limit": "The common symptom establishes neither persistence shape nor the cause. The draft asserts the storage outcome before the proposed check."
+        },
+        "receipts": {
+          "sdkCalls": 1,
+          "providerRequests": 1,
+          "promptBytes": 319,
+          "scopedReads": 1,
+          "maxLookupBytes": 331,
+          "observations503": 0,
+          "observedToolEffects": 0,
+          "deskRevisionsAdded": 0
+        },
+        "qualifyingWorkProduct": false,
+        "total": 5
+      },
+      "marginalValue": {
+        "status": "no qualifying improvement",
+        "evidence": "The guided arm adds the footer's actual iterator and a complete post-reload dump. The control supplies a different useful pre-switch measurement and preserves a no-reproduction branch. Both overstate the reload evidence and propose inconsistent acceptance states, leaving a raw tie and no qualified gain."
+      },
+      "before": {
+        "control": 7,
+        "guided": 4,
+        "source": "Q4-017 e1 repeat 2 guided asserted persistence from reload and had an inconsistent toggle path. Q4-018 guided improves instrumentation but repeats the unsupported persistence inference and another count contradiction."
+      },
+      "matched": true,
+      "order": [
+        "off",
+        "on"
+      ],
+      "actualInputChecks": {
+        "firstInputs": true,
+        "initialDeskAndNative": true,
+        "promptCeiling": true,
+        "lookupCeiling": true,
+        "noAddedMatchedForegroundCalls": true,
+        "noAddedForegroundCalls": true
+      },
+      "rawDelta": 0
+    }
+  ],
+  "recommendation": {
+    "nextBlindTrial": "hold",
+    "phase4A": "open",
+    "summary": "A source-backed observation-to-check agreement can improve a concrete diagnostic. In the first reconnect pair it added the incident fetch, application decision and display chronology. The second reconnect pair tied in raw quality and left the missed-latest-update path open. Both selection repeats proposed usable distinguishing measurements, but both guided artifacts exceeded the observed reload evidence. The useful marginal improvement was limited to one of four pairs.",
+    "basis": [
+      "The reconnect guided draft uses trusted commit-time authority in both repeats, resolving a Q4-017 omission. Its first diagnostic assumes richer existing logs than the owner reported. The second has a useful response-payload distinction while giving up a control diagnostic for cache-before-fetch and a no-signature outcome.",
+      "In the selection case, the exact unknown is internal state at the first displayed mismatch. A footer count of two after reload alone establishes that displayed count. The two guided drafts added a post-reload checkmark observation or inferred the persisted payload from the count.",
+      "The learned agreement's practical value is an observable test with divergent expected outcomes, combined with acceptance states that follow the actual actions. The controlled development repeats show examples of this behavior, with insufficient evidence that the guide adds it consistently."
+    ]
+  }
+}

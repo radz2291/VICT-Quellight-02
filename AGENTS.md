@@ -52,6 +52,8 @@ Q4-014 uses an isolated app candidate on the Q4-007 and Q4-008 installed memory 
 
 Room guidance uses eligible original excerpts and an immutable room revision. Keep background source, authority, configuration and prior-revision checks in place. Admit one compact room block before Desk and retain the exact selected revision on the turn. Owner care is reached from More → Memory. Production remains on its separate release record.
 
+Q4-018 qualifies foreground reply recovery on the Q4-017 frozen application. The indexed terminal state and public transcript projection each require durable confirmation. Retry only an exact original command or an authenticated read that retains its turn and cursor. On restart, a durable Stop intent governs interruption. The [Q4-018 evidence](evidence/q4-018/README.md) records the frozen inputs, live proof and exposed development comparison. Phase 4A has a separate fresh blind gate.
+
 ## Current continuity
 
 On 17 November 2026 the owner approved the **Phase 3 collaborative Desk and learned working method**. Delegated backend/UI work, root integration and independent verification completed the [execution plan](docs/PHASE-3-PLAN.md) on existing free services. Local desktop/phone inspection preceded hosted delivery. Desk collaboration means revision-checked saved text/Markdown, not simultaneous cursors. Deeper attunement remains Phase 4 and was not implemented.

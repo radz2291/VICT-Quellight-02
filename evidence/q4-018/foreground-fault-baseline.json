@@ -1,0 +1,84 @@
+{
+  "schema": "quellight.q4-018.actual-postgres-terminal-fault@1",
+  "mode": "baseline",
+  "turnId": "quellight:91d6cc5e-3207-489a-8553-ae109f0f799f",
+  "provider": {
+    "mode": "deterministic-fixture",
+    "foregroundCalls": 1,
+    "externalRequests": 0,
+    "sdkFinishedAt": "2026-11-30T12:17:43.057Z",
+    "publicText": {
+      "bytes": 95,
+      "sha256": "a25a000289b78c4d21348c076f1acb73a81430386d6fc23d1e2ac67fbbfc117d"
+    }
+  },
+  "fault": {
+    "phase": "indexed-completed-terminal-write",
+    "postgresCondition": "transaction_timeout",
+    "documentedSqlState": "25P04",
+    "injected": {
+      "at": "2026-11-30T12:17:43.250Z",
+      "backendPid": 17904
+    },
+    "fatal": {
+      "at": "2026-11-30T12:17:48.259Z",
+      "backendPid": 17904
+    },
+    "indexedTransactionTimeoutMs": 5000,
+    "injectedWaitMs": 5250,
+    "completedPortAttempts": 1
+  },
+  "indexed": {
+    "status": "failed",
+    "errorCode": "VICT_TURN_FAILED",
+    "durableMilestones": [
+      {
+        "sequence": 1,
+        "kind": "response.started",
+        "at": "2026-11-30T12:17:42.995Z"
+      },
+      {
+        "sequence": 3,
+        "kind": "usage.updated",
+        "at": "2026-11-30T12:17:43.161Z"
+      },
+      {
+        "sequence": 4,
+        "kind": "memory.updated",
+        "at": "2026-11-30T12:17:43.189Z"
+      },
+      {
+        "sequence": 5,
+        "kind": "content.completed",
+        "at": "2026-11-30T12:17:43.205Z"
+      },
+      {
+        "sequence": 6,
+        "kind": "response.completed",
+        "at": "2026-11-30T12:17:43.220Z"
+      }
+    ]
+  },
+  "app": {
+    "executionState": "interrupted",
+    "errorCode": "VICT_TURN_FAILED",
+    "publishedSequence": 6,
+    "fragmentsMatchSdk": true,
+    "outputMatchesSdk": true,
+    "nativeAssistantWitnesses": 1,
+    "conversationTurnCount": 1
+  },
+  "authenticated": {
+    "observedStatuses": [
+      200,
+      503
+    ],
+    "reopenedStatus": 200,
+    "reopenedAfter": 6,
+    "reopenedStatusMatches": true,
+    "status": "failed",
+    "projectionSettled": true,
+    "finalTextMatchesSdk": true,
+    "replayTurnId": "quellight:91d6cc5e-3207-489a-8553-ae109f0f799f"
+  }
+}

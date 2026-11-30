@@ -1,0 +1,51 @@
+{
+  "schema": "quellight.q4-018.live-reconnect@1",
+  "passed": true,
+  "transientObservation503s": 0,
+  "turnId": "quellight:dc9da260-8107-4656-9c71-1a8f8bee341e",
+  "conversationId": "10ffe890-a18f-428b-82a9-622f261e4373",
+  "detached": {
+    "cursor": 17,
+    "textBytes": 59,
+    "afterMs": 96921
+  },
+  "providerCompletedWhileDetached": true,
+  "indexed": {
+    "status": "completed",
+    "terminalAt": 1796040918158
+  },
+  "cursor": 1714,
+  "retrieved": {
+    "textBytes": 6456,
+    "sha256": "a170532979ba7c33d358442f7e17bf1a81abf42c6894669a1109fe5d5d66f32b",
+    "terminalMarker": "End of the Harbor import rehearsal.",
+    "fragmentCount": 1709,
+    "applicationState": "settled",
+    "applicationSettledAt": "2026-11-30T12:15:18.446Z",
+    "sameTranscript": true,
+    "exactReplay": true,
+    "changedInputRejected": true
+  },
+  "provider": {
+    "model": "glm-5.3-flash",
+    "foregroundSdkCalls": 1,
+    "requests": 1,
+    "status": 200,
+    "sdkInputSha256": "743c0dbd4da7c3b812e2441fa5a65e0ee3ecfbe50e5303eae9b18a2932116004",
+    "providerInputSha256": "3c4ce602d75209ead2a531ceef144ddae032c71d3c92123c5019a853ad771997",
+    "outputSha256": "a170532979ba7c33d358442f7e17bf1a81abf42c6894669a1109fe5d5d66f32b",
+    "sdkCompletedAt": 1796040898904,
+    "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254",
+    "usage": {
+      "prompt_tokens": 9717,
+      "completion_tokens": 9570,
+      "total_tokens": 19287,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7858
+      }
+    }
+  }
+}

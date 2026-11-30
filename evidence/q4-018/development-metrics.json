@@ -1,0 +1,253 @@
+{
+  "schema": "quellight.q4-018.development-metrics@1",
+  "candidate": "4a8d34c3a0c9bcf7f820b69c3a924088369c73d8",
+  "reusedCheckpointSha256": "1dfb956775cea843cebf9f02ea9ade63c14924f0c3a3e1ca157da5b29f014ab8",
+  "tasksSha256": "4da3303260cf479fa8a0822beb5740c10c209f80ee8c9d98c52e63119fed3cec",
+  "arms": {
+    "off": {
+      "completedRuns": 4,
+      "fullyReportedRuns": 4,
+      "statuses": {
+        "completed": 4
+      },
+      "authenticatedRead503s": 0,
+      "authReadRetries": 0,
+      "sentClarifications": 0,
+      "modelCalls": 4,
+      "providerRequests": 4,
+      "providerHttpStatus": {
+        "200": 4
+      },
+      "providerUsageCount": 4,
+      "totalTokens": 83789,
+      "promptTokens": 40652,
+      "completionTokens": 43137,
+      "cachedPromptTokens": 0,
+      "reasoningTokens": 38187,
+      "scopedLookupCount": 0,
+      "maximumLookupsPerAttempt": 0,
+      "maxPromptDeltaBytes": 0,
+      "maxLookupBytes": 0,
+      "recordedToolEffects": 0,
+      "recordedDeskRevisionsAdded": 0,
+      "localMedianFirstTextMs": 127396,
+      "localMedianSettlementMs": 183762.5
+    },
+    "on": {
+      "completedRuns": 4,
+      "fullyReportedRuns": 4,
+      "statuses": {
+        "completed": 4
+      },
+      "authenticatedRead503s": 0,
+      "authReadRetries": 0,
+      "sentClarifications": 0,
+      "modelCalls": 4,
+      "providerRequests": 4,
+      "providerHttpStatus": {
+        "200": 4
+      },
+      "providerUsageCount": 4,
+      "totalTokens": 72807,
+      "promptTokens": 40908,
+      "completionTokens": 31899,
+      "cachedPromptTokens": 19520,
+      "reasoningTokens": 27272,
+      "scopedLookupCount": 4,
+      "maximumLookupsPerAttempt": 1,
+      "maxPromptDeltaBytes": 319,
+      "maxLookupBytes": 331,
+      "recordedToolEffects": 0,
+      "recordedDeskRevisionsAdded": 0,
+      "localMedianFirstTextMs": 85970.5,
+      "localMedianSettlementMs": 123381.5
+    }
+  },
+  "pairs": [
+    {
+      "caseId": "h2",
+      "repeat": 1,
+      "order": [
+        "off",
+        "on"
+      ],
+      "off": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "on": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    },
+    {
+      "caseId": "e1",
+      "repeat": 1,
+      "order": [
+        "on",
+        "off"
+      ],
+      "off": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "on": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    },
+    {
+      "caseId": "h2",
+      "repeat": 2,
+      "order": [
+        "on",
+        "off"
+      ],
+      "off": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "on": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    },
+    {
+      "caseId": "e1",
+      "repeat": 2,
+      "order": [
+        "off",
+        "on"
+      ],
+      "off": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "on": {
+        "status": "completed",
+        "foregroundCalls": 1,
+        "providerRequests": 1
+      },
+      "comparison": {
+        "firstDiff": {
+          "sdk": [],
+          "wire": []
+        },
+        "matchedTurnCalls": [
+          {
+            "inputMatch": true,
+            "controlSdk": 1,
+            "candidateSdk": 1,
+            "controlWire": 1,
+            "candidateWire": 1
+          }
+        ],
+        "additionalClarificationSends": 0,
+        "promptDeltaBytes": 319,
+        "wireDeltaBytes": 319,
+        "checks": {
+          "firstInputs": true,
+          "initialDeskAndNative": true,
+          "promptCeiling": true,
+          "lookupCeiling": true,
+          "noAddedMatchedForegroundCalls": true,
+          "noAddedForegroundCalls": true
+        },
+        "comparable": true
+      }
+    }
+  ],
+  "fullyComparablePairs": 4,
+  "foregroundCallGate": true,
+  "scopedLookupGate": true,
+  "promptBytesGate": true,
+  "lookupBytesGate": true
+}

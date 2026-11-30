@@ -1,0 +1,237 @@
+{
+  "schema": "quellight.q4-018.independent-replay@1",
+  "passed": true,
+  "transport": "deterministic installed application fixture",
+  "externalProviderRequests": 0,
+  "runtime": {
+    "node": "22.23.5",
+    "sourceCommit": "9d7d094d4a3ca2b6656189a5b749550fa6f5b7c0",
+    "postgres": "18.6"
+  },
+  "sourceDigests": {
+    "package-lock.json": "9b9c90361392dd0af0f282834ad231011554f04a3e5ac2ab20eff734874563be",
+    "src/lib/server/conversation/service.ts": "e98c3cfbd7b056ef27fdd50b04069302870f697befdfb9c56831bbc7da237f5d",
+    "src/lib/server/conversation/stream-persistence.ts": "40ee344d7ae058807da9bc553eb1180a384a883a11f47d74df8c54c9834d6629"
+  },
+  "steps": [
+    {
+      "step": "same-turn recovery across indexed acknowledgement and authenticated read",
+      "turnId": "quellight:70813f8b-a9a8-4a6d-abd2-22fa4c3928d8",
+      "provider": {
+        "foregroundCalls": 1,
+        "completedAt": 1796040721229,
+        "sdkReplyHash": "53fd4f18641a7123768f29c9af93b927e5de4991a46d5a1900de8223f023ec0f",
+        "faults": [
+          {
+            "kind": "correlation-write-fault",
+            "turnId": "quellight:70813f8b-a9a8-4a6d-abd2-22fa4c3928d8",
+            "at": 1796040721401
+          },
+          {
+            "kind": "indexed-terminal-commit-ack-lost",
+            "turnId": "quellight:70813f8b-a9a8-4a6d-abd2-22fa4c3928d8",
+            "at": 1796040721675,
+            "status": "completed"
+          }
+        ]
+      },
+      "durable": {
+        "state": "settled",
+        "code": null,
+        "watermark": 6,
+        "output": "53fd4f18641a7123768f29c9af93b927e5de4991a46d5a1900de8223f023ec0f",
+        "fragments": "53fd4f18641a7123768f29c9af93b927e5de4991a46d5a1900de8223f023ec0f",
+        "fragment_count": 1,
+        "indexedStatus": "completed",
+        "indexedError": null,
+        "terminalAt": 1796040721663,
+        "milestones": [
+          {
+            "kind": "response.started",
+            "sequence": 1
+          },
+          {
+            "kind": "usage.updated",
+            "sequence": 3
+          },
+          {
+            "kind": "memory.updated",
+            "sequence": 4
+          },
+          {
+            "kind": "content.completed",
+            "sequence": 5
+          },
+          {
+            "kind": "response.completed",
+            "sequence": 6
+          }
+        ]
+      },
+      "transientRead": {
+        "status": 503,
+        "code": "CONVERSATION_UNAVAILABLE",
+        "cursor": 6,
+        "faults": 3
+      },
+      "resumedStatus": "completed",
+      "exactReplayTurn": "quellight:70813f8b-a9a8-4a6d-abd2-22fa4c3928d8",
+      "conflictingReplayCode": "TURN_IDEMPOTENCY_CONFLICT",
+      "unauthenticatedReadStatus": 401,
+      "durableMemoryWakeCount": 1
+    },
+    {
+      "step": "clarification continuation and delayed public projection",
+      "turnId": "quellight:323b0b21-b850-4850-b1b6-9f83c66e0a5e",
+      "previousTurnId": "quellight:70813f8b-a9a8-4a6d-abd2-22fa4c3928d8",
+      "provider": {
+        "foregroundCalls": 1,
+        "completedAt": 1796040724194,
+        "sdkReplyHash": "e3866024fd433ef3444992a0cd439128c392c4f055826d7b01c3284e9f3a8613",
+        "faults": [
+          {
+            "kind": "projection-held-before-write",
+            "turnId": "quellight:323b0b21-b850-4850-b1b6-9f83c66e0a5e",
+            "at": 1796040724949
+          },
+          {
+            "kind": "projection-write-fault",
+            "turnId": "quellight:323b0b21-b850-4850-b1b6-9f83c66e0a5e",
+            "at": 1796040725180
+          }
+        ]
+      },
+      "beforeProjection": {
+        "state": "running",
+        "code": null,
+        "watermark": 27,
+        "output": null,
+        "fragments": "e3866024fd433ef3444992a0cd439128c392c4f055826d7b01c3284e9f3a8613",
+        "fragment_count": 22,
+        "indexedStatus": "completed",
+        "indexedError": null,
+        "terminalAt": 1796040724927,
+        "milestones": [
+          {
+            "kind": "response.started",
+            "sequence": 1
+          },
+          {
+            "kind": "usage.updated",
+            "sequence": 24
+          },
+          {
+            "kind": "memory.updated",
+            "sequence": 25
+          },
+          {
+            "kind": "content.completed",
+            "sequence": 26
+          },
+          {
+            "kind": "response.completed",
+            "sequence": 27
+          }
+        ]
+      },
+      "durable": {
+        "state": "settled",
+        "code": null,
+        "watermark": 27,
+        "output": "e3866024fd433ef3444992a0cd439128c392c4f055826d7b01c3284e9f3a8613",
+        "fragments": "e3866024fd433ef3444992a0cd439128c392c4f055826d7b01c3284e9f3a8613",
+        "fragment_count": 22,
+        "indexedStatus": "completed",
+        "indexedError": null,
+        "terminalAt": 1796040724927,
+        "milestones": [
+          {
+            "kind": "response.started",
+            "sequence": 1
+          },
+          {
+            "kind": "usage.updated",
+            "sequence": 24
+          },
+          {
+            "kind": "memory.updated",
+            "sequence": 25
+          },
+          {
+            "kind": "content.completed",
+            "sequence": 26
+          },
+          {
+            "kind": "response.completed",
+            "sequence": 27
+          }
+        ]
+      },
+      "originalReplyCount": 1,
+      "continuationReplyCount": 1,
+      "exactReplayTurn": "quellight:323b0b21-b850-4850-b1b6-9f83c66e0a5e",
+      "durableMemoryWakeCount": 2
+    },
+    {
+      "step": "truthful failure, private provider detail stays out, exact replay",
+      "turnId": "quellight:e4a1b967-504c-44d2-a8f2-5937ee109f3f",
+      "durable": {
+        "state": "interrupted",
+        "code": "VICT_AGENT_TURN_FAILED",
+        "watermark": 4,
+        "output": "42450cd8783aff8413288bf7d7092613383eca6d84fdd39b1f8f685f9b69ecf6",
+        "fragments": "42450cd8783aff8413288bf7d7092613383eca6d84fdd39b1f8f685f9b69ecf6",
+        "fragment_count": 1,
+        "indexedStatus": "failed",
+        "indexedError": "VICT_AGENT_TURN_FAILED",
+        "terminalAt": 1796040726986,
+        "milestones": [
+          {
+            "kind": "response.started",
+            "sequence": 1
+          },
+          {
+            "kind": "usage.updated",
+            "sequence": 3
+          },
+          {
+            "kind": "response.failed",
+            "sequence": 4
+          }
+        ]
+      },
+      "stableCode": "VICT_AGENT_TURN_FAILED",
+      "originalForegroundCalls": 1,
+      "exactReplayTurn": "quellight:e4a1b967-504c-44d2-a8f2-5937ee109f3f"
+    },
+    {
+      "step": "recorded Stop preserves partial text and repeated Stop is idempotent",
+      "turnId": "quellight:d045afeb-78e3-4204-be5b-a8ad61aa5da5",
+      "durable": {
+        "state": "interrupted",
+        "code": "VICT_TURN_CANCELLED",
+        "watermark": 3,
+        "output": "42450cd8783aff8413288bf7d7092613383eca6d84fdd39b1f8f685f9b69ecf6",
+        "fragments": "42450cd8783aff8413288bf7d7092613383eca6d84fdd39b1f8f685f9b69ecf6",
+        "fragment_count": 1,
+        "indexedStatus": "cancelled",
+        "indexedError": "VICT_TURN_CANCELLED",
+        "terminalAt": 1796040728666,
+        "milestones": [
+          {
+            "kind": "response.started",
+            "sequence": 1
+          },
+          {
+            "kind": "response.cancelled",
+            "sequence": 3
+          }
+        ]
+      },
+      "cancelIntentCount": 2,
+      "originalForegroundCalls": 1,
+      "exactReplayTurn": "quellight:d045afeb-78e3-4204-be5b-a8ad61aa5da5"
+    }
+  ],
+  "foregroundFixtureCalls": 4
+}

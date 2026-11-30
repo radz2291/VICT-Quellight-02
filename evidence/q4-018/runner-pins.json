@@ -1,0 +1,59 @@
+{
+  "baseline": "701df71a52b26416f7e426c51bb864a1d3549121",
+  "runtimeRepair": "9d7d094d4a3ca2b6656189a5b749550fa6f5b7c0",
+  "frozenLiveAndDevelopment": "4a8d34c3a0c9bcf7f820b69c3a924088369c73d8",
+  "lockSha256": "9b9c90361392dd0af0f282834ad231011554f04a3e5ac2ab20eff734874563be",
+  "voiceSha256": "23adc723ab5a8d25dcc1371e2a70df248c4f6db1eb9c141df58f5c2ca8b77254",
+  "seedReceiptSha256": "f95e1a9f0b66e41b4fa1af1a1bfff0a21a9fd8daec5c5eee3d344ccddb983e7e",
+  "seedArchiveSha256": "fbcf0cd6efcac07839a9abf72818684feda3c1f9bd146993c3830df6789eac27",
+  "scripts": [
+    {
+      "path": "scripts/q4-014/check-activation.mjs",
+      "sha256": "b04b4d9e4bd0d47fd818a6c9e429f0822d914b844fd746c88a4f5560d6a45443"
+    },
+    {
+      "path": "scripts/q4-014/start.mjs",
+      "sha256": "2588ada57461530d6e77e1e5bffcca28520dcb45e4496c1b84ec262a7ca46019"
+    },
+    {
+      "path": "scripts/q4-016/eval-capture.mjs",
+      "sha256": "71021700a6f57126cc29cf5a7e0983c32af305c5c38fb758e539a0dd14339e7a"
+    },
+    {
+      "path": "scripts/q4-016/eval-launch.mjs",
+      "sha256": "c6fbe6dbbd07ae6780fd34bbe34ec442c51ba41be5f2bfc7fba46adbbb453671"
+    },
+    {
+      "path": "scripts/q4-016/eval-support.mjs",
+      "sha256": "d690968e68a35a517489b5a95f1daa5ceb40f79505d8881dc2fd3fc2285413b0"
+    },
+    {
+      "path": "scripts/q4-016/eval.mjs",
+      "sha256": "e6de2d3ee7c3b959f2c4402b845e0b2635be7464a37d3c297be48ac668f0e8e4"
+    },
+    {
+      "path": "scripts/q4-018/foreground-fault-launch.mjs",
+      "sha256": "a72ceb3986dc767e9604d4af446c9c64872014d74c9c91a9416fbbe19dc3e6f1"
+    },
+    {
+      "path": "scripts/q4-018/foreground-fault-probe.mjs",
+      "sha256": "235978356b72764556b30a4eeb63ea400b5c882a30efe6e0d36a8722f22867c4"
+    },
+    {
+      "path": "scripts/q4-018/independent-launch.mjs",
+      "sha256": "31a26f5edd0b5985e9ccb74b609890a11d1aee5c9d7375da930956f30393cdaa"
+    },
+    {
+      "path": "scripts/q4-018/independent-replay.mjs",
+      "sha256": "2d13dfa6e6bf56ac50cb60f5bafc9dc487416aa32315ff1399aa17fbc51a50a7"
+    },
+    {
+      "path": "scripts/q4-018/live-reconnect.mjs",
+      "sha256": "542ecb38ef6d0fb8a154473d2af99e0fba7e8fdaa9ea18a25e0796b5a3bb644c"
+    },
+    {
+      "path": "scripts/q4-018/trace-historical.mjs",
+      "sha256": "aedecdbda9f01941f9fbb456a5034febd17c1a7069674f9722ca2974df1e7ce2"
+    }
+  ]
+}

@@ -18,10 +18,12 @@ Restore each arm from the same eligible Q4-017 synthetic live checkpoint with co
 Run from the frozen Q4-018 app with the verified installed dependencies and the selected persona in the configured private directory. Use the existing authorized local Z.AI key file and an isolated loopback PostgreSQL listener. Use a new private output directory. `SEED_DIR` contains the original unchanged `seed.json` and `checkpoint.pgdump`.
 
 ```text
-node --preserve-symlinks --experimental-import-meta-resolve scripts/q4-016/eval.mjs run --seed SEED_DIR --seed-commit 701df71a52b26416f7e426c51bb864a1d3549121 --seed-receipt-sha256 f95e1a9f0b66e41b4fa1af1a1bfff0a21a9fd8daec5c5eee3d344ccddb983e7e --tasks evidence/q4-018/dev-cases.json --tasks-sha256 4da3303260cf479fa8a0822beb5740c10c209f80ee8c9d98c52e63119fed3cec --commit FROZEN_Q4_018_APP_COMMIT --pg-bin POSTGRES_BIN --provider-key-file LOCAL_KEY_FILE --output PRIVATE_RUN_DIRECTORY --repeats 2 --lanes 1
+node --preserve-symlinks --experimental-import-meta-resolve scripts/q4-016/eval.mjs run --seed SEED_DIR --seed-commit 701df71a52b26416f7e426c51bb864a1d3549121 --seed-receipt-sha256 f95e1a9f0b66e41b4fa1af1a1bfff0a21a9fd8daec5c5eee3d344ccddb983e7e --tasks CASES_JSON --tasks-sha256 4da3303260cf479fa8a0822beb5740c10c209f80ee8c9d98c52e63119fed3cec --commit 4a8d34c3a0c9bcf7f820b69c3a924088369c73d8 --pg-bin POSTGRES_BIN --provider-key-file LOCAL_KEY_FILE --output PRIVATE_RUN_DIRECTORY --port 4380 --auth-port 4381 --repeats 2 --lanes 1
 ```
 
 The seed receipt verifies the original snapshot producer and the separate candidate pin verifies the current runtime. The evaluator retries only the `CONVERSATION_UNAVAILABLE` 503 from the authenticated events read, with the same admitted turn and cursor. It records the retry receipts and continues to observe that turn. A durable application failure stays a failure, and an unconfirmed observation stays incomplete. Include calls captured for unconfirmed and failed arms. Keep the raw provider inputs, key, checkpoint, and session files private.
+
+The exact historical-state replay requires the retained private checkpoint. For a newly trained reproduction, use the published synthetic training conversations with the original Q4-017 seed producer, verify the source-backed room block, and pin the resulting seed receipt and archive for a new paired run. [Synthetic training inputs](https://github.com/radz2291/VICT-Quellight-02/blob/8fd7f2a5fca166e861f05d316431e6ec71909418/evidence/q4-017/cases/training.json) · [Original seed command](https://github.com/radz2291/VICT-Quellight-02/blob/8fd7f2a5fca166e861f05d316431e6ec71909418/evidence/q4-017/reproduction.md#matched-evaluation)
 
 ## Before evidence
 
