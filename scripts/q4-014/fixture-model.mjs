@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
@@ -76,7 +77,8 @@ export function readProviderKey(text) {
   return key;
 }
 export function installFixtureModel({ live, trace }) {
-  const append = entry => appendFileSync(trace, JSON.stringify(entry) + '\n', { mode: 0o600 });
+  const append = entry => appendFileSync(trace, JSON.stringify({ at: Date.now(), ...entry }) + '\n', { mode: 0o600 });
+  const sdkCall = new AsyncLocalStorage();
   const state = { holdSynthesis: false, waiters: new Set(), nextCapture: 0 };
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
@@ -87,20 +89,29 @@ export function installFixtureModel({ live, trace }) {
     const payload = JSON.parse(message);
     assert.equal(payload.model, 'glm-5.3-flash');
     const wire = ++state.nextCapture;
-    append({ kind: 'wire-input', wire, bytes: Buffer.byteLength(message), sha256: sha(message), payload });
+    append({ kind: 'wire-input', wire, sdkId: sdkCall.getStore(), bytes: Buffer.byteLength(message), sha256: sha(message), payload });
     const response = await previousFetch(input, { ...init, redirect: 'error' });
     append({ kind: 'wire-status', wire, status: response.status });
-    if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) return response;
+    if (!response.body) return response;
+    const noteUsage = usage => {
+      if (!usage) return;
+      const fields = ['prompt_tokens', 'completion_tokens', 'total_tokens', 'prompt_tokens_details', 'completion_tokens_details'];
+      append({ kind: 'wire-usage', wire, usage: Object.fromEntries(fields.filter(field => usage[field] !== undefined)
+        .map(field => [field, usage[field]])) });
+    };
+    if (!response.headers.get('content-type')?.includes('text/event-stream')) {
+      if (response.headers.get('content-type')?.includes('application/json')) {
+        void response.clone().json().then(data => noteUsage(data?.usage), () => {});
+      }
+      return response;
+    }
     const decoder = new TextDecoder();
     let pending = '';
     const note = line => {
       if (!line.startsWith('data:')) return;
       try {
         const usage = JSON.parse(line.slice(5).trim()).usage;
-        if (!usage) return;
-        const fields = ['prompt_tokens','completion_tokens','total_tokens','prompt_tokens_details','completion_tokens_details'];
-        append({ kind: 'wire-usage', wire, usage: Object.fromEntries(fields.filter(field => usage[field] !== undefined)
-          .map(field => [field, usage[field]])) });
+        noteUsage(usage);
       } catch { /* Ignore the stream sentinel. */ }
     };
     const body = response.body.pipeThrough(new TransformStream({
@@ -110,7 +121,7 @@ export function installFixtureModel({ live, trace }) {
         for (const line of lines) note(line);
         controller.enqueue(part);
       },
-      flush() { note(pending + decoder.decode()); },
+      flush() { note(pending + decoder.decode()); append({ kind: 'wire-end', wire }); },
     }));
     return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
   };
@@ -135,7 +146,7 @@ export function installFixtureModel({ live, trace }) {
           abortSignal?.addEventListener('abort', cancel, { once: true });
         });
       }
-      const result = await model[method](request);
+      const result = await sdkCall.run(id, () => model[method](request));
       if (!result.stream) {
         append({ kind: 'sdk-output', id, text: textOf(result.content), usage: result.usage });
         return result;
